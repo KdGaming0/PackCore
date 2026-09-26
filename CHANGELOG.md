@@ -1,5 +1,4 @@
-## v5.2.0
+## v5.2.1
 
 ### Changes
-- Updated to Minecraft 26.2
-- Added a wizard page for Ping Offset Miner and letting you enable or disable its mining helper.
+- Enabled SkyHanni's glow for dropped items when updating the modpack.

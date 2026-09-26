@@ -31,7 +31,8 @@ public final class ConfigMigrationRunner {
 
     private static final List<ConfigMigration> MIGRATIONS = List.of(
             new ConfigMigration("prices-skyblocker-over-sbe", PriceTooltipMigration::apply),
-            new ConfigMigration("enhanced-chat-compact-off", CompactChatMigration::apply)
+            new ConfigMigration("enhanced-chat-compact-off", CompactChatMigration::apply),
+            new ConfigMigration("skyhanni-glowing-dropped-items-on", GlowingDroppedItemsMigration::apply)
     );
 
     private ConfigMigrationRunner() {}

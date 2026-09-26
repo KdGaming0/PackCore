@@ -2,6 +2,13 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Config migration — SkyHanni dropped-item glow (2026-09-26)
+Added a one-shot `skyhanni-glowing-dropped-items-on` migration for updating users. It reflects into
+SkyHanni's initialized `feature.misc`, enables `glowingDroppedItems`, and saves its FEATURES config;
+missing SkyHanni is logged and skipped. Build passed and the user confirmed the value persists in game.
+
+---
+
 ## Ping Offset Miner wizard (2026-09-14)
 Added an optional page with current-setting preselection, summary and confirm-time apply/save.
 Uses the 26.2 mod's Feature API through reflection for pomEnabled.enabled; other settings stay intact.
