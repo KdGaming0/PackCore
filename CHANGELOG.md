@@ -1,4 +1,4 @@
-## v5.2.1
+## v5.2.2
 
 ### Changes
-- Enabled SkyHanni's glow for dropped items when updating the modpack.
+- Reenabled the malformed Bobby cache fix from 26.1 in 26.2.

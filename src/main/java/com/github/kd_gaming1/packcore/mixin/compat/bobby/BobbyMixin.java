@@ -22,7 +22,7 @@ import java.nio.file.StandardCopyOption;
 
 /**
  * Backports Bobby's configuration-corruption recovery from upstream PR #463.
- * Applied only to Bobby 5.2.13 by {@code PackCoreCompatMixinPlugin}.
+ * Applied only to verified affected Bobby releases by {@code PackCoreCompatMixinPlugin}.
  */
 @Mixin(targets = "de.johni0702.minecraft.bobby.Bobby", remap = false)
 public abstract class BobbyMixin {

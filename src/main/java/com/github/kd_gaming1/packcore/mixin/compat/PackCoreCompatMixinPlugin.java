@@ -20,7 +20,7 @@ import java.util.Set;
  *   <li>Mixins under the {@code .caxton.*} subpackage require only
  *       {@code caxton}.</li>
  *   <li>Mixins under the {@code .bobby.*} subpackage require the affected
- *       Bobby {@code 5.2.13+mc26.1} release.</li>
+ *       Bobby {@code 5.2.13+mc26.1} or {@code 5.2.15+mc26.2} release.</li>
  * </ul>
  *
  * <p>Any other mixin in the config is applied unconditionally — though at
@@ -36,7 +36,10 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
     private static final String SKYBLOCKER_PREFIX = BASE_PACKAGE + "skyblocker.";
     private static final String CAXTON_PREFIX = BASE_PACKAGE + "caxton.";
     private static final String BOBBY_PREFIX = BASE_PACKAGE + "bobby.";
-    private static final String AFFECTED_BOBBY_VERSION = "5.2.13+mc26.1";
+    private static final Set<String> AFFECTED_BOBBY_VERSIONS = Set.of(
+            "5.2.13+mc26.1",
+            "5.2.15+mc26.2"
+    );
 
     private boolean skyblockerPresent;
     private boolean caxtonPresent;
@@ -49,7 +52,7 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
         caxtonPresent = loader.isModLoaded("caxton");
         bobbyCompatRequired = loader.getModContainer("bobby")
                 .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                .filter(AFFECTED_BOBBY_VERSION::equals)
+                .filter(AFFECTED_BOBBY_VERSIONS::contains)
                 .isPresent();
 
         LOGGER.info("Compat mixin gating: skyblocker={}, caxton={}, bobbyFixes={}",

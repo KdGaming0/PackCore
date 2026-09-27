@@ -504,3 +504,10 @@ Verified with `./gradlew build` and isolated Minecraft 26.1.2 launches using the
 NBT all recovered without a crash; the affected files were preserved or rebuilt as appropriate.
 An isolated launch with Bobby 5.2.12 also confirmed these mixins remain disabled outside the affected
 version.
+
+## Bobby 5.2.15 malformed region-metadata recovery
+
+Extended the verified Bobby corruption-recovery mixins to `5.2.15+mc26.2`. Minecraft wraps malformed
+UTF-8 in a cached region's NBT as `ReportedNbtException`; the existing region redirect converts it to
+the `IOException` Bobby's loader recovers from after deleting the invalid metadata. The version gate
+remains an explicit allow-list because mixin targets must be checked per Bobby release.
