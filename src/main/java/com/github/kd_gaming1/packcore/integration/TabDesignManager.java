@@ -98,8 +98,15 @@ public class TabDesignManager {
             Object   configManager = getField(skyHanniModClass, instance, "configManager");
             Class<?> fileTypeEnum  = Class.forName("at.hannibal2.skyhanni.config.ConfigFileType");
             Object   features      = Enum.valueOf((Class<Enum>) fileTypeEnum, "FEATURES");
-            findMethod(configManager.getClass(), "saveConfig", fileTypeEnum, String.class)
-                    .invoke(configManager, features, "packcore");
+            // SkyHanni 9.4+: saveConfig(type, reason, immediate) — false only queues the save.
+            // Older versions: saveConfig(type, reason).
+            try {
+                findMethod(configManager.getClass(), "saveConfig", fileTypeEnum, String.class, boolean.class)
+                        .invoke(configManager, features, "packcore", true);
+            } catch (NoSuchMethodException e) {
+                findMethod(configManager.getClass(), "saveConfig", fileTypeEnum, String.class)
+                        .invoke(configManager, features, "packcore");
+            }
 
             PackCore.LOGGER.info("SkyHanni: compactTabList.enabled → {}", enabled);
             return true;
