@@ -30,6 +30,34 @@ public final class ToastHelper {
         );
     }
 
+    public static void showManualBackupCreated() {
+        show(
+                Component.translatable("gui.packcore.toast.backup.manual.title"),
+                Component.translatable("gui.packcore.toast.backup.manual.message")
+        );
+    }
+
+    public static void showBackupFailed() {
+        show(
+                Component.translatable("gui.packcore.toast.backup.failed.title"),
+                Component.translatable("gui.packcore.toast.backup.failed.message")
+        );
+    }
+
+    public static void showBackupDeleted() {
+        show(
+                Component.translatable("gui.packcore.toast.backup.deleted.title"),
+                Component.translatable("gui.packcore.toast.backup.deleted.message")
+        );
+    }
+
+    public static void showBackupDeleteFailed() {
+        show(
+                Component.translatable("gui.packcore.toast.backup.delete_failed.title"),
+                Component.translatable("gui.packcore.toast.backup.delete_failed.message")
+        );
+    }
+
     public static void showLowRam() {
         if (!PackCoreConfig.showRamWarningToast) return;
         show(

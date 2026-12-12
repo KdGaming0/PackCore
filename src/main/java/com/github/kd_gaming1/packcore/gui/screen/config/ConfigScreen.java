@@ -5,6 +5,7 @@ import com.github.kd_gaming1.packcore.gui.util.ImageBackground;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -39,8 +40,8 @@ public class ConfigScreen extends AbstractScreen {
 
     @Override
     protected void init() {
-        int contentWidth = width;
-        int contentHeight = height - HEADER_HEIGHT - NAV_HEIGHT - CONTENT_MARGIN * 2;
+        int contentWidth = width - PANEL_PADDING * 2;
+        int contentHeight = height - HEADER_HEIGHT - NAV_HEIGHT - CONTENT_MARGIN;
 
         boolean firstInit = configPage == null;
 
@@ -106,6 +107,15 @@ public class ConfigScreen extends AbstractScreen {
     }
 
     @Override
+    public void removed() {
+        BaseConfigPage current = getCurrentPage();
+        if (current != null) {
+            current.onExit();
+        }
+        super.removed();
+    }
+
+    @Override
     public boolean shouldCloseOnEsc() {
         // Just block screen closure when overlay is active; don't act on it here.
         return !isModalOverlayActive();
@@ -129,5 +139,37 @@ public class ConfigScreen extends AbstractScreen {
             return true;
         }
         return super.charTyped(characterEvent);
+    }
+
+    @Override
+    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+        if (isModalOverlayActive()) {
+            return backupsPage.handleOverlayMouseClicked(event, doubleClick);
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(@NonNull MouseButtonEvent event) {
+        if (isModalOverlayActive()) {
+            return backupsPage.handleOverlayMouseReleased(event);
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseDragged(@NonNull MouseButtonEvent event, double dx, double dy) {
+        if (isModalOverlayActive()) {
+            return backupsPage.handleOverlayMouseDragged(event, dx, dy);
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (isModalOverlayActive()) {
+            return backupsPage.handleOverlayMouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 }

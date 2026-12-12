@@ -716,7 +716,7 @@ public class MarkdownComponent extends AbstractComponent {
 
         @Override
         public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean bl) {
-            if (event.button() != 0 || !isMouseOver(event.x(), event.y())) return false;
+            if (!isValidClickButton(event.buttonInfo()) || !isMouseOver(event.x(), event.y())) return false;
             try {
                 Blaze3D.openUri(new URI(url));
             } catch (Exception ignored) {}

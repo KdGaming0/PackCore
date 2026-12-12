@@ -181,7 +181,7 @@ public class FileTreeComponent extends EmptyComponent {
 
         @Override
         public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean bl) {
-            if (event.button() != 0 || !isMouseOver(event.x(), event.y())) {
+            if (!isValidClickButton(event.buttonInfo()) || !isMouseOver(event.x(), event.y())) {
                 return false;
             }
 
@@ -190,7 +190,7 @@ public class FileTreeComponent extends EmptyComponent {
             int checkboxSize = 8;
 
             if (node.isDirectory()) {
-                if (event.x() >= checkboxX && event.x() < checkboxX + checkboxSize) {
+                if (event.x() >= checkboxX - 2 && event.x() < checkboxX + checkboxSize + 2) {
                     node.setSelectedRecursive(!node.isAllSelected());
                     if (onSelectionChanged != null) onSelectionChanged.run();
                 } else {

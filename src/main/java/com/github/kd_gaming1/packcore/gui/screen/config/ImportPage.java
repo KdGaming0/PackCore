@@ -60,7 +60,7 @@ public class ImportPage extends BaseConfigPage {
 
     @Override
     public void onEnter() {
-        this.clearComponents();
+        this.clear();
         cachedImports = null; // Force fresh scan on each page entry
 
         ensureImportsDirExists();
@@ -78,7 +78,7 @@ public class ImportPage extends BaseConfigPage {
     }
 
     private void buildLeftPanel() {
-        leftPanel.clearComponents();
+        leftPanel.clear();
 
         var font = Minecraft.getInstance().font;
         int panelHeight = leftPanel.getHeight();

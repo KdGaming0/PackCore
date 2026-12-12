@@ -62,7 +62,7 @@ public class ConfigurationPage extends BaseConfigPage {
 
     @Override
     public void onEnter() {
-        this.clearComponents();
+        this.clear();
         cachedPacks = null;
         cachedPacksSource = null;
 
@@ -80,7 +80,7 @@ public class ConfigurationPage extends BaseConfigPage {
     }
 
     private void buildLeftPanel() {
-        leftPanel.clearComponents();
+        leftPanel.clear();
         var font = Minecraft.getInstance().font;
         int lineHeight = font.lineHeight;
         int currentY = PADDING;
@@ -141,7 +141,7 @@ public class ConfigurationPage extends BaseConfigPage {
     }
 
     private void buildRightPanel(EmptyComponent panel) {
-        panel.clearComponents();
+        panel.clear();
 
         var font = Minecraft.getInstance().font;
         int tabWidth = (panelWidth - PADDING * 4) / 2;

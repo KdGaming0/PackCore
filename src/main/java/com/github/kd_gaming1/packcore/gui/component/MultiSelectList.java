@@ -298,7 +298,7 @@ public class MultiSelectList<T> extends EmptyComponent {
 
         @Override
         public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean bl) {
-            if (event.button() == 0 && isMouseOver(event.x(), event.y())) {
+            if (isValidClickButton(event.buttonInfo()) && isMouseOver(event.x(), event.y())) {
                 onClick.accept(option);
                 return true;
             }

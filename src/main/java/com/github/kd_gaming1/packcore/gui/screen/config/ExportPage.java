@@ -64,7 +64,7 @@ public class ExportPage extends BaseConfigPage {
             "replay_recordings", "debug", "resourcepacks", "shaderpacks",
             "cache", "data", "datapacks", "downloads", "meowdding-repo-cache",
             "moddata", "mods", "skyblock-repo-cache", "command_history.txt", "icon.png",
-            "usercache", "realms_persistence.json", "config/firmament/profiles", "config/skyocean/data",
+            "usercache.json", "realms_persistence.json", "config/firmament/profiles", "config/skyocean/data",
             "config/skyhanni/repo", "config/skyhanni/logs", "config/skyhanni/backup",
             "config/skyblocker/item-repo", "config/skyblocker/config_backups",
             "config/skyblocker/backpack-preview", "config/SBO", "config/notenoughupdates"
@@ -85,7 +85,7 @@ public class ExportPage extends BaseConfigPage {
 
     @Override
     public void onEnter() {
-        this.clearComponents();
+        this.clear();
         fileTree = null;
 
         int panelWidth = (getWidth() - PANEL_GAP) / 2;
