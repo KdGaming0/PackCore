@@ -73,6 +73,9 @@ dependencies {
     modRuntimeOnly("maven.modrinth:modmenu:${property("deps.modmenu_version")}")
 
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.3")!!)!!)
+
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
 loom {

@@ -8,13 +8,18 @@ import com.google.gson.JsonObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.List;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -22,11 +27,19 @@ public class ConfigPackBuilder {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("PackCore/ConfigPackBuilder");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path OUTPUT_DIR = PackCore.PACKCORE_DIR.resolve("user_configs");
+    private static final int BUFFER_SIZE = 64 * 1024;
 
     private ConfigPackBuilder() {}
 
+    private static Path defaultOutputDir() {
+        return PackCore.PACKCORE_DIR.resolve("user_configs");
+    }
+
     public static void zipFolder(Path sourceFolder, String outputZipName, ConfigPackMeta meta) throws IOException {
+        zipFolder(sourceFolder, defaultOutputDir(), outputZipName, meta);
+    }
+
+    public static void zipFolder(Path sourceFolder, Path outputDir, String outputZipName, ConfigPackMeta meta) throws IOException {
         if (!Files.isDirectory(sourceFolder)) {
             throw new IllegalArgumentException("Expected a directory: " + sourceFolder);
         }
@@ -36,40 +49,62 @@ public class ConfigPackBuilder {
             files = stream.filter(Files::isRegularFile).toList();
         }
 
-        Files.createDirectories(OUTPUT_DIR);
-        Path outputZip = OUTPUT_DIR.resolve(outputZipName);
+        Files.createDirectories(outputDir);
+        Path outputZip = outputDir.resolve(outputZipName);
+        Path tempZip = outputDir.resolve(outputZipName + ".tmp");
+        byte[] buffer = new byte[BUFFER_SIZE];
+        int written = 0;
 
-        try (ZipOutputStream zip = openZip(outputZip)) {
-            writeMetaEntry(zip, meta);
-            for (Path file : files) {
-                writeEntry(zip, file, sourceFolder.relativize(file).toString());
+        try {
+            try (ZipOutputStream zip = openZip(tempZip)) {
+                writeMetaEntry(zip, meta);
+                for (Path file : files) {
+                    if (writeEntrySafe(zip, file, sourceFolder.relativize(file).toString(), buffer)) {
+                        written++;
+                    }
+                }
             }
+            moveAtomically(tempZip, outputZip);
+        } catch (IOException | RuntimeException e) {
+            deleteQuietly(tempZip);
+            throw e;
         }
 
-        LOGGER.info("Created zip '{}' from folder '{}'", outputZip.getFileName(), sourceFolder.getFileName());
+        LOGGER.info("Created zip '{}' from folder '{}' ({} file(s))", outputZip.getFileName(), sourceFolder.getFileName(), written);
     }
 
     public static void zipFiles(Path root, Collection<String> relativePaths, String outputZipName, ConfigPackMeta meta) throws IOException {
-        zipFiles(root, relativePaths, OUTPUT_DIR, outputZipName, meta);
+        zipFiles(root, relativePaths, defaultOutputDir(), outputZipName, meta);
     }
 
     public static void zipFiles(Path root, Collection<String> relativePaths, Path outputDir, String outputZipName, ConfigPackMeta meta) throws IOException {
         Files.createDirectories(outputDir);
         Path outputZip = outputDir.resolve(outputZipName);
+        Path tempZip = outputDir.resolve(outputZipName + ".tmp");
+        byte[] buffer = new byte[BUFFER_SIZE];
+        int written = 0;
 
-        try (ZipOutputStream zip = openZip(outputZip)) {
-            writeMetaEntry(zip, meta);
-            for (String relative : relativePaths) {
-                Path file = root.resolve(relative);
-                if (!Files.isRegularFile(file)) {
-                    LOGGER.warn("Skipping '{}' — not a regular file or does not exist", relative);
-                    continue;
+        try {
+            try (ZipOutputStream zip = openZip(tempZip)) {
+                writeMetaEntry(zip, meta);
+                for (String relative : relativePaths) {
+                    Path file = root.resolve(relative);
+                    if (!Files.isRegularFile(file)) {
+                        LOGGER.warn("Skipping '{}' — not a regular file or does not exist", relative);
+                        continue;
+                    }
+                    if (writeEntrySafe(zip, file, relative, buffer)) {
+                        written++;
+                    }
                 }
-                writeEntry(zip, file, relative);
             }
+            moveAtomically(tempZip, outputZip);
+        } catch (IOException | RuntimeException e) {
+            deleteQuietly(tempZip);
+            throw e;
         }
 
-        LOGGER.info("Created zip '{}' with {} file(s)", outputZip.getFileName(), relativePaths.size());
+        LOGGER.info("Created zip '{}' with {} file(s)", outputZip.getFileName(), written);
     }
 
     private static void writeMetaEntry(ZipOutputStream zip, ConfigPackMeta meta) throws IOException {
@@ -97,13 +132,48 @@ public class ConfigPackBuilder {
     }
 
     private static ZipOutputStream openZip(Path zipPath) throws IOException {
-        OutputStream fileOut = Files.newOutputStream(zipPath);
-        return new ZipOutputStream(fileOut);
+        OutputStream fileOut = new BufferedOutputStream(Files.newOutputStream(zipPath), BUFFER_SIZE);
+        ZipOutputStream zip = new ZipOutputStream(fileOut);
+        // BEST_SPEED (level 1) is 3-4x faster on CPU than default level 6 while still compressing JSON/text ~75-85%.
+        zip.setLevel(Deflater.BEST_SPEED);
+        return zip;
     }
 
-    private static void writeEntry(ZipOutputStream zip, Path file, String entryName) throws IOException {
-        zip.putNextEntry(new ZipEntry(entryName.replace('\\', '/')));
-        Files.copy(file, zip);
-        zip.closeEntry();
+    /**
+     * Opens the input file BEFORE starting the zip entry so a vanished/locked file can be
+     * skipped cleanly without leaving a corrupt entry in the zip stream.
+     */
+    private static boolean writeEntrySafe(ZipOutputStream zip, Path file, String entryName, byte[] buffer) throws IOException {
+        InputStream in;
+        try {
+            in = Files.newInputStream(file);
+        } catch (IOException e) {
+            LOGGER.warn("Skipping unreadable file '{}': {}", entryName, e.getMessage());
+            return false;
+        }
+
+        try (InputStream stream = in) {
+            zip.putNextEntry(new ZipEntry(entryName.replace('\\', '/')));
+            int read;
+            while ((read = stream.read(buffer)) != -1) {
+                zip.write(buffer, 0, read);
+            }
+            zip.closeEntry();
+            return true;
+        }
+    }
+
+    private static void moveAtomically(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private static void deleteQuietly(Path path) {
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException ignored) {}
     }
 }

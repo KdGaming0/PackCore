@@ -128,11 +128,12 @@ public class BackupsPage extends BaseConfigPage {
     /** Disables the button immediately, runs the backup on a background thread, then refreshes the page. */
     private void createBackupAsync() {
         createBackupButton.active = false;
+        int guiScale = Minecraft.getInstance().options.guiScale().get();
 
         CompletableFuture.runAsync(
                 () -> {
                     try {
-                        BackupManager.createBackup(FabricLoader.getInstance().getGameDir());
+                        BackupManager.createBackup(FabricLoader.getInstance().getGameDir(), guiScale);
                     } catch (IOException e) {
                         LOGGER.error("Failed to create backup: {}", e.getMessage());
                     }
@@ -210,6 +211,7 @@ public class BackupsPage extends BaseConfigPage {
             return switch (type) {
                 case MODPACK_UPDATE -> 0xFF5B8DD9; // blue
                 case CONFIG_SWITCH  -> 0xFF8B5BD9; // purple
+                case PRE_RESTORE    -> 0xFFD99B5B; // amber
                 case AUTO           -> 0xFF5BD97A; // green
                 case MANUAL         -> 0xFF888888; // grey
             };

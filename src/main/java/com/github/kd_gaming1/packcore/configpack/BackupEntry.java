@@ -9,6 +9,7 @@ public record BackupEntry(Path zipPath, String displayName, Instant timestamp, B
         MANUAL,
         AUTO,
         MODPACK_UPDATE,
-        CONFIG_SWITCH
+        CONFIG_SWITCH,
+        PRE_RESTORE
     }
 }

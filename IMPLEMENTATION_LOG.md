@@ -2,6 +2,11 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Config backup/restore fixes & performance (v6.0 Step 1.1, 2026-12-12)
+Fixed auto-backups never triggering (`PlaytimeTracker`: `lastBackupEpochMs` stayed `0L`, `msSinceLastSeen < intervalMs` blocked returning players, timestamp updated before success). Hardened and sped up backup/restore I/O (`ConfigPackBuilder`/`ConfigPackExtractor`): `Deflater.BEST_SPEED`, 64 KB buffered streams + reusable buffers, atomic `.tmp` write+move, skip unreadable files safely, skip `pack.json` on extract, dir-creation cache, O(1) exact selective targets. `BackupManager` now excludes `config/packcore.json` and ~61 MB of mod caches/repos/DBs (`skyblock_enhancements/repo`, `skyblockapi`, `stella/assets`, `scamscreener_marketguard/encounters.db`, `btrbz/conversion-index.json`) case-insensitively, avoids same-second filename collisions, captures `guiScale` on the main thread, and creates a `PRE_RESTORE` safety backup before restores. Added 15 JUnit tests (`BackupSystemTest`, `PlaytimeTrackerTest`); `./gradlew build --offline` passed and user verified in game.
+
+---
+
 ## Fix: tab list wizard step with SkyHanni 9.4 (v5.2.3)
 SkyHanni 9.4.0 replaced `ConfigManager.saveConfig(ConfigFileType, String)` with
 `saveConfig(ConfigFileType, String, boolean immediate)`; `false` only queues the save. The reflective
@@ -477,23 +482,5 @@ and malformed entries dropped; legacy flat shape accepted). Not a `ConfigMigrati
 Enhanced Sound Control has read its file. Run-once guard: target file absent (a pack's file wins).
 Skipped while `soundcontroller` is loaded. Build green; harness converted 18/18 real entries.
 
-## Bobby 5.2.13 config/cache corruption compatibility
-
-Backported the recovery behavior from Bobby PR #463 through optional PackCore mixins. The mixins are
-enabled only for Bobby `5.2.13+mc26.1`, preserve an unreadable config as `bobby.conf.corrupt`, fall
-back to Bobby's default configuration, discard malformed world metadata, and reject corrupt or
-length-mismatched region metadata so Bobby can rebuild it. Bobby and Configurate are compile-only;
-neither becomes a PackCore runtime dependency.
-
-Verified with `./gradlew build` and isolated Minecraft 26.1.2 launches using the released Bobby
-5.2.13 jar. Invalid config, truncated `worlds.meta`, mismatched region arrays, and truncated region
-NBT all recovered without a crash; the affected files were preserved or rebuilt as appropriate.
-An isolated launch with Bobby 5.2.12 also confirmed these mixins remain disabled outside the affected
-version.
-
-## Bobby 5.2.15 malformed region-metadata recovery
-
-Extended the verified Bobby corruption-recovery mixins to `5.2.15+mc26.2`. Minecraft wraps malformed
-UTF-8 in a cached region's NBT as `ReportedNbtException`; the existing region redirect converts it to
-the `IOException` Bobby's loader recovers from after deleting the invalid metadata. The version gate
-remains an explicit allow-list because mixin targets must be checked per Bobby release.
+## Bobby 5.2.13 / 5.2.15 config & cache corruption compatibility
+Backported Bobby PR #463 recovery mixins for 5.2.13+mc26.1 and extended region-metadata recovery (including `ReportedNbtException` wrapping malformed UTF-8) to 5.2.15+mc26.2; version-gated via explicit allow-list. Verified with `./gradlew build` and isolated client launches.

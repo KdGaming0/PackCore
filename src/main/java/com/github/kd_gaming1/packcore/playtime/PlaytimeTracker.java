@@ -18,39 +18,58 @@ import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 public final class PlaytimeTracker {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("PackCore/PlaytimeTracker");
+    private static final long MILLIS_PER_DAY = 24L * 60 * 60 * 1_000L;
 
     private static final Executor BACKUP_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
+
+    enum ScheduleAction {
+        NONE,
+        SEED_TIMESTAMP,
+        RUN_BACKUP
+    }
 
     private PlaytimeTracker() {}
 
     public static void onSessionStart() {
         long now = System.currentTimeMillis();
-
-        if (!PackCoreConfig.autoBackupEnabled) {
-            PackCoreConfig.lastSeenEpochMs = now;
-            MidnightConfig.write(MOD_ID);
-            return;
-        }
-
-        long intervalMs = PackCoreConfig.autoBackupIntervalDays * 24L * 60 * 60 * 1_000;
-        long lastBackup = PackCoreConfig.lastBackupEpochMs;
-        long lastSeen   = PackCoreConfig.lastSeenEpochMs;
-        long msSinceBackup   = now - lastBackup;
-        long msSinceLastSeen = now - lastSeen;
-
-        boolean shouldAutoBackup = lastBackup > 0
-                && msSinceBackup    >= intervalMs
-                && msSinceLastSeen  <  intervalMs;
+        ScheduleAction action = evaluateSchedule(
+                PackCoreConfig.autoBackupEnabled,
+                PackCoreConfig.autoBackupIntervalDays,
+                PackCoreConfig.lastBackupEpochMs,
+                PackCoreConfig.lastSeenEpochMs,
+                now
+        );
 
         PackCoreConfig.lastSeenEpochMs = now;
-        if (shouldAutoBackup) {
+        if (action == ScheduleAction.SEED_TIMESTAMP) {
             PackCoreConfig.lastBackupEpochMs = now;
         }
         MidnightConfig.write(MOD_ID);
 
-        if (shouldAutoBackup) {
-            triggerAutoBackupAsync();
+        if (action == ScheduleAction.RUN_BACKUP) {
+            int guiScale = Minecraft.getInstance().options.guiScale().get();
+            triggerAutoBackupAsync(guiScale);
         }
+    }
+
+    static ScheduleAction evaluateSchedule(
+            boolean enabled,
+            int intervalDays,
+            long lastBackupEpochMs,
+            long lastSeenEpochMs,
+            long nowEpochMs
+    ) {
+        if (!enabled) {
+            return ScheduleAction.NONE;
+        }
+        if (lastBackupEpochMs <= 0L) {
+            // Brand-new install: start the clock. Existing install migrating from 5.x (lastSeen > 0): back up now.
+            return lastSeenEpochMs > 0L ? ScheduleAction.RUN_BACKUP : ScheduleAction.SEED_TIMESTAMP;
+        }
+        long intervalMs = Math.max(1, intervalDays) * MILLIS_PER_DAY;
+        return (nowEpochMs - lastBackupEpochMs) >= intervalMs
+                ? ScheduleAction.RUN_BACKUP
+                : ScheduleAction.NONE;
     }
 
     public static void onSessionEnd() {
@@ -58,12 +77,16 @@ public final class PlaytimeTracker {
         MidnightConfig.write(MOD_ID);
     }
 
-    private static void triggerAutoBackupAsync() {
+    private static void triggerAutoBackupAsync(int guiScale) {
         LOGGER.info("Scheduling automatic backup.");
         BACKUP_EXECUTOR.execute(() -> {
             try {
-                BackupManager.createAutoBackup(FabricLoader.getInstance().getGameDir());
-                Minecraft.getInstance().execute(() -> ToastHelper.showBackupCreated("Auto backup"));
+                BackupManager.createAutoBackup(FabricLoader.getInstance().getGameDir(), guiScale);
+                Minecraft.getInstance().execute(() -> {
+                    PackCoreConfig.lastBackupEpochMs = System.currentTimeMillis();
+                    MidnightConfig.write(MOD_ID);
+                    ToastHelper.showBackupCreated("Auto backup");
+                });
             } catch (IOException e) {
                 LOGGER.error("Automatic backup failed: {}", e.getMessage());
             }

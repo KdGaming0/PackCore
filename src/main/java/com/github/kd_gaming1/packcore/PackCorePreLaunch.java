@@ -189,14 +189,21 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
 
     private void applyPendingRestore(Path packcoreDir, Path gameDir) {
         String backupFile = PackCoreConfig.pendingRestoreBackup;
-        Path backupPath = packcoreDir.resolve("backups").resolve(backupFile);
+        Path backupsDir = packcoreDir.resolve("backups").toAbsolutePath().normalize();
+        Path backupPath = backupsDir.resolve(backupFile).normalize();
 
         LOGGER.info("Pending backup restore requested: {}", backupFile);
 
-        if (!Files.exists(backupPath)) {
-            LOGGER.error("Pending restore backup not found: {}", backupPath);
+        if (!backupPath.startsWith(backupsDir) || !Files.isRegularFile(backupPath)) {
+            LOGGER.error("Pending restore backup not found or invalid: {}", backupPath);
             clearPendingRestore();
             return;
+        }
+
+        try {
+            BackupManager.createPreRestoreBackup(gameDir);
+        } catch (IOException e) {
+            LOGGER.warn("Pre-restore safety backup failed, continuing with restore: {}", e.getMessage());
         }
 
         try {
@@ -204,7 +211,9 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
             if (pendingFiles.isBlank()) {
                 ConfigPackExtractor.extractAll(backupPath, gameDir, ConfigPackExtractor.OverwriteMode.REPLACE_EXISTING);
             } else {
-                List<String> paths = Arrays.asList(pendingFiles.split("\\|"));
+                List<String> paths = Arrays.stream(pendingFiles.split("\\|"))
+                        .filter(s -> !s.isBlank())
+                        .toList();
                 ConfigPackExtractor.extractSelective(backupPath, gameDir, ConfigPackExtractor.OverwriteMode.REPLACE_EXISTING, paths);
                 LOGGER.info("Selectively restored {} file(s) from '{}'", paths.size(), backupFile);
             }
