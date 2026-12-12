@@ -14,11 +14,11 @@ import com.github.kd_gaming1.packcore.gui.component.FileTreeBuilder;
 import com.github.kd_gaming1.packcore.gui.component.FileTreeComponent;
 import com.github.kd_gaming1.packcore.gui.component.FileTreeNode;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
+import com.mojang.blaze3d.Blaze3D;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -234,7 +234,7 @@ public class ImportPage extends BaseConfigPage {
     private void openImportsFolder() {
         try {
             Files.createDirectories(IMPORTS_DIR);
-            Util.getPlatform().openUri(IMPORTS_DIR.toUri());
+            Blaze3D.openPath(IMPORTS_DIR);
         } catch (IOException e) {
             LOGGER.error("Failed to open imports folder: {}", e.getMessage());
         }

@@ -14,11 +14,11 @@ import com.github.kd_gaming1.packcore.gui.component.FileTreeComponent;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.github.kd_gaming1.packcore.util.ScreenResolution;
+import com.mojang.blaze3d.Blaze3D;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -357,7 +357,7 @@ public class ExportPage extends BaseConfigPage {
     private void openExportsFolder() {
         try {
             Files.createDirectories(EXPORTS_DIR);
-            Util.getPlatform().openUri(EXPORTS_DIR.toUri());
+            Blaze3D.openPath(EXPORTS_DIR);
         } catch (IOException e) {
             LOGGER.error("Failed to open exports folder: {}", e.getMessage());
         }

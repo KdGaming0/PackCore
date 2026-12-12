@@ -7,6 +7,7 @@ import com.github.kd_gaming1.packcore.integration.HypixelQuickJoin;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
 import com.github.kd_gaming1.packcore.update.UpdateStatus;
+import com.mojang.blaze3d.Blaze3D;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
@@ -21,8 +22,9 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.jspecify.annotations.NonNull;
+
+import java.net.URI;
 
 import java.util.Collections;
 import java.util.Set;
@@ -73,21 +75,21 @@ public class PackCoreTitleScreen extends TitleScreen {
 
         addIconButton(MARGIN, githubY, "menu/github_icon",
                 Component.translatable("gui.packcore.tooltip.github"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getIssueTrackerUrl()));
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getIssueTrackerUrl())));
 
         addIconButton(MARGIN, modrinthY, "menu/modrinth_icon",
                 Component.translatable("gui.packcore.tooltip.modrinth"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getWebsiteUrl()));
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getWebsiteUrl())));
 
         addIconButton(MARGIN, discordY, "menu/discord_icon",
                 Component.translatable("gui.packcore.tooltip.discord"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getDiscordUrl()));
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getDiscordUrl())));
 
         String fluxerUrl = ModpackMetadata.getInstance().getFluxerUrl();
         if (!fluxerUrl.isBlank()) {
             addIconButton(MARGIN, fluxerY, "menu/fluxericon",
                     Component.translatable("gui.packcore.tooltip.fluxer"),
-                    btn -> Util.getPlatform().openUri(fluxerUrl));
+                    btn -> Blaze3D.openUri(URI.create(fluxerUrl)));
         }
 
         // Config — bottom-right
@@ -132,19 +134,19 @@ public class PackCoreTitleScreen extends TitleScreen {
         Screens.getWidgets(screen).add(createDecoratedIconButton(
                 MARGIN, githubY, "menu/github_icon",
                 Component.translatable("gui.packcore.tooltip.github"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getIssueTrackerUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getIssueTrackerUrl()))
         ));
 
         Screens.getWidgets(screen).add(createDecoratedIconButton(
                 MARGIN, modrinthY, "menu/modrinth_icon",
                 Component.translatable("gui.packcore.tooltip.modrinth"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getWebsiteUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getWebsiteUrl()))
         ));
 
         Screens.getWidgets(screen).add(createDecoratedIconButton(
                 MARGIN, discordY, "menu/discord_icon",
                 Component.translatable("gui.packcore.tooltip.discord"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getDiscordUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getDiscordUrl()))
         ));
 
         String fluxerUrl = ModpackMetadata.getInstance().getFluxerUrl();
@@ -152,7 +154,7 @@ public class PackCoreTitleScreen extends TitleScreen {
             Screens.getWidgets(screen).add(createDecoratedIconButton(
                     MARGIN, fluxerY, "menu/fluxericon",
                     Component.translatable("gui.packcore.tooltip.fluxer"),
-                    btn -> Util.getPlatform().openUri(fluxerUrl)
+                    btn -> Blaze3D.openUri(URI.create(fluxerUrl))
             ));
         }
 

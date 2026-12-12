@@ -1,7 +1,7 @@
 package com.github.kd_gaming1.packcore.mixin.compat.skyblocker;
 
 import com.github.kd_gaming1.packcore.util.CaxtonFontDetector;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,7 +41,7 @@ public class TextPrimitiveRendererMixin {
     private static final String TPR_DESC =
             "Lde/hysky/skyblocker/utils/render/primitive/TextPrimitiveRenderer;";
     private static final String PIPELINE_DESC =
-            "Lcom/mojang/blaze3d/pipeline/RenderPipeline;";
+            "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;";
 
     private static final MethodHandle CAXTON_NORMAL_GETTER = resolveGetter("CAXTON_NORMAL");
     private static final MethodHandle CAXTON_SEE_THROUGH_GETTER = resolveGetter("CAXTON_SEE_THROUGH");

@@ -5,13 +5,15 @@ import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.net.URI;
 
 import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 
@@ -218,7 +220,7 @@ public class WizardButtonBar extends EmptyComponent {
             return;
         }
         try {
-            Util.getPlatform().openUri(url);
+            Blaze3D.openUri(URI.create(url));
         } catch (Exception e) {
             LOGGER.warn("Couldn't open uri '{}'", url, e);
         }

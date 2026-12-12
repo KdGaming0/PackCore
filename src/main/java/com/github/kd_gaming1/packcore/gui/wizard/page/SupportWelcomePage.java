@@ -12,14 +12,16 @@ import com.github.kd_gaming1.packcore.gui.wizard.BaseWizardPage;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardNavigator;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.net.URI;
 
 import java.nio.file.Path;
 
@@ -165,7 +167,7 @@ public class SupportWelcomePage extends BaseWizardPage {
             return;
         }
         try {
-            Util.getPlatform().openUri(url);
+            Blaze3D.openUri(URI.create(url));
         } catch (Exception e) {
             LOGGER.warn("Couldn't open uri '{}'", url, e);
         }

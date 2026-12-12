@@ -16,6 +16,7 @@ import com.github.kd_gaming1.packcore.integration.HypixelQuickJoin;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
 import com.github.kd_gaming1.packcore.update.UpdateStatus;
+import com.mojang.blaze3d.Blaze3D;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
@@ -29,8 +30,8 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+
+import java.net.URI;
 
 import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 
@@ -254,23 +255,13 @@ public class SBETitleScreen extends AbstractScreen {
     }
 
     private ButtonWidget createOptionsButton(int x, int y) {
-        //? if >=26.1 {
         return new CustomButtonWidget(
-                x, y, BUTTON_WIDTH, BUTTON_HEIGHT,
-                Component.translatable("menu.options"),
-                MAIN_BUTTON_SPRITES,
-                btn -> Minecraft.getInstance().gui.setScreen(
-                        new OptionsScreen(this, Minecraft.getInstance().options, false))
-        );
-        //?} else {
-        /*return new CustomButtonWidget(
                 x, y, BUTTON_WIDTH, BUTTON_HEIGHT,
                 Component.translatable("menu.options"),
                 MAIN_BUTTON_SPRITES,
                 btn -> Minecraft.getInstance().gui.setScreen(
                         new OptionsScreen(this, Minecraft.getInstance().options))
         );
-        *///?}
     }
 
     private ButtonWidget createQuitButton(int x, int y) {
@@ -329,7 +320,7 @@ public class SBETitleScreen extends AbstractScreen {
                 x, y, ICON_BUTTON_SIZE, ICON_BUTTON_SIZE,
                 Component.empty(),
                 createIconSprites("menu/fluxericon"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getFluxerUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getFluxerUrl()))
         );
         button.setTooltip(Tooltip.create(Component.translatable("gui.packcore.tooltip.fluxer")));
         return button;
@@ -340,7 +331,7 @@ public class SBETitleScreen extends AbstractScreen {
                 x, y, ICON_BUTTON_SIZE, ICON_BUTTON_SIZE,
                 Component.empty(),
                 createIconSprites("menu/discord_icon"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getDiscordUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getDiscordUrl()))
         );
         button.setTooltip(Tooltip.create(Component.translatable("gui.packcore.tooltip.discord")));
         return button;
@@ -351,7 +342,7 @@ public class SBETitleScreen extends AbstractScreen {
                 x, y, ICON_BUTTON_SIZE, ICON_BUTTON_SIZE,
                 Component.empty(),
                 createIconSprites("menu/modrinth_icon"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getWebsiteUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getWebsiteUrl()))
         );
         button.setTooltip(Tooltip.create(Component.translatable("gui.packcore.tooltip.modrinth")));
         return button;
@@ -362,7 +353,7 @@ public class SBETitleScreen extends AbstractScreen {
                 x, y, ICON_BUTTON_SIZE, ICON_BUTTON_SIZE,
                 Component.empty(),
                 createIconSprites("menu/github_icon"),
-                btn -> Util.getPlatform().openUri(ModpackMetadata.getInstance().getIssueTrackerUrl())
+                btn -> Blaze3D.openUri(URI.create(ModpackMetadata.getInstance().getIssueTrackerUrl()))
         );
         button.setTooltip(Tooltip.create(Component.translatable("gui.packcore.tooltip.github")));
         return button;
@@ -435,7 +426,7 @@ public class SBETitleScreen extends AbstractScreen {
 
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.key() == GLFW.GLFW_KEY_ESCAPE && changelogOverlay.isShown()) {
+        if (keyEvent.isEscape() && changelogOverlay.isShown()) {
             changelogOverlay.setShown(false);
             return true;
         }

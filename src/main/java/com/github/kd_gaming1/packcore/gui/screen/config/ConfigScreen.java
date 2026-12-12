@@ -8,7 +8,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
 
 import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 
@@ -116,7 +115,7 @@ public class ConfigScreen extends AbstractScreen {
     public boolean keyPressed(@NonNull KeyEvent keyEvent) {
         if (isModalOverlayActive()) {
             // ESC closes the overlay; all other keys are swallowed.
-            if (keyEvent.key() == GLFW.GLFW_KEY_ESCAPE) {
+            if (keyEvent.isEscape()) {
                 backupsPage.handleEsc();
             }
             return true;

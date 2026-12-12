@@ -19,8 +19,9 @@ import java.util.Set;
  *       {@code skyblocker} and {@code caxton}.</li>
  *   <li>Mixins under the {@code .caxton.*} subpackage require only
  *       {@code caxton}.</li>
- *   <li>Mixins under the {@code .bobby.*} subpackage require the affected
- *       Bobby {@code 5.2.13+mc26.1} or {@code 5.2.15+mc26.2} release.</li>
+ *   <li>Mixins under the {@code .bobby.*} subpackage require an affected
+ *       Bobby release ({@code 5.2.13+mc26.1}, {@code 5.2.15+mc26.2}, or
+ *       {@code 5.2.16+mc26.3}).</li>
  * </ul>
  *
  * <p>Any other mixin in the config is applied unconditionally — though at
@@ -38,7 +39,8 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
     private static final String BOBBY_PREFIX = BASE_PACKAGE + "bobby.";
     private static final Set<String> AFFECTED_BOBBY_VERSIONS = Set.of(
             "5.2.13+mc26.1",
-            "5.2.15+mc26.2"
+            "5.2.15+mc26.2",
+            "5.2.16+mc26.3"
     );
 
     private boolean skyblockerPresent;

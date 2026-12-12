@@ -1,8 +1,8 @@
 package com.github.kd_gaming1.packcore.util;
 
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWVidMode;
-import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.sdl.SDLInit;
+import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.sdl.SDL_DisplayMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,30 +38,30 @@ public class ScreenResolution {
     public record ScreenSize(int width, int height) {}
 
     /**
-     * Detects the resolution during pre-launch, before Minecraft initializes GLFW.
+     * Detects the resolution during pre-launch, before Minecraft initializes SDL.
      */
     public static ScreenSize detectAtPreLaunch() {
         try {
-            if (!GLFW.glfwInit()) {
-                LOGGER.warn("GLFW init failed, using fallback resolution");
+            if (!SDLInit.SDL_Init(SDLInit.SDL_INIT_VIDEO)) {
+                LOGGER.warn("SDL init failed, using fallback resolution");
                 return fallback();
             }
 
             try {
                 return queryPrimaryMonitor();
             } finally {
-                GLFW.glfwTerminate();
+                SDLInit.SDL_Quit();
             }
         } catch (Exception | LinkageError e) {
-            // LinkageError covers UnsatisfiedLinkError when the GLFW native
-            // library (e.g. libglfw.dylib) cannot be loaded this early.
+            // LinkageError covers UnsatisfiedLinkError when the SDL native
+            // library cannot be loaded this early.
             LOGGER.warn("Failed to detect screen resolution: {}", e.getMessage());
             return fallback();
         }
     }
 
     /**
-     * Detects the resolution while the game is running and Minecraft owns GLFW.
+     * Detects the resolution while the game is running and Minecraft owns SDL.
      */
     public static ScreenSize detectFromRunningGame() {
         try {
@@ -73,20 +73,20 @@ public class ScreenResolution {
     }
 
     private static ScreenSize queryPrimaryMonitor() {
-        long monitor = GLFW.glfwGetPrimaryMonitor();
-        if (monitor == MemoryUtil.NULL) {
-            LOGGER.warn("No primary monitor found, using fallback resolution");
+        int displayId = SDLVideo.SDL_GetPrimaryDisplay();
+        if (displayId == 0) {
+            LOGGER.warn("No primary display found, using fallback resolution");
             return fallback();
         }
 
-        GLFWVidMode mode = GLFW.glfwGetVideoMode(monitor);
-        if (mode == null || mode.width() <= 0 || mode.height() <= 0) {
-            LOGGER.warn("GLFW returned invalid video mode, using fallback resolution");
+        SDL_DisplayMode mode = SDLVideo.SDL_GetCurrentDisplayMode(displayId);
+        if (mode == null || mode.w() <= 0 || mode.h() <= 0) {
+            LOGGER.warn("SDL returned invalid display mode, using fallback resolution");
             return fallback();
         }
 
-        int width = mode.width();
-        int height = mode.height();
+        int width = mode.w();
+        int height = mode.h();
         LOGGER.info("Detected screen resolution: {}x{}", width, height);
         return new ScreenSize(width, height);
     }

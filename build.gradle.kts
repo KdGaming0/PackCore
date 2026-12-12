@@ -26,6 +26,17 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
+                name = "DAQEM Studios Maven"
+                url = uri("https://maven.daqem.com/releases")
+            }
+        }
+        filter {
+            includeGroup("com.daqem.uilib")
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
                 url = uri("https://maven.azureaaron.net/releases")
             }
         }
@@ -37,15 +48,15 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
-    implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
-    implementation("maven.modrinth:midnightlib:${property("deps.midnightlib_version")}")
+    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
+    modImplementation("maven.modrinth:midnightlib:${property("deps.midnightlib_version")}")
 
     include("maven.modrinth:midnightlib:${property("deps.midnightlib_version")}")
     implementation("net.azureaaron:hm-api:${property("deps.hm_api_version")}")
 
     include("net.azureaaron:hm-api:${property("deps.hm_api_version")}")
-    implementation("maven.modrinth:ui-lib:${property("deps.uilib_artifact")}")
+    modImplementation("com.daqem.uilib:uilib-fabric:${property("deps.uilib_version")}")
 
     // Optional integrations: needed at compile time; the mod degrades gracefully when they are absent.
     modCompileOnly("maven.modrinth:sodium:${property("deps.sodium_version")}")
@@ -70,9 +81,8 @@ loom {
         options.put("mark-corresponding-synthetics", "1") // Adds names to lambdas - useful for mixins
     }
     runConfigs.all {
-        ideConfigGenerated(true)
-        vmArgs("-Dmixin.debug.export=true") // Exports transformed classes for debugging
-        runDir = "../../run" // Shares the run directory between versions
+        jvmArguments.add("-Dmixin.debug.export=true") // Exports transformed classes for debugging
+        runDirectory = file("../../run") // Shares the run directory between versions
     }
     log4jConfigs.from(file("log4j-dev.xml"))
 }

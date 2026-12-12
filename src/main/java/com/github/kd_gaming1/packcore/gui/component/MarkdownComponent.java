@@ -4,6 +4,7 @@ import com.daqem.uilib.api.component.IComponent;
 import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
@@ -718,7 +718,7 @@ public class MarkdownComponent extends AbstractComponent {
         public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean bl) {
             if (event.button() != 0 || !isMouseOver(event.x(), event.y())) return false;
             try {
-                Util.getPlatform().openUri(new URI(url));
+                Blaze3D.openUri(new URI(url));
             } catch (Exception ignored) {}
             return true;
         }

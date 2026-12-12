@@ -20,7 +20,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -195,7 +194,7 @@ public class WelcomeWizardScreen extends AbstractScreen {
 
     @Override
     public boolean keyPressed(@NonNull KeyEvent keyEvent) {
-        if (keyEvent.key() == GLFW.GLFW_KEY_ESCAPE && navigator.hasPrevious()) {
+        if (keyEvent.isEscape() && navigator.hasPrevious()) {
             navigator.previousPage();
             return true;
         }
