@@ -9,6 +9,8 @@
   "client": [
     "ClientCommonPacketListenerMixin",
     "CrashReportMixin",
+    "MinecraftUserPropertiesCacheMixin",
+    "MutableComponentMixin",
     "PackMixin",
     "PackRepositoryMixin"
   ]

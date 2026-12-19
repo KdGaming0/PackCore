@@ -9,6 +9,7 @@ public class PackCoreConfig extends MidnightConfig {
     public static final String TOAST = "toast";
     public static final String RESOURCE_PACKS = "resource_packs";
     public static final String NETWORK = "network";
+    public static final String PERFORMANCE = "performance";
     public static final String META = "meta";
 
     // ── Toast ─────────────────────────────────────────────────────────────────
@@ -80,6 +81,14 @@ public class PackCoreConfig extends MidnightConfig {
 
     @Entry(category = NETWORK)
     public static boolean logSuppressedPacketErrors = true;
+
+    // ── Performance ───────────────────────────────────────────────────────────
+
+    @Entry(category = PERFORMANCE)
+    public static boolean cacheComponentStrings = true;
+
+    @Entry(category = PERFORMANCE)
+    public static boolean cacheUserProperties = true;
 
     // ── Meta (hidden) ─────────────────────────────────────────────────────────
 

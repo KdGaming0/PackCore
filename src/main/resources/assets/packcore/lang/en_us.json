@@ -49,6 +49,12 @@
   "packcore.midnightconfig.logSuppressedPacketErrors": "Log Suppressed Packet Errors",
   "packcore.midnightconfig.logSuppressedPacketErrors.tooltip": "Writes suppressed packet errors to the log.",
 
+  "packcore.midnightconfig.category.performance": "Performance",
+  "packcore.midnightconfig.cacheComponentStrings": "Cache Text Component Strings",
+  "packcore.midnightconfig.cacheComponentStrings.tooltip": "Caches Component.getString() results for immutable literal text trees to reduce memory allocations and GC pressure when many SkyBlock mods read the same holograms, lore, scoreboard, and chat lines.",
+  "packcore.midnightconfig.cacheUserProperties": "Per-Tick User Properties Cache",
+  "packcore.midnightconfig.cacheUserProperties.tooltip": "Caches Minecraft.userProperties() once per client tick to eliminate repeated allocations from mods that modify user properties (such as NoChatRestrictions) while still picking up any config changes immediately.",
+
   "gui.packcore.button.join_hypixel": "Join Hypixel",
   "gui.packcore.button.modmenu": "Mod Menu",
 
