@@ -12,14 +12,27 @@ public final class GuiColors {
     // Semantic
     public static final int SUCCESS = 0xFF4CAF50;
     public static final int SUCCESS_BORDER = 0x554CAF50;
+    public static final int SUCCESS_BACKGROUND = 0xCC081408;
+    public static final int SUCCESS_BADGE_BG = 0x554CAF50;
     public static final int WARNING = 0xFFFFAA00;
     public static final int WARNING_BACKGROUND = 0x33FFAA00;
     public static final int ERROR = 0xFFFF5555;
 
-    // Panels
+    // Panels & navigation
+    public static final int SCREEN_SCRIM = 0xAA050A10;
+    public static final int WINDOW_BACKGROUND = 0xE80A131E;
+    public static final int WINDOW_HEADER = 0xF0070E17;
+    public static final int WINDOW_BORDER = 0x2EFFFFFF;
+    public static final int SURFACE_SUBTLE = 0x14FFFFFF;
+    public static final int SURFACE_CARD = 0x1E152436;
     public static final int PANEL_BACKGROUND = 0xCC0A1520;
     public static final int PANEL_BACKGROUND_HOVER = 0xCC0D2035;
     public static final int PANEL_BORDER = 0xFFD4A017;
+    public static final int PANEL_DIVIDER = 0x22FFFFFF;
+    public static final int NAV_BACKGROUND = 0xAA08111A;
+    public static final int NAV_ACTIVE_BG = 0x442196F3;
+    public static final int NAV_HOVER_BG = 0x22FFFFFF;
+    public static final int NAV_SEPARATOR = 0x22FFFFFF;
 
     // Overlays
     public static final int OVERLAY_DIM = 0xBB000000;
@@ -28,6 +41,7 @@ public final class GuiColors {
 
     // Rows / cards
     public static final int ROW_BACKGROUND = 0x22FFFFFF;
+    public static final int ROW_HOVER = 0x2DFFFFFF;
     public static final int ROW_SELECTED = 0x33FFFFFF;
 
     // Borders

@@ -4,8 +4,8 @@ import net.minecraft.network.chat.Component;
 
 public enum ConfigTab {
     CONFIGURATION(0, "gui.packcore.config.tab.configuration"),
-    EXPORT(1, "gui.packcore.config.tab.export"),
-    BACKUPS(2, "gui.packcore.config.tab.backups"),
+    BACKUPS(1, "gui.packcore.config.tab.backups"),
+    EXPORT(2, "gui.packcore.config.tab.export"),
     IMPORT(3, "gui.packcore.config.tab.import");
 
     private final int index;

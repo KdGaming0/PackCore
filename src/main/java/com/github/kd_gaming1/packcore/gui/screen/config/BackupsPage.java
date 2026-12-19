@@ -5,13 +5,16 @@ import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
+import com.github.kd_gaming1.packcore.PackCore;
 import com.github.kd_gaming1.packcore.configpack.BackupEntry;
 import com.github.kd_gaming1.packcore.configpack.BackupManager;
 import com.github.kd_gaming1.packcore.gui.component.RestoreConfirmOverlay;
 import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.gui.util.ToastHelper;
+import com.mojang.blaze3d.Blaze3D;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -21,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -33,24 +37,30 @@ public class BackupsPage extends BaseConfigPage {
 
     private static final Executor IO_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
 
-    private static final int PADDING = 10;
+    private static final Path BACKUPS_DIR = PackCore.PACKCORE_DIR.resolve("backups");
+
+    private static final int PADDING = 12;
     private static final int BUTTON_HEIGHT = 18;
-    private static final int BUTTON_WIDTH = 120;
+    private static final int CREATE_BTN_WIDTH = 132;
+    private static final int OPEN_BTN_WIDTH = 140;
+    private static final int FOOTER_BTN_GAP = 8;
     private static final int CARD_GAP = 6;
     private static final int CARD_PADDING = 8;
-    private static final int RESTORE_BTN_WIDTH = 66;
-    private static final int DELETE_BTN_WIDTH = 58;
+    private static final int RESTORE_BTN_WIDTH = 64;
+    private static final int DELETE_BTN_WIDTH = 68;
     private static final int BTN_GAP = 6;
     private static final int ACTION_AREA_WIDTH = RESTORE_BTN_WIDTH + BTN_GAP + DELETE_BTN_WIDTH;
 
     private RestoreConfirmOverlay restoreOverlay;
     private ScrollContainerWidget backupListScroll;
     private CustomButtonWidget createBackupButton;
+    private CustomButtonWidget openFolderButton;
 
     private boolean pageActive = false;
     private boolean backupInProgress = false;
     private Path pendingDeletePath = null;
     private CustomButtonWidget armedDeleteButton = null;
+    private CustomButtonWidget armedConfirmButton = null;
 
     public BackupsPage(int width, int height) {
         super(width, height);
@@ -61,31 +71,44 @@ public class BackupsPage extends BaseConfigPage {
         pageActive = true;
         pendingDeletePath = null;
         armedDeleteButton = null;
+        armedConfirmButton = null;
         clear();
 
         var font = Minecraft.getInstance().font;
 
         addComponent(new TextComponent(PADDING, PADDING,
-                Component.translatable("gui.packcore.backups.heading"), GuiColors.NAME_DEFAULT));
+                Component.translatable("gui.packcore.backups.heading"), GuiColors.TEXT_PRIMARY));
+        addComponent(new TextComponent(PADDING, PADDING + font.lineHeight + 3,
+                Component.translatable("gui.packcore.backups.subtitle"), GuiColors.TEXT_HINT));
 
-        int createBtnX = (getWidth() - BUTTON_WIDTH) / 2;
-        int createBtnY = getHeight() - BUTTON_HEIGHT - PADDING;
+        int totalFooterW = CREATE_BTN_WIDTH + FOOTER_BTN_GAP + OPEN_BTN_WIDTH;
+        int footerStartX = (getWidth() - totalFooterW) / 2;
+        int footerBtnY = getHeight() - BUTTON_HEIGHT - PADDING;
+
         Component createLabel = Component.translatable(
                 backupInProgress ? "gui.packcore.backups.button.creating" : "gui.packcore.backups.button.create");
-        createBackupButton = new CustomButtonWidget(createBtnX, createBtnY, BUTTON_WIDTH, BUTTON_HEIGHT,
+        createBackupButton = new CustomButtonWidget(footerStartX, footerBtnY, CREATE_BTN_WIDTH, BUTTON_HEIGHT,
                 createLabel,
                 GuiHelper.BLANK_BUTTON_SPRITES,
                 btn -> createBackupAsync());
         createBackupButton.active = !backupInProgress;
         addWidget(createBackupButton);
 
+        openFolderButton = new CustomButtonWidget(footerStartX + CREATE_BTN_WIDTH + FOOTER_BTN_GAP, footerBtnY,
+                OPEN_BTN_WIDTH, BUTTON_HEIGHT,
+                Component.translatable("gui.packcore.backups.button.open_folder"),
+                GuiHelper.BLANK_BUTTON_SPRITES,
+                btn -> openBackupsFolder());
+        addWidget(openFolderButton);
+
         restoreOverlay = new RestoreConfirmOverlay(getWidth(), getHeight());
         restoreOverlay.setOnClose(() -> {
             if (backupListScroll != null) backupListScroll.active = true;
             if (createBackupButton != null) createBackupButton.visible = true;
+            if (openFolderButton != null) openFolderButton.visible = true;
         });
 
-        buildBackupList(PADDING + font.lineHeight + PADDING);
+        buildBackupList(PADDING + font.lineHeight * 2 + 11);
         addComponent(restoreOverlay);
     }
 
@@ -94,6 +117,7 @@ public class BackupsPage extends BaseConfigPage {
         pageActive = false;
         pendingDeletePath = null;
         armedDeleteButton = null;
+        armedConfirmButton = null;
     }
 
     private void buildBackupList(int startY) {
@@ -114,7 +138,7 @@ public class BackupsPage extends BaseConfigPage {
         EmptyComponent container = new EmptyComponent(0, 0, listWidth - 8, 0);
 
         var font = Minecraft.getInstance().font;
-        int cardHeight = CARD_PADDING * 2 + font.lineHeight;
+        int cardHeight = font.lineHeight * 2 + 14;
         int containerHeight = 0;
 
         if (backups.isEmpty()) {
@@ -141,8 +165,21 @@ public class BackupsPage extends BaseConfigPage {
                         resetArmedDelete();
                         if (backupListScroll != null) backupListScroll.active = false;
                         if (createBackupButton != null) createBackupButton.visible = false;
+                        if (openFolderButton != null) openFolderButton.visible = false;
                         restoreOverlay.show(backup);
                     }));
+
+            CustomButtonWidget confirmDeleteBtn = new CustomButtonWidget(
+                    deleteBtnX,
+                    btnY,
+                    DELETE_BTN_WIDTH, BUTTON_HEIGHT,
+                    Component.translatable("gui.packcore.backups.button.delete_confirm")
+                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+                    GuiHelper.BLANK_BUTTON_SPRITES,
+                    btn -> confirmDelete(backup, (CustomButtonWidget) btn));
+            confirmDeleteBtn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.backups.tooltip.delete_confirm")));
+            confirmDeleteBtn.visible = false;
+            confirmDeleteBtn.active = false;
 
             CustomButtonWidget deleteBtn = new CustomButtonWidget(
                     deleteBtnX,
@@ -150,9 +187,10 @@ public class BackupsPage extends BaseConfigPage {
                     DELETE_BTN_WIDTH, BUTTON_HEIGHT,
                     Component.translatable("gui.packcore.backups.button.delete"),
                     GuiHelper.BLANK_BUTTON_SPRITES,
-                    btn -> handleDeleteClick(backup, (CustomButtonWidget) btn));
+                    btn -> armDelete(backup, (CustomButtonWidget) btn, confirmDeleteBtn));
             deleteBtn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.backups.tooltip.delete")));
             container.addWidget(deleteBtn);
+            container.addWidget(confirmDeleteBtn);
 
             containerHeight = cardY + cardHeight;
         }
@@ -165,29 +203,47 @@ public class BackupsPage extends BaseConfigPage {
         addComponent(scrollWrapper);
     }
 
-    private void handleDeleteClick(BackupEntry backup, CustomButtonWidget btn) {
-        if (backup.zipPath().equals(pendingDeletePath)) {
-            pendingDeletePath = null;
-            armedDeleteButton = null;
-            btn.active = false;
-            deleteBackupAsync(backup);
-            return;
-        }
-
+    private void armDelete(BackupEntry backup, CustomButtonWidget deleteBtn, CustomButtonWidget confirmBtn) {
         resetArmedDelete();
         pendingDeletePath = backup.zipPath();
-        armedDeleteButton = btn;
-        btn.setMessage(Component.translatable("gui.packcore.backups.button.delete_confirm"));
-        btn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.backups.tooltip.delete_confirm")));
+        armedDeleteButton = deleteBtn;
+        armedConfirmButton = confirmBtn;
+        deleteBtn.visible = false;
+        deleteBtn.active = false;
+        confirmBtn.visible = true;
+        confirmBtn.active = true;
+    }
+
+    private void confirmDelete(BackupEntry backup, CustomButtonWidget confirmBtn) {
+        if (!backup.zipPath().equals(pendingDeletePath)) return;
+        pendingDeletePath = null;
+        armedDeleteButton = null;
+        armedConfirmButton = null;
+        confirmBtn.active = false;
+        deleteBackupAsync(backup);
     }
 
     private void resetArmedDelete() {
         if (armedDeleteButton != null) {
-            armedDeleteButton.setMessage(Component.translatable("gui.packcore.backups.button.delete"));
-            armedDeleteButton.setTooltip(Tooltip.create(Component.translatable("gui.packcore.backups.tooltip.delete")));
+            armedDeleteButton.visible = true;
+            armedDeleteButton.active = true;
             armedDeleteButton = null;
         }
+        if (armedConfirmButton != null) {
+            armedConfirmButton.visible = false;
+            armedConfirmButton.active = false;
+            armedConfirmButton = null;
+        }
         pendingDeletePath = null;
+    }
+
+    private void openBackupsFolder() {
+        try {
+            Files.createDirectories(BACKUPS_DIR);
+            Blaze3D.openPath(BACKUPS_DIR);
+        } catch (IOException e) {
+            LOGGER.error("Failed to open backups folder: {}", e.getMessage());
+        }
     }
 
     /** Disables the button immediately, runs the backup on a background thread, then refreshes if still attached. */
@@ -295,36 +351,36 @@ public class BackupsPage extends BaseConfigPage {
             int w = getWidth();
             int h = getHeight();
 
-            graphics.fill(x, y, x + w, y + h, GuiColors.ROW_BACKGROUND);
-            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+            boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+            graphics.fill(x, y, x + w, y + h, hovered ? GuiColors.ROW_HOVER : GuiColors.SURFACE_CARD);
 
             // Colored accent bar on the left edge indicating backup type
             graphics.fill(x, y, x + 3, y + h, accentColor(backup.type()));
 
             var font = Minecraft.getInstance().font;
-            int textY = y + (h - font.lineHeight) / 2;
+            int lh = font.lineHeight;
+            int textBlockH = lh * 2 + 2;
+            int line1Y = y + (h - textBlockH) / 2;
+            int line2Y = line1Y + lh + 2;
 
-            // Split "Label  ·  date" into two parts for independent styling
+            // Split "Label  ·  date" into two clean stacked lines
             String display = backup.displayName();
             int sepIdx = display.indexOf("  ·  ");
             String label = sepIdx >= 0 ? display.substring(0, sepIdx) : display;
-            String date  = sepIdx >= 0 ? display.substring(sepIdx + 5) : "";
+            String date = sepIdx >= 0 ? display.substring(sepIdx + 5) : "";
+            String subLine = date.isEmpty()
+                    ? backup.zipPath().getFileName().toString()
+                    : date + "  ·  " + backup.zipPath().getFileName().toString();
 
-            int textX = x + 3 + CARD_PADDING; // offset past accent bar
-            int dateX = x + w - ACTION_AREA_WIDTH - CARD_PADDING - font.width(date) - 8;
-            int maxLabelW = Math.max(0, dateX - textX - 8);
-            String trimmedLabel = font.plainSubstrByWidth(label, maxLabelW);
+            int textX = x + 3 + CARD_PADDING;
+            int maxTextW = Math.max(40, w - (textX - x) - ACTION_AREA_WIDTH - CARD_PADDING - 10);
 
             //? if >=26.1 {
-            graphics.text(font, trimmedLabel, textX, textY, GuiColors.NAME_DEFAULT, false);
-            if (!date.isEmpty()) {
-                graphics.text(font, date, dateX, textY, GuiColors.TEXT_SECONDARY, false);
-            }
+            graphics.text(font, font.plainSubstrByWidth(label, maxTextW), textX, line1Y, GuiColors.TEXT_PRIMARY, false);
+            graphics.text(font, font.plainSubstrByWidth(subLine, maxTextW), textX, line2Y, GuiColors.TEXT_SECONDARY, false);
             //?} else {
-            /*graphics.drawString(font, trimmedLabel, textX, textY, GuiColors.NAME_DEFAULT, false);
-            if (!date.isEmpty()) {
-                graphics.drawString(font, date, dateX, textY, GuiColors.TEXT_SECONDARY, false);
-            }
+            /*graphics.drawString(font, font.plainSubstrByWidth(label, maxTextW), textX, line1Y, GuiColors.TEXT_PRIMARY, false);
+            graphics.drawString(font, font.plainSubstrByWidth(subLine, maxTextW), textX, line2Y, GuiColors.TEXT_SECONDARY, false);
             *///?}
         }
 

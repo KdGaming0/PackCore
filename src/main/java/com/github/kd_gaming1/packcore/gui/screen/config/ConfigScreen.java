@@ -1,8 +1,12 @@
 package com.github.kd_gaming1.packcore.gui.screen.config;
 
 import com.daqem.uilib.gui.AbstractScreen;
+import com.daqem.uilib.gui.component.AbstractComponent;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
+import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.gui.util.ImageBackground;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -14,10 +18,10 @@ import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 
 public class ConfigScreen extends AbstractScreen {
 
-    private static final int HEADER_HEIGHT = 40;
-    private static final int NAV_HEIGHT = 24;
-    private static final int PANEL_PADDING = 8;
-    private static final int CONTENT_MARGIN = 4;
+    private static final int HEADER_HEIGHT = 34;
+    private static final int OUTER_MARGIN = 12;
+    private static final int MAX_WINDOW_WIDTH = 820;
+    private static final int MAX_WINDOW_HEIGHT = 520;
 
     private ConfigTab activeTab = ConfigTab.CONFIGURATION;
 
@@ -26,8 +30,8 @@ public class ConfigScreen extends AbstractScreen {
     private BackupsPage backupsPage;
     private ImportPage importPage;
 
+    private ConfigScreenHeader header;
     private ConfigContentPanel contentPanel;
-    private TabNavBar navBar;
 
     public ConfigScreen() {
         super(Component.translatable("gui.packcore.config.title"));
@@ -40,8 +44,13 @@ public class ConfigScreen extends AbstractScreen {
 
     @Override
     protected void init() {
-        int contentWidth = width - PANEL_PADDING * 2;
-        int contentHeight = height - HEADER_HEIGHT - NAV_HEIGHT - CONTENT_MARGIN;
+        int windowW = Math.max(320, Math.min(width - OUTER_MARGIN * 2, MAX_WINDOW_WIDTH));
+        int windowH = Math.max(220, Math.min(height - OUTER_MARGIN * 2, MAX_WINDOW_HEIGHT));
+        int windowX = (width - windowW) / 2;
+        int windowY = (height - windowH) / 2;
+
+        int contentWidth = windowW;
+        int contentHeight = windowH - HEADER_HEIGHT;
 
         boolean firstInit = configPage == null;
 
@@ -55,18 +64,29 @@ public class ConfigScreen extends AbstractScreen {
             resizePages(contentWidth, contentHeight);
         }
 
-        addComponent(new ConfigScreenHeader(0, 0, width, HEADER_HEIGHT, () -> Minecraft.getInstance().gui.setScreen(null)));
+        // Subtle full-screen dark scrim behind the centered window
+        addComponent(new AbstractComponent(0, 0, width, height) {
+            //? if >=26.1 {
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+                //?} else {
+            /*@Override
+            public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            *///?}
+                graphics.fill(0, 0, pw, ph, GuiColors.SCREEN_SCRIM);
+            }
+        });
 
-        contentPanel = new ConfigContentPanel(
-                PANEL_PADDING, HEADER_HEIGHT,
-                width - PANEL_PADDING * 2,
-                height - HEADER_HEIGHT - NAV_HEIGHT - CONTENT_MARGIN
+        header = new ConfigScreenHeader(
+                windowX, windowY, windowW, HEADER_HEIGHT,
+                activeTab, this::switchTab,
+                () -> Minecraft.getInstance().gui.setScreen(null)
         );
+        addComponent(header);
+
+        contentPanel = new ConfigContentPanel(windowX, windowY + HEADER_HEIGHT, contentWidth, contentHeight);
         contentPanel.setPage(getCurrentPage());
         addComponent(contentPanel);
-
-        navBar = new TabNavBar(PANEL_PADDING, height - NAV_HEIGHT, width - PANEL_PADDING * 2, NAV_HEIGHT, activeTab, this::switchTab);
-        addComponent(navBar);
 
         super.init();
     }
@@ -83,7 +103,7 @@ public class ConfigScreen extends AbstractScreen {
         if (tab == activeTab) return;
         getCurrentPage().onExit();
         activeTab = tab;
-        navBar.setActiveTab(tab);
+        header.setActiveTab(tab);
         getCurrentPage().onEnter();
         contentPanel.setPage(getCurrentPage());
     }
@@ -91,19 +111,20 @@ public class ConfigScreen extends AbstractScreen {
     private BaseConfigPage getCurrentPage() {
         return switch (activeTab) {
             case CONFIGURATION -> configPage;
-            case EXPORT -> exportPage;
             case BACKUPS -> backupsPage;
+            case EXPORT -> exportPage;
             case IMPORT -> importPage;
         };
     }
 
     private BaseConfigPage[] allPages() {
-        return new BaseConfigPage[]{ configPage, exportPage, backupsPage, importPage };
+        return new BaseConfigPage[]{ configPage, backupsPage, exportPage, importPage };
     }
 
-    /** Returns true when the backups overlay is blocking all input. */
+    /** Returns true when the active page has a modal overlay blocking all input. */
     private boolean isModalOverlayActive() {
-        return activeTab == ConfigTab.BACKUPS && backupsPage != null && backupsPage.isOverlayVisible();
+        BaseConfigPage current = getCurrentPage();
+        return current != null && current.isOverlayVisible();
     }
 
     @Override
@@ -126,7 +147,7 @@ public class ConfigScreen extends AbstractScreen {
         if (isModalOverlayActive()) {
             // ESC closes the overlay; all other keys are swallowed.
             if (keyEvent.isEscape()) {
-                backupsPage.handleEsc();
+                getCurrentPage().handleEsc();
             }
             return true;
         }
@@ -144,7 +165,7 @@ public class ConfigScreen extends AbstractScreen {
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
         if (isModalOverlayActive()) {
-            return backupsPage.handleOverlayMouseClicked(event, doubleClick);
+            return getCurrentPage().handleOverlayMouseClicked(event, doubleClick);
         }
         return super.mouseClicked(event, doubleClick);
     }
@@ -152,7 +173,7 @@ public class ConfigScreen extends AbstractScreen {
     @Override
     public boolean mouseReleased(@NonNull MouseButtonEvent event) {
         if (isModalOverlayActive()) {
-            return backupsPage.handleOverlayMouseReleased(event);
+            return getCurrentPage().handleOverlayMouseReleased(event);
         }
         return super.mouseReleased(event);
     }
@@ -160,7 +181,7 @@ public class ConfigScreen extends AbstractScreen {
     @Override
     public boolean mouseDragged(@NonNull MouseButtonEvent event, double dx, double dy) {
         if (isModalOverlayActive()) {
-            return backupsPage.handleOverlayMouseDragged(event, dx, dy);
+            return getCurrentPage().handleOverlayMouseDragged(event, dx, dy);
         }
         return super.mouseDragged(event, dx, dy);
     }
@@ -168,7 +189,7 @@ public class ConfigScreen extends AbstractScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (isModalOverlayActive()) {
-            return backupsPage.handleOverlayMouseScrolled(mouseX, mouseY, scrollX, scrollY);
+            return getCurrentPage().handleOverlayMouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }

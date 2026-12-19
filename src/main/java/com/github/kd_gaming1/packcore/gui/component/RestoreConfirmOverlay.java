@@ -27,13 +27,15 @@ public class RestoreConfirmOverlay extends AbstractComponent {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("PackCore/RestoreConfirmOverlay");
 
-    private static final float PANEL_W_PCT = 0.86f;
-    private static final float PANEL_H_PCT = 0.78f;
-    private static final float TREE_W_PCT  = 0.40f;
+    private static final float PANEL_W_PCT = 0.90f;
+    private static final float PANEL_H_PCT = 0.86f;
+    private static final int MAX_PANEL_W   = 500;
+    private static final int MAX_PANEL_H   = 250;
+    private static final float TREE_W_PCT  = 0.42f;
 
     private static final int PADDING      = 12;
     private static final int DIVIDER_GAP  = 10;
-    private static final int BUTTON_WIDTH = 110;
+    private static final int BUTTON_WIDTH = 124;
     private static final int BUTTON_HEIGHT = 18;
     private static final int BUTTON_GAP   = 8;
 
@@ -128,10 +130,10 @@ public class RestoreConfirmOverlay extends AbstractComponent {
         confirmButton.setY(buttonsRelY);
     }
 
-    // -- Dimension helpers (all derived from current screen size) --
+    // -- Dimension helpers (all derived from current screen size, bounded cleanly) --
 
-    private int getPanelW() { return (int)(getWidth()  * PANEL_W_PCT); }
-    private int getPanelH() { return (int)(getHeight() * PANEL_H_PCT); }
+    private int getPanelW() { return Math.min(MAX_PANEL_W, (int)(getWidth() * PANEL_W_PCT)); }
+    private int getPanelH() { return Math.min(MAX_PANEL_H, (int)(getHeight() * PANEL_H_PCT)); }
     private int getPanelRelX() { return (getWidth()  - getPanelW()) / 2; }
     private int getPanelRelY() { return (getHeight() - getPanelH()) / 2; }
     private int getPanelX() { return getTotalX() + getPanelRelX(); }
@@ -278,13 +280,21 @@ public class RestoreConfirmOverlay extends AbstractComponent {
         graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, GuiColors.OVERLAY_BACKGROUND);
         GuiHelper.drawBorder(graphics, panelX, panelY, panelW, panelH, GuiColors.OVERLAY_BORDER);
 
-        // Tree column header
+        // Tree column header with selection count
+        String treeHeader = Component.translatable("gui.packcore.overlay.restore.select_files").getString();
+        if (fileTree != null) {
+            int selectedCount = fileTree.getSelectedPaths().size();
+            int totalCount = fileTree.getTotalFileCount();
+            if (totalCount > 0) {
+                treeHeader += " (" + selectedCount + "/" + totalCount + ")";
+            }
+        }
         //? if >=26.1 {
         graphics.text(font,
                 //?} else {
                 /*graphics.drawString(font,
                  *///?}
-                Component.translatable("gui.packcore.overlay.restore.select_files").getString(),
+                font.plainSubstrByWidth(treeHeader, treeW),
                 panelX + PADDING, panelY + PADDING, GuiColors.TEXT_SECONDARY, false);
 
         if (loadError) {
@@ -297,29 +307,35 @@ public class RestoreConfirmOverlay extends AbstractComponent {
                     panelX + PADDING, panelY + PADDING + lh + 8, GuiColors.ERROR, false);
         }
 
+        // Tree recessed surface
+        int treeTop = PADDING + lh + 6;
+        int treeH = Math.max(0, panelH - treeTop - PADDING);
+        graphics.fill(panelX + PADDING, panelY + treeTop, panelX + PADDING + treeW, panelY + treeTop + treeH, GuiColors.SURFACE_SUBTLE);
+
         // Divider
         int divX = panelX + PADDING + treeW + DIVIDER_GAP / 2;
-        graphics.fill(divX, panelY + PADDING, divX + 1, panelY + panelH - PADDING, GuiColors.BORDER_IDLE);
+        graphics.fill(divX, panelY + PADDING, divX + 1, panelY + panelH - PADDING, GuiColors.PANEL_DIVIDER);
 
         // Right column
         int rightX = panelX + PADDING + treeW + DIVIDER_GAP;
         int rightW = panelW - PADDING - treeW - DIVIDER_GAP - PADDING;
+        int maxContentY = panelY + panelH - PADDING - BUTTON_HEIGHT - 6;
         int cy = panelY + PADDING;
 
         graphics.centeredText(font,
                 Component.translatable("gui.packcore.overlay.restore.title").getString(),
                 rightX + rightW / 2, cy, GuiColors.TEXT_PRIMARY);
-        cy += lh + 6;
+        cy += lh + 5;
 
         graphics.centeredText(font,
                 font.plainSubstrByWidth(backup.zipPath().getFileName().toString(), rightW),
                 rightX + rightW / 2, cy, GuiColors.TEXT_PRIMARY);
-        cy += lh + 4;
+        cy += lh + 3;
 
         graphics.centeredText(font,
                 font.plainSubstrByWidth(backup.displayName(), rightW),
                 rightX + rightW / 2, cy, GuiColors.TEXT_SECONDARY);
-        cy += lh + 10;
+        cy += lh + 8;
 
         int warnPadX = 8;
         int warnTextW = Math.max(40, rightW - warnPadX * 2);
@@ -329,35 +345,38 @@ public class RestoreConfirmOverlay extends AbstractComponent {
                 Component.translatable("gui.packcore.overlay.restore.warning2"), warnTextW);
         int lineStep = lh + 2;
         int warnH = 6 + (warn1Lines.size() + warn2Lines.size()) * lineStep + 4;
-        graphics.fill(rightX, cy, rightX + rightW, cy + warnH, GuiColors.WARNING_BACKGROUND);
+        if (cy + warnH <= maxContentY) {
+            graphics.fill(rightX, cy, rightX + rightW, cy + warnH, GuiColors.WARNING_BACKGROUND);
 
-        int wy = cy + 5;
-        for (FormattedCharSequence line : warn1Lines) {
-            //? if >=26.1 {
-            graphics.text(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
-            //?} else {
-            /*graphics.drawString(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
-             *///?}
-            wy += lineStep;
+            int wy = cy + 5;
+            for (FormattedCharSequence line : warn1Lines) {
+                //? if >=26.1 {
+                graphics.text(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
+                //?} else {
+                /*graphics.drawString(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
+                 *///?}
+                wy += lineStep;
+            }
+            for (FormattedCharSequence line : warn2Lines) {
+                //? if >=26.1 {
+                graphics.text(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
+                //?} else {
+                /*graphics.drawString(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
+                 *///?}
+                wy += lineStep;
+            }
+            cy += warnH + 6;
         }
-        for (FormattedCharSequence line : warn2Lines) {
-            //? if >=26.1 {
-            graphics.text(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
-            //?} else {
-            /*graphics.drawString(font, line, rightX + warnPadX, wy, GuiColors.WARNING, false);
-             *///?}
-            wy += lineStep;
-        }
-        cy += warnH + 8;
 
         List<FormattedCharSequence> noteLines = font.split(
                 Component.translatable("gui.packcore.overlay.restore.note"), Math.max(40, rightW - 4));
         for (FormattedCharSequence line : noteLines) {
+            if (cy + lh > maxContentY) break;
             int lineX = rightX + (rightW - font.width(line)) / 2;
             //? if >=26.1 {
-            graphics.text(font, line, lineX, cy, GuiColors.TEXT_NOTE, false);
+            graphics.text(font, line, lineX, cy, GuiColors.NAME_DEFAULT, false);
             //?} else {
-            /*graphics.drawString(font, line, lineX, cy, GuiColors.TEXT_NOTE, false);
+            /*graphics.drawString(font, line, lineX, cy, GuiColors.NAME_DEFAULT, false);
              *///?}
             cy += lineStep;
         }

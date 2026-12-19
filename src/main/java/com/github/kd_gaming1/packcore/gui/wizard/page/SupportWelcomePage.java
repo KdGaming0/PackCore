@@ -109,16 +109,19 @@ public class SupportWelcomePage extends BaseWizardPage {
         column.addComponent(scrollWrapper);
     }
 
+    private static final int MAX_BUTTON_WIDTH = 240;
+
     private void buildRightColumn(EmptyComponent column, int columnWidth, int columnHeight) {
         int currentY = 0;
-        int buttonWidth = columnWidth;
+        int buttonWidth = Math.min(columnWidth, MAX_BUTTON_WIDTH);
+        int buttonX = (columnWidth - buttonWidth) / 2;
 
-        currentY = addButton(column, currentY, buttonWidth,
+        currentY = addButton(column, buttonX, currentY, buttonWidth,
                 "gui.packcore.wizard.button.ko_fi",
                 "gui.packcore.wizard.button.ko_fi.tooltip",
                 () -> openUrl(KOFI_URL));
         currentY += BUTTON_GAP;
-        currentY = addButton(column, currentY, buttonWidth,
+        currentY = addButton(column, buttonX, currentY, buttonWidth,
                 "gui.packcore.wizard.button.hytale",
                 "gui.packcore.wizard.button.hytale.tooltip",
                 () -> {
@@ -126,7 +129,7 @@ public class SupportWelcomePage extends BaseWizardPage {
                     copyToClipboard(HYTALE_CODE);
                 });
         currentY += BUTTON_GAP;
-        currentY = addButton(column, currentY, buttonWidth,
+        currentY = addButton(column, buttonX, currentY, buttonWidth,
                 "gui.packcore.wizard.button.bisect_hosting",
                 "gui.packcore.wizard.button.bisect_hosting.tooltip",
                 () -> {
@@ -134,7 +137,7 @@ public class SupportWelcomePage extends BaseWizardPage {
                     copyToClipboard(BISECT_CODE);
                 });
         currentY += BUTTON_GAP;
-        currentY = addButton(column, currentY, buttonWidth,
+        currentY = addButton(column, buttonX, currentY, buttonWidth,
                 "gui.packcore.wizard.button.proton_vpn",
                 "gui.packcore.wizard.button.proton_vpn.tooltip",
                 () -> openUrl(PROTON_VPN_URL));
@@ -142,16 +145,16 @@ public class SupportWelcomePage extends BaseWizardPage {
         String discordUrl = ModpackMetadata.getInstance().getDiscordUrl();
         if (discordUrl != null && !discordUrl.isBlank()) {
             currentY += BUTTON_GAP * 2;
-            addButton(column, currentY, buttonWidth,
+            addButton(column, buttonX, currentY, buttonWidth,
                     "gui.packcore.wizard.button.get_help",
                     "gui.packcore.wizard.button.get_help.tooltip",
                     () -> openUrl(discordUrl));
         }
     }
 
-    private int addButton(EmptyComponent column, int y, int width, String labelKey, String tooltipKey, Runnable action) {
+    private int addButton(EmptyComponent column, int x, int y, int width, String labelKey, String tooltipKey, Runnable action) {
         ButtonWidget button = new CustomButtonWidget(
-                0, y, width, BUTTON_HEIGHT,
+                x, y, width, BUTTON_HEIGHT,
                 Component.translatable(labelKey),
                 MAIN_BUTTON_SPRITES,
                 btn -> action.run()

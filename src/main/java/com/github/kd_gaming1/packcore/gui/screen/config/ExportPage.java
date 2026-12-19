@@ -1,5 +1,6 @@
 package com.github.kd_gaming1.packcore.gui.screen.config;
 
+import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
@@ -11,12 +12,15 @@ import com.github.kd_gaming1.packcore.configpack.ConfigPackBuilder;
 import com.github.kd_gaming1.packcore.configpack.ConfigPackMeta;
 import com.github.kd_gaming1.packcore.gui.component.FileTreeBuilder;
 import com.github.kd_gaming1.packcore.gui.component.FileTreeComponent;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
+import com.github.kd_gaming1.packcore.gui.util.ToastHelper;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.github.kd_gaming1.packcore.util.ScreenResolution;
 import com.mojang.blaze3d.Blaze3D;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -41,24 +45,15 @@ public class ExportPage extends BaseConfigPage {
 
     private static final Executor IO_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
 
-    private static final int PANEL_GAP = 12;
-    private static final int PADDING = 10;
-    private static final int FIELD_HEIGHT = 20;
-    private static final int FIELD_GAP = 6;
+    private static final int PADDING = 12;
+    private static final int FIELD_HEIGHT = 18;
+    private static final int FIELD_GAP = 8;
+    private static final int COL_GAP = 8;
     private static final int LABEL_GAP = 3;
-    private static final int BUTTON_WIDTH = 120;
-    private static final int OPEN_BTN_WIDTH = 160;
+    private static final int BUTTON_WIDTH = 140;
+    private static final int OPEN_BTN_WIDTH = 150;
     private static final int BUTTON_HEIGHT = 18;
 
-    private static final int COLOR_LABEL = 0xFFCCCCCC;
-    private static final int COLOR_SECTION = 0xFF888888;
-    private static final int COLOR_HINT = 0xFF666666;
-    private static final int COLOR_ERROR = 0xFFFF5555;
-
-    /**
-     * Top-level folders and files hidden from the export file tree.
-     * Dot-folders (e.g. .fabric, .git) are hidden automatically by FileTreeBuilder.
-     */
     private static final Set<String> HIDDEN_PATHS = Set.of(
             "logs", "crash-reports", "screenshots", "saves", "packcore",
             "replay_recordings", "debug", "resourcepacks", "shaderpacks",
@@ -67,7 +62,7 @@ public class ExportPage extends BaseConfigPage {
             "usercache.json", "realms_persistence.json", "config/firmament/profiles", "config/skyocean/data",
             "config/skyhanni/repo", "config/skyhanni/logs", "config/skyhanni/backup",
             "config/skyblocker/item-repo", "config/skyblocker/config_backups",
-            "config/skyblocker/backpack-preview", "config/SBO", "config/notenoughupdates"
+            "config/skyblocker/backpack-preview", "config/SBO", "config/sbo", "config/notenoughupdates"
     );
 
     private EditBoxWidget nameField;
@@ -79,75 +74,145 @@ public class ExportPage extends BaseConfigPage {
     private FileTreeComponent fileTree;
     private CustomButtonWidget exportBtn;
 
+    private boolean pageActive = false;
+    private boolean exportInProgress = false;
+    private boolean nameFieldTouched = false;
+    private boolean nameAlreadyExists = false;
+    private int scanGeneration = 0;
+
     public ExportPage(int width, int height) {
         super(width, height);
     }
 
     @Override
     public void onEnter() {
+        pageActive = true;
+        nameFieldTouched = false;
+        nameAlreadyExists = false;
+        scanGeneration++;
         this.clear();
         fileTree = null;
 
-        int panelWidth = (getWidth() - PANEL_GAP) / 2;
+        int leftWidth = (int) (getWidth() * 0.48f);
+        int rightWidth = getWidth() - leftWidth - 1;
 
-        EmptyComponent leftPanel = new EmptyComponent(0, 0, panelWidth, getHeight());
-        EmptyComponent rightPanel = new EmptyComponent(panelWidth + PANEL_GAP, 0, panelWidth, getHeight());
+        EmptyComponent leftPanel = new EmptyComponent(0, 0, leftWidth, getHeight());
+        EmptyComponent rightPanel = new EmptyComponent(leftWidth + 1, 0, rightWidth, getHeight());
 
-        buildLeftPanel(leftPanel, panelWidth);
-        buildRightPanel(rightPanel, panelWidth);
+        buildLeftPanel(leftPanel, leftWidth);
+        buildRightPanel(rightPanel, rightWidth, scanGeneration);
 
         this.addComponent(leftPanel);
+        this.addComponent(createPanelDivider(leftWidth, getHeight()));
         this.addComponent(rightPanel);
+    }
+
+    @Override
+    public void onExit() {
+        pageActive = false;
+    }
+
+    private static AbstractComponent createPanelDivider(int x, int height) {
+        return new AbstractComponent(x, 0, 1, height) {
+            //? if >=26.1 {
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+                //?} else {
+            /*@Override
+            public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            *///?}
+                graphics.fill(getTotalX(), getTotalY(), getTotalX() + 1, getTotalY() + getHeight(), GuiColors.PANEL_DIVIDER);
+            }
+        };
     }
 
     private void buildLeftPanel(EmptyComponent panel, int width) {
         var font = Minecraft.getInstance().font;
-        int fieldWidth = width - PADDING * 2;
+        int innerWidth = width - PADDING * 2;
+        int fieldWidth = Math.max(80, innerWidth - 8);
+        int halfWidth = (fieldWidth - COL_GAP) / 2;
         int fieldStride = font.lineHeight + LABEL_GAP + FIELD_HEIGHT + FIELD_GAP;
 
         panel.addComponent(new TextComponent(PADDING, PADDING,
-                Component.translatable("gui.packcore.export.metadata.heading"), COLOR_LABEL));
+                Component.translatable("gui.packcore.export.metadata.heading"), GuiColors.TEXT_PRIMARY));
 
-        int scrollY = PADDING + font.lineHeight + FIELD_GAP;
-        int scrollHeight = getHeight() - scrollY - BUTTON_HEIGHT - PADDING * 2;
+        int scrollY = PADDING + font.lineHeight + 8;
+        int buttonsY = getHeight() - PADDING - BUTTON_HEIGHT;
+        int scrollHeight = Math.max(40, buttonsY - scrollY - 10);
 
-        EmptyComponent container = new EmptyComponent(0, 0, width, 0);
-        int currentY = PADDING;
+        EmptyComponent container = new EmptyComponent(0, 0, fieldWidth, 0);
+        int currentY = 2;
 
-        nameField = addValidatedField(container, fieldWidth, currentY,
-                "gui.packcore.export.field.name", "", input -> {
-                    if (input.isBlank()) return List.of(ValidationErrors.minLength(1));
-                    return List.of();
-                });
+        // Row 1: Config Name (full width; no red error border until user edits it; warns if file exists)
+        int nameRowY = currentY;
+        container.addComponent(new AbstractComponent(0, nameRowY, fieldWidth, font.lineHeight) {
+            //? if >=26.1 {
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+                //?} else {
+            /*@Override
+            public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            *///?}
+                int x = getTotalX(), y = getTotalY(), w = getWidth();
+                String label = Component.translatable("gui.packcore.export.field.name").getString();
+                //? if >=26.1 {
+                graphics.text(font, label, x, y, GuiColors.TEXT_SECONDARY, false);
+                //?} else {
+                /*graphics.drawString(font, label, x, y, GuiColors.TEXT_SECONDARY, false);
+                 *///?}
+                if (nameAlreadyExists) {
+                    String warn = Component.translatable("gui.packcore.export.warning.name_exists").getString();
+                    int maxWarnW = Math.max(0, w - font.width(label) - 8);
+                    String trimmed = font.plainSubstrByWidth(warn, maxWarnW);
+                    //? if >=26.1 {
+                    graphics.text(font, trimmed, x + w - font.width(trimmed), y, GuiColors.WARNING, false);
+                    //?} else {
+                    /*graphics.drawString(font, trimmed, x + w - font.width(trimmed), y, GuiColors.WARNING, false);
+                     *///?}
+                }
+            }
+        });
+        nameField = new EditBoxWidget(font, 0, currentY + font.lineHeight + LABEL_GAP,
+                fieldWidth, FIELD_HEIGHT, Component.translatable("gui.packcore.export.field.name")) {
+            @Override
+            public List<Component> validateInput(String input) {
+                if (!input.isEmpty()) {
+                    nameFieldTouched = true;
+                }
+                List<Component> errors = new ArrayList<>();
+                if (nameFieldTouched && input.isBlank()) {
+                    errors.add(ValidationErrors.minLength(1));
+                }
+                updateExportButton();
+                return errors;
+            }
+        };
+        nameField.setValue("");
+        nameField.setHint(Component.translatable("gui.packcore.export.field.name.placeholder"));
+        container.addWidget(nameField);
         currentY += fieldStride;
 
-        versionField = addValidatedField(container, fieldWidth, currentY,
+        // Row 2: Version | Author
+        versionField = addValidatedField(container, 0, halfWidth, currentY,
                 "gui.packcore.export.field.version", "1.0.0", input -> {
                     if (!input.matches("\\d+\\.\\d+(\\.\\d+)?(-.*)?"))
                         return List.of(ValidationErrors.pattern("e.g. 1.0.0"));
                     return List.of();
                 });
-        currentY += fieldStride;
-
-        authorField = addPlainField(container, fieldWidth, currentY,
+        authorField = addPlainField(container, halfWidth + COL_GAP, fieldWidth - halfWidth - COL_GAP, currentY,
                 "gui.packcore.export.field.author", ModpackMetadata.getInstance().getAuthor());
         currentY += fieldStride;
 
-        descriptionField = addPlainField(container, fieldWidth, currentY,
-                "gui.packcore.export.field.description", "");
-        currentY += fieldStride;
-
+        // Row 3: Resolution | GUI Scale
         ScreenResolution.ScreenSize screenSize = ScreenResolution.detectFromRunningGame();
-        resolutionField = addValidatedField(container, fieldWidth, currentY,
+        resolutionField = addValidatedField(container, 0, halfWidth, currentY,
                 "gui.packcore.export.field.resolution", screenSize.width() + "x" + screenSize.height(), input -> {
                     if (!input.matches("\\d+[x×]\\d+"))
                         return List.of(ValidationErrors.pattern("e.g. 1920x1080"));
                     return List.of();
                 });
-        currentY += fieldStride;
-
         int currentGuiScale = Minecraft.getInstance().options.guiScale().get();
-        guiScaleField = addValidatedField(container, fieldWidth, currentY,
+        guiScaleField = addValidatedField(container, halfWidth + COL_GAP, fieldWidth - halfWidth - COL_GAP, currentY,
                 "gui.packcore.export.field.gui_scale", String.valueOf(currentGuiScale), input -> {
                     try {
                         int value = Integer.parseInt(input.trim());
@@ -159,49 +224,102 @@ public class ExportPage extends BaseConfigPage {
                 });
         currentY += fieldStride;
 
-        container.setHeight(currentY + PADDING);
+        // Row 4: Description (full width)
+        descriptionField = addPlainField(container, 0, fieldWidth, currentY,
+                "gui.packcore.export.field.description", "");
+        descriptionField.setHint(Component.translatable("gui.packcore.export.field.description.placeholder"));
+        currentY += fieldStride;
 
-        ScrollContainerWidget scroll = new ScrollContainerWidget(width - PADDING * 2, scrollHeight);
+        container.setHeight(currentY + 2);
+
+        ScrollContainerWidget scroll = new ScrollContainerWidget(innerWidth, scrollHeight);
         scroll.addComponent(container);
-        EmptyComponent scrollWrapper = new EmptyComponent(PADDING, scrollY, width - PADDING, scrollHeight);
+        EmptyComponent scrollWrapper = new EmptyComponent(PADDING, scrollY, innerWidth, scrollHeight);
         scrollWrapper.addWidget(scroll);
         panel.addComponent(scrollWrapper);
 
-        int exportBtnX = (fieldWidth - BUTTON_WIDTH) / 2;
-        int exportBtnY = scrollY + scrollHeight + PADDING;
-        exportBtn = new CustomButtonWidget(exportBtnX, exportBtnY, BUTTON_WIDTH, BUTTON_HEIGHT,
-                Component.translatable("gui.packcore.export.button.export"),
+        int btnW = Math.min(BUTTON_WIDTH, Math.max(96, innerWidth));
+        int exportBtnX = PADDING + (innerWidth - btnW) / 2;
+        Component exportLabel = Component.translatable(exportInProgress
+                ? "gui.packcore.export.button.exporting"
+                : "gui.packcore.export.button.export");
+        exportBtn = new CustomButtonWidget(exportBtnX, buttonsY, btnW, BUTTON_HEIGHT,
+                exportLabel,
                 GuiHelper.BLANK_BUTTON_SPRITES,
-                btn -> doExport());
+                btn -> doExportAsync());
         exportBtn.active = false;
         panel.addWidget(exportBtn);
+        updateExportButton();
     }
 
     /** Builds the right panel immediately with a loading placeholder, then fills the tree async. */
-    private void buildRightPanel(EmptyComponent panel, int width) {
+    private void buildRightPanel(EmptyComponent panel, int width, int generation) {
         var font = Minecraft.getInstance().font;
-        int currentY = PADDING;
+        int innerWidth = width - PADDING * 2;
+        int lh = font.lineHeight;
+        int headerY = PADDING;
+        int treeY = headerY + lh + 6;
+        int buttonsY = getHeight() - PADDING - BUTTON_HEIGHT;
+        int treeHeight = Math.max(40, buttonsY - treeY - 10);
 
-        panel.addComponent(new TextComponent(PADDING, currentY,
-                Component.translatable("gui.packcore.export.files.heading"), COLOR_LABEL));
-        currentY += font.lineHeight + FIELD_GAP;
+        panel.addComponent(new AbstractComponent(PADDING, headerY, innerWidth, lh) {
+            //? if >=26.1 {
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+                //?} else {
+            /*@Override
+            public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            *///?}
+                int x = getTotalX(), y = getTotalY(), w = getWidth();
+                String heading = Component.translatable("gui.packcore.export.files.heading").getString();
+                //? if >=26.1 {
+                graphics.text(font, heading, x, y, GuiColors.TEXT_PRIMARY, false);
+                //?} else {
+                /*graphics.drawString(font, heading, x, y, GuiColors.TEXT_PRIMARY, false);
+                 *///?}
+                if (fileTree != null) {
+                    int selectedCount = fileTree.getSelectedPaths().size();
+                    int totalCount = fileTree.getTotalFileCount();
+                    String status = selectedCount > 0
+                            ? Component.translatable("gui.packcore.config.files.selected_count", selectedCount, totalCount).getString()
+                            : Component.translatable("gui.packcore.config.files.total_count", totalCount).getString();
+                    //? if >=26.1 {
+                    graphics.text(font, status, x + w - font.width(status), y,
+                            selectedCount > 0 ? GuiColors.ACCENT : GuiColors.TEXT_HINT, false);
+                    //?} else {
+                    /*graphics.drawString(font, status, x + w - font.width(status), y,
+                            selectedCount > 0 ? GuiColors.ACCENT : GuiColors.TEXT_HINT, false);
+                     *///?}
+                }
+            }
+        });
 
-        int treeHeight = getHeight() - currentY - BUTTON_HEIGHT - PADDING * 2;
+        // Subtle recessed backdrop for the tree
+        panel.addComponent(new AbstractComponent(PADDING, treeY, innerWidth, treeHeight) {
+            //? if >=26.1 {
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+                //?} else {
+            /*@Override
+            public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            *///?}
+                graphics.fill(getTotalX(), getTotalY(), getTotalX() + getWidth(), getTotalY() + getHeight(), GuiColors.SURFACE_SUBTLE);
+            }
+        });
 
-        // Slot that will be swapped out once the async scan finishes
-        EmptyComponent treeSlot = new EmptyComponent(PADDING, currentY, width - PADDING * 2, treeHeight);
-        treeSlot.addComponent(new TextComponent(0, 0, Component.literal("Loading files…"), COLOR_HINT));
+        EmptyComponent treeSlot = new EmptyComponent(PADDING + 4, treeY + 4, Math.max(40, innerWidth - 8), Math.max(20, treeHeight - 8));
+        treeSlot.addComponent(new TextComponent(4, 4, Component.literal("Loading files…"), GuiColors.TEXT_HINT));
         panel.addComponent(treeSlot);
 
-        int openBtnX = PADDING + (width - PADDING * 2 - OPEN_BTN_WIDTH) / 2;
-        int openBtnY = currentY + treeHeight + PADDING;
-        panel.addWidget(new CustomButtonWidget(openBtnX, openBtnY, OPEN_BTN_WIDTH, BUTTON_HEIGHT,
+        int openBtnW = Math.min(OPEN_BTN_WIDTH, Math.max(100, innerWidth));
+        int openBtnX = PADDING + (innerWidth - openBtnW) / 2;
+        panel.addWidget(new CustomButtonWidget(openBtnX, buttonsY, openBtnW, BUTTON_HEIGHT,
                 Component.translatable("gui.packcore.export.button.open_folder"),
                 GuiHelper.BLANK_BUTTON_SPRITES,
                 btn -> openExportsFolder()));
 
-        final int capturedTreeWidth = width - PADDING * 3;
-        final int capturedTreeHeight = treeHeight;
+        final int capturedTreeWidth = treeSlot.getWidth();
+        final int capturedTreeHeight = treeSlot.getHeight();
 
         CompletableFuture.supplyAsync(
                 () -> {
@@ -214,12 +332,14 @@ public class ExportPage extends BaseConfigPage {
                 },
                 IO_EXECUTOR
         ).thenAccept(root -> Minecraft.getInstance().execute(() -> {
-            treeSlot.clearComponents();
-            treeSlot.clearOnlyWidgets();
+            if (!pageActive || scanGeneration != generation) return;
+            if (!(Minecraft.getInstance().gui.screen() instanceof ConfigScreen)) return;
+
+            treeSlot.clear();
 
             if (root == null) {
-                treeSlot.addComponent(new TextComponent(0, 0,
-                        Component.literal("Error reading game folder."), COLOR_ERROR));
+                treeSlot.addComponent(new TextComponent(4, 4,
+                        Component.literal("Error reading game folder."), GuiColors.ERROR));
             } else {
                 fileTree = new FileTreeComponent(0, 0, capturedTreeWidth, capturedTreeHeight, root);
                 fileTree.setOnSelectionChanged(this::updateExportButton);
@@ -233,14 +353,14 @@ public class ExportPage extends BaseConfigPage {
         }));
     }
 
-    private EditBoxWidget addValidatedField(EmptyComponent panel, int fieldWidth, int y,
+    private EditBoxWidget addValidatedField(EmptyComponent panel, int x, int fieldWidth, int y,
                                             String labelKey, String defaultValue,
                                             Function<String, List<Component>> validator) {
         var font = Minecraft.getInstance().font;
-        panel.addComponent(new TextComponent(PADDING, y, Component.translatable(labelKey), COLOR_SECTION));
+        panel.addComponent(new TextComponent(x, y, Component.translatable(labelKey), GuiColors.TEXT_SECONDARY));
 
-        EditBoxWidget field = new EditBoxWidget(font, PADDING, y + font.lineHeight + LABEL_GAP,
-                fieldWidth - PADDING * 2, FIELD_HEIGHT, Component.translatable(labelKey)) {
+        EditBoxWidget field = new EditBoxWidget(font, x, y + font.lineHeight + LABEL_GAP,
+                fieldWidth, FIELD_HEIGHT, Component.translatable(labelKey)) {
             @Override
             public List<Component> validateInput(String input) {
                 List<Component> errors = new ArrayList<>(validator.apply(input));
@@ -253,13 +373,13 @@ public class ExportPage extends BaseConfigPage {
         return field;
     }
 
-    private EditBoxWidget addPlainField(EmptyComponent panel, int fieldWidth, int y,
+    private EditBoxWidget addPlainField(EmptyComponent panel, int x, int fieldWidth, int y,
                                         String labelKey, String defaultValue) {
         var font = Minecraft.getInstance().font;
-        panel.addComponent(new TextComponent(PADDING, y, Component.translatable(labelKey), COLOR_SECTION));
+        panel.addComponent(new TextComponent(x, y, Component.translatable(labelKey), GuiColors.TEXT_SECONDARY));
 
-        EditBoxWidget field = new EditBoxWidget(font, PADDING, y + font.lineHeight + LABEL_GAP,
-                fieldWidth - PADDING * 2, FIELD_HEIGHT, Component.translatable(labelKey));
+        EditBoxWidget field = new EditBoxWidget(font, x, y + font.lineHeight + LABEL_GAP,
+                fieldWidth, FIELD_HEIGHT, Component.translatable(labelKey));
         field.setValue(defaultValue);
         panel.addWidget(field);
         return field;
@@ -268,7 +388,17 @@ public class ExportPage extends BaseConfigPage {
     private void updateExportButton() {
         if (exportBtn == null) return;
 
+        if (exportInProgress) {
+            exportBtn.active = false;
+            exportBtn.setMessage(Component.translatable("gui.packcore.export.button.exporting"));
+            exportBtn.setTooltip(null);
+            return;
+        }
+
+        exportBtn.setMessage(Component.translatable("gui.packcore.export.button.export"));
+
         boolean nameOk = nameField != null && !nameField.getValue().isBlank();
+        nameAlreadyExists = nameOk && Files.exists(EXPORTS_DIR.resolve(toZipName(nameField.getValue().trim())));
         boolean versionOk = versionField != null && versionField.getValue().matches("\\d+\\.\\d+(\\.\\d+)?(-.*)?");
         boolean resOk = resolutionField != null && resolutionField.getValue().matches("\\d+[x×]\\d+");
         boolean guiScaleOk = guiScaleField != null && isValidGuiScale(guiScaleField.getValue());
@@ -277,7 +407,12 @@ public class ExportPage extends BaseConfigPage {
         exportBtn.active = nameOk && versionOk && resOk && guiScaleOk && filesSelected;
 
         if (exportBtn.active) {
-            exportBtn.setTooltip(null);
+            if (nameAlreadyExists) {
+                exportBtn.setTooltip(Tooltip.create(Component.translatable(
+                        "gui.packcore.export.tooltip.name_exists", toZipName(nameField.getValue().trim()))));
+            } else {
+                exportBtn.setTooltip(null);
+            }
             return;
         }
 
@@ -305,8 +440,8 @@ public class ExportPage extends BaseConfigPage {
         }
     }
 
-    private void doExport() {
-        if (nameField == null || nameField.getValue().isBlank()) return;
+    private void doExportAsync() {
+        if (exportInProgress || nameField == null || nameField.getValue().isBlank()) return;
 
         String name = nameField.getValue().trim();
         String version = versionField != null ? versionField.getValue().trim() : "1.0.0";
@@ -337,21 +472,45 @@ public class ExportPage extends BaseConfigPage {
                 .author(author.isEmpty() ? null : author)
                 .build();
 
-        List<String> selectedPaths = fileTree != null ? fileTree.getSelectedPaths() : List.of();
+        List<String> selectedPaths = fileTree != null ? List.copyOf(fileTree.getSelectedPaths()) : List.of();
         if (selectedPaths.isEmpty()) {
             LOGGER.warn("No files selected for export.");
             return;
         }
 
-        String zipName = name.replaceAll("[^a-zA-Z0-9_\\-]", "_") + ".zip";
+        String zipName = toZipName(name);
         Path gameDir = FabricLoader.getInstance().getGameDir();
 
-        try {
-            ConfigPackBuilder.zipFiles(gameDir, selectedPaths, zipName, meta);
-            LOGGER.info("Exported config pack: {}", zipName);
-        } catch (IOException e) {
-            LOGGER.error("Export failed: {}", e.getMessage());
-        }
+        exportInProgress = true;
+        updateExportButton();
+
+        CompletableFuture.supplyAsync(
+                () -> {
+                    try {
+                        ConfigPackBuilder.zipFiles(gameDir, selectedPaths, zipName, meta);
+                        LOGGER.info("Exported config pack: {}", zipName);
+                        return true;
+                    } catch (IOException e) {
+                        LOGGER.error("Export failed: {}", e.getMessage());
+                        return false;
+                    }
+                },
+                IO_EXECUTOR
+        ).thenAccept(success -> Minecraft.getInstance().execute(() -> {
+            exportInProgress = false;
+            if (success) {
+                ToastHelper.showExportCreated(zipName);
+            } else {
+                ToastHelper.showExportFailed();
+            }
+            if (pageActive && Minecraft.getInstance().gui.screen() instanceof ConfigScreen) {
+                updateExportButton();
+            }
+        }));
+    }
+
+    private static String toZipName(String name) {
+        return name.replaceAll("[^a-zA-Z0-9_\\-]", "_") + ".zip";
     }
 
     private void openExportsFolder() {

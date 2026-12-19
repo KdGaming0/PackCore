@@ -5,10 +5,14 @@ import com.github.kd_gaming1.packcore.gui.wizard.SummaryRow;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardNavigator;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardStep;
+import com.github.kd_gaming1.packcore.integration.ResourcePackManager;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Step: Caxton font — the chosen font pack is folded into the resource-pack selection so the
@@ -24,10 +28,11 @@ public final class CaxtonFontStep implements WizardStep {
         return FabricLoader.getInstance().isModLoaded("caxton");
     }
 
-    // The chosen font pack is applied by the resource-pack step, so it must run too.
+    // When the resource-pack step is available, it applies the folded font pack together with other
+    // packs in one pass; otherwise CaxtonFontStep applies the font pack directly.
     @Override
     public List<String> requires() {
-        return List.of("resource_packs");
+        return ResourcePackStep.hasUserSelectablePacks() ? List.of("resource_packs") : List.of();
     }
 
     @Override
@@ -58,13 +63,26 @@ public final class CaxtonFontStep implements WizardStep {
         });
 
         String selectedId = state.getSelection(CaxtonFontPage.STATE_KEY);
-        if (selectedId == null || CaxtonFontPage.FontOption.NONE_ID.equals(selectedId)) return;
+        String chosenPackId = null;
+        if (selectedId != null && !CaxtonFontPage.FontOption.NONE_ID.equals(selectedId)) {
+            chosenPackId = CaxtonFontPage.FontOption.all().stream()
+                    .filter(opt -> opt.id().equals(selectedId))
+                    .map(CaxtonFontPage.FontOption::packId)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .orElse(null);
+            if (chosenPackId != null) {
+                state.addResourcePack(chosenPackId);
+            }
+        }
 
-        CaxtonFontPage.FontOption.all().stream()
-                .filter(opt -> opt.id().equals(selectedId))
-                .findFirst()
-                .ifPresent(opt -> {
-                    if (opt.packId() != null) state.addResourcePack(opt.packId());
-                });
+        // If ResourcePackStep is not in this wizard run, apply the font pack directly.
+        if (!ResourcePackStep.hasUserSelectablePacks()) {
+            Set<String> allFontPacks = CaxtonFontPage.FontOption.all().stream()
+                    .map(CaxtonFontPage.FontOption::packId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            ResourcePackManager.apply(chosenPackId != null ? List.of(chosenPackId) : List.of(), allFontPacks);
+        }
     }
 }

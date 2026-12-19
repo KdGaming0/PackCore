@@ -5,6 +5,7 @@ import com.daqem.uilib.gui.component.text.TruncatedTextComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.github.kd_gaming1.packcore.configpack.ConfigPackEntry;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
@@ -22,30 +23,30 @@ public class ConfigPackCard extends AbstractComponent {
     private static final int ROW_GAP = 3;
     private static final int BADGE_PADDING = 4;
 
-    private static final int COLOR_ACCENT = 0xFF2196F3;
-    private static final int COLOR_BORDER = 0x552196F3;
-    private static final int COLOR_BACKGROUND = 0xCC0A1520;
-    private static final int COLOR_HOVER = 0xCC0D2035;
-
-    private static final int COLOR_ACTIVE_ACCENT = 0xFF4CAF50;
-    private static final int COLOR_ACTIVE_BORDER = 0x554CAF50;
-    private static final int COLOR_ACTIVE_BACKGROUND = 0xCC081408;
-
-    private static final int COLOR_BADGE_BACKGROUND = 0x554CAF50;
-    private static final int COLOR_BADGE_TEXT = 0xFF4CAF50;
-
-    private static final int COLOR_TEXT_MAIN = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_SUB = 0xFFAAAAAA;
-
     private final ConfigPackEntry entry;
-    private final boolean isActive;
+    private final boolean isSelected;
+    private final boolean isApplied;
+    private final boolean clickable;
+    private final boolean wizardMode;
     private final String badgeText;
     private final Consumer<ConfigPackEntry> onSelect;
 
     public ConfigPackCard(int x, int y, int width, ConfigPackEntry entry, boolean isActive, String badgeText, Consumer<ConfigPackEntry> onSelect) {
+        this(x, y, width, entry, false, isActive, !isActive, true, badgeText, onSelect);
+    }
+
+    public ConfigPackCard(int x, int y, int width, ConfigPackEntry entry, boolean isSelected, boolean isApplied, String badgeText, Consumer<ConfigPackEntry> onSelect) {
+        this(x, y, width, entry, isSelected, isApplied, !isSelected, false, badgeText, onSelect);
+    }
+
+    private ConfigPackCard(int x, int y, int width, ConfigPackEntry entry, boolean isSelected, boolean isApplied,
+                           boolean clickable, boolean wizardMode, String badgeText, Consumer<ConfigPackEntry> onSelect) {
         super(x, y, width, 0);
         this.entry = entry;
-        this.isActive = isActive;
+        this.isSelected = isSelected;
+        this.isApplied = isApplied;
+        this.clickable = clickable;
+        this.wizardMode = wizardMode;
         this.badgeText = badgeText;
         this.onSelect = onSelect;
         this.build();
@@ -57,21 +58,25 @@ public class ConfigPackCard extends AbstractComponent {
         String meta = (config.has("author") ? config.get("author").getAsString() : "Unknown")
                 + "  ·  v" + (config.has("version") ? config.get("version").getAsString() : "?.?.?");
 
-        int fontHeight = Minecraft.getInstance().font.lineHeight;
+        var font = Minecraft.getInstance().font;
+        int fontHeight = font.lineHeight;
         int textX = ACCENT_BAR_WIDTH + PADDING_HORIZONTAL;
-        int textWidth = getWidth() - textX - PADDING_HORIZONTAL;
+        int badgeReserve = (isApplied && badgeText != null && !badgeText.isBlank())
+                ? font.width(badgeText) + BADGE_PADDING * 2 + 8
+                : 0;
+        int textWidth = Math.max(20, getWidth() - textX - PADDING_HORIZONTAL - badgeReserve);
 
-        addComponent(new TruncatedTextComponent(textX, PADDING_VERTICAL, textWidth, Component.literal(name), COLOR_TEXT_MAIN));
+        addComponent(new TruncatedTextComponent(textX, PADDING_VERTICAL, textWidth, Component.literal(name), GuiColors.TEXT_PRIMARY));
 
         int metaRowY = PADDING_VERTICAL + fontHeight + ROW_GAP;
-        addComponent(new TextComponent(textX, metaRowY, Component.literal(meta), COLOR_TEXT_SUB));
+        addComponent(new TruncatedTextComponent(textX, metaRowY, textWidth, Component.literal(meta), GuiColors.TEXT_SECONDARY));
 
         int resolutionRowY = metaRowY + fontHeight + ROW_GAP;
-        addComponent(new TextComponent(textX, resolutionRowY, Component.literal(formatResolution(config)), COLOR_TEXT_SUB));
+        addComponent(new TruncatedTextComponent(textX, resolutionRowY, textWidth, Component.literal(formatResolution(config)), GuiColors.TEXT_SECONDARY));
 
         setHeight(resolutionRowY + fontHeight + PADDING_VERTICAL);
 
-        if (!isActive) {
+        if (clickable && onSelect != null) {
             addWidget(new ButtonWidget(0, 0, getWidth(), getHeight(), Component.empty(), button -> onSelect.accept(entry)) {
                 @Override
                 protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
@@ -86,7 +91,7 @@ public class ConfigPackCard extends AbstractComponent {
      /*@Override
      public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
     *///?}
-        boolean isHovered = !isActive
+        boolean isHovered = clickable
                 && mouseX >= getTotalX() && mouseX <= getTotalX() + getWidth()
                 && mouseY >= getTotalY() && mouseY <= getTotalY() + getHeight();
 
@@ -95,15 +100,30 @@ public class ConfigPackCard extends AbstractComponent {
         int cardWidth = getWidth();
         int cardHeight = getHeight();
 
-        int accentColor = isActive ? COLOR_ACTIVE_ACCENT : COLOR_ACCENT;
-        int borderColor = isActive ? COLOR_ACTIVE_BORDER : COLOR_BORDER;
-        int backgroundColor = isActive ? COLOR_ACTIVE_BACKGROUND : (isHovered ? COLOR_HOVER : COLOR_BACKGROUND);
+        int accentColor = 0;
+        int borderColor;
+        int backgroundColor;
+
+        if (!wizardMode && isSelected) {
+            accentColor = GuiColors.ACCENT;
+            borderColor = GuiColors.BORDER_SELECTED;
+            backgroundColor = 0x382196F3;
+        } else if (isApplied) {
+            accentColor = GuiColors.SUCCESS;
+            borderColor = isHovered ? GuiColors.BORDER_SELECTED : GuiColors.SUCCESS_BORDER;
+            backgroundColor = isHovered ? 0x33142B18 : 0x224CAF50;
+        } else {
+            borderColor = isHovered ? 0x55FFFFFF : 0x22FFFFFF;
+            backgroundColor = isHovered ? GuiColors.ROW_HOVER : GuiColors.SURFACE_CARD;
+        }
 
         graphics.fill(cardX, cardY, cardX + cardWidth, cardY + cardHeight, backgroundColor);
         drawOutline(graphics, cardX, cardY, cardWidth, cardHeight, borderColor);
-        graphics.fill(cardX, cardY, cardX + ACCENT_BAR_WIDTH, cardY + cardHeight, accentColor);
+        if (accentColor != 0) {
+            graphics.fill(cardX, cardY, cardX + ACCENT_BAR_WIDTH, cardY + cardHeight, accentColor);
+        }
 
-        if (isActive && badgeText != null && !badgeText.isBlank()) {
+        if (isApplied && badgeText != null && !badgeText.isBlank()) {
             var font = Minecraft.getInstance().font;
 
             int badgeWidth = font.width(badgeText) + (BADGE_PADDING * 2);
@@ -111,11 +131,11 @@ public class ConfigPackCard extends AbstractComponent {
             int badgeX = cardX + cardWidth - badgeWidth - PADDING_HORIZONTAL;
             int badgeY = cardY + (cardHeight - badgeHeight) / 2;
 
-            graphics.fill(badgeX, badgeY, badgeX + badgeWidth, badgeY + badgeHeight, COLOR_BADGE_BACKGROUND);
+            graphics.fill(badgeX, badgeY, badgeX + badgeWidth, badgeY + badgeHeight, GuiColors.SUCCESS_BADGE_BG);
             //? if >=26.1 {
-            graphics.text(font, badgeText, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), COLOR_BADGE_TEXT, false);
+            graphics.text(font, badgeText, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), GuiColors.SUCCESS, false);
             //?} else {
-            /*graphics.drawString(font, badgeText, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), COLOR_BADGE_TEXT, false);
+            /*graphics.drawString(font, badgeText, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), GuiColors.SUCCESS, false);
             *///?}
         }
     }

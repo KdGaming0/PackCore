@@ -58,6 +58,20 @@ public final class ToastHelper {
         );
     }
 
+    public static void showExportCreated(String fileName) {
+        show(
+                Component.translatable("gui.packcore.toast.export.success.title"),
+                Component.translatable("gui.packcore.toast.export.success.message", fileName)
+        );
+    }
+
+    public static void showExportFailed() {
+        show(
+                Component.translatable("gui.packcore.toast.export.failed.title"),
+                Component.translatable("gui.packcore.toast.export.failed.message")
+        );
+    }
+
     public static void showLowRam() {
         if (!PackCoreConfig.showRamWarningToast) return;
         show(

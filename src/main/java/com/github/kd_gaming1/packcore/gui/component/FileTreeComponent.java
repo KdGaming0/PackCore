@@ -3,6 +3,7 @@ package com.github.kd_gaming1.packcore.gui.component;
 import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,12 +36,7 @@ public class FileTreeComponent extends EmptyComponent {
     private static final int INDENT_WIDTH = 12;
     private static final int SCROLL_BAR_ROOM = 8;
 
-    private static final int COLOR_HOVER = 0x22FFFFFF;
-    private static final int COLOR_TEXT_FILE = 0xFFAAAAAA;
-    private static final int COLOR_TEXT_FILE_SELECTED = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_DIR = 0xFFCCCCCC;
     private static final int COLOR_CHECKBOX_BORDER = 0xFF555555;
-    private static final int COLOR_CHECKBOX_FILL = 0xFF2196F3;
 
     private final FileTreeNode root;
     private ScrollContainerWidget scrollContainer;
@@ -102,6 +98,19 @@ public class FileTreeComponent extends EmptyComponent {
         return root.collectSelectedPaths();
     }
 
+    public int getTotalFileCount() {
+        return countFiles(root);
+    }
+
+    private static int countFiles(FileTreeNode node) {
+        if (!node.isDirectory()) return 1;
+        int total = 0;
+        for (FileTreeNode child : node.children()) {
+            total += countFiles(child);
+        }
+        return total;
+    }
+
     public void setOnSelectionChanged(Runnable callback) {
         this.onSelectionChanged = callback;
     }
@@ -144,37 +153,42 @@ public class FileTreeComponent extends EmptyComponent {
             int textY = y + (height - font.lineHeight) / 2;
 
             if (isHovered()) {
-                graphics.fill(x, y, x + width, y + height, COLOR_HOVER);
+                graphics.fill(x, y, x + width, y + height, GuiColors.ROW_BACKGROUND);
             }
 
             GuiHelper.drawBorder(graphics, checkboxX, checkboxY, checkboxSize, checkboxSize, COLOR_CHECKBOX_BORDER);
+
+            int textX = checkboxX + checkboxSize + 3;
+            int maxTextW = Math.max(0, (x + width) - textX - 4);
 
             if (node.isDirectory()) {
                 boolean allSelected = node.isAllSelected();
                 boolean anySelected = node.isAnySelected();
 
                 if (allSelected) {
-                    graphics.fill(checkboxX + 1, checkboxY + 1, checkboxX + checkboxSize - 1, checkboxY + checkboxSize - 1, COLOR_CHECKBOX_FILL);
+                    graphics.fill(checkboxX + 1, checkboxY + 1, checkboxX + checkboxSize - 1, checkboxY + checkboxSize - 1, GuiColors.ACCENT);
                 } else if (anySelected) {
-                    graphics.fill(checkboxX + 2, checkboxY + 2, checkboxX + checkboxSize - 2, checkboxY + checkboxSize - 2, COLOR_CHECKBOX_FILL);
+                    graphics.fill(checkboxX + 2, checkboxY + 2, checkboxX + checkboxSize - 2, checkboxY + checkboxSize - 2, GuiColors.ACCENT);
                 }
 
                 String prefix = node.isExpanded() ? "v " : "> ";
+                String label = font.plainSubstrByWidth(prefix + node.name(), maxTextW);
                 //? if >=26.1 {
-                graphics.text(font, prefix + node.name(), checkboxX + checkboxSize + 3, textY, COLOR_TEXT_DIR, false);
+                graphics.text(font, label, textX, textY, GuiColors.NAME_DEFAULT, false);
                 //?} else {
-                /*graphics.drawString(font, prefix + node.name(), checkboxX + checkboxSize + 3, textY, COLOR_TEXT_DIR, false);
+                /*graphics.drawString(font, label, textX, textY, GuiColors.NAME_DEFAULT, false);
                  *///?}
             } else {
                 if (node.isSelected()) {
-                    graphics.fill(checkboxX + 1, checkboxY + 1, checkboxX + checkboxSize - 1, checkboxY + checkboxSize - 1, COLOR_CHECKBOX_FILL);
+                    graphics.fill(checkboxX + 1, checkboxY + 1, checkboxX + checkboxSize - 1, checkboxY + checkboxSize - 1, GuiColors.ACCENT);
                 }
 
-                int textColor = node.isSelected() ? COLOR_TEXT_FILE_SELECTED : COLOR_TEXT_FILE;
+                int textColor = node.isSelected() ? GuiColors.TEXT_PRIMARY : GuiColors.TEXT_SECONDARY;
+                String label = font.plainSubstrByWidth(node.name(), maxTextW);
                 //? if >=26.1 {
-                graphics.text(font, node.name(), checkboxX + checkboxSize + 3, textY, textColor, false);
+                graphics.text(font, label, textX, textY, textColor, false);
                 //?} else {
-                /*graphics.drawString(font, node.name(), checkboxX + checkboxSize + 3, textY, textColor, false);
+                /*graphics.drawString(font, label, textX, textY, textColor, false);
                  *///?}
             }
         }

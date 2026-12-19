@@ -24,6 +24,15 @@ public final class ResourcePackStep implements WizardStep {
     @Override public String id() { return "resource_packs"; }
     @Override public int version() { return 2; }
 
+    public static boolean hasUserSelectablePacks() {
+        return !ResourcePackManager.availableUserSelectablePackIds().isEmpty();
+    }
+
+    @Override
+    public boolean isAvailable() {
+        return hasUserSelectablePacks();
+    }
+
     @Override
     public BaseWizardPage createPage(WizardState state, WizardNavigator navigator, int width, int height) {
         return new ResourcePackPage(state, navigator, width, height);

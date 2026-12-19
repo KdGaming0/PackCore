@@ -19,16 +19,29 @@ public final class GuiHelper {
     private GuiHelper() {}
 
     public static void drawBorder(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        if (width <= 0 || height <= 0) return;
         graphics.fill(x, y, x + width, y + 1, color);
-        graphics.fill(x, y + height - 1, x + width, y + height, color);
-        graphics.fill(x, y, x + 1, y + height, color);
-        graphics.fill(x + width - 1, y, x + width, y + height, color);
+        if (height > 1) {
+            graphics.fill(x, y + height - 1, x + width, y + height, color);
+        }
+        if (height > 2) {
+            graphics.fill(x, y + 1, x + 1, y + height - 1, color);
+            if (width > 1) {
+                graphics.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
+            }
+        }
     }
 
     public static final WidgetSprites BLANK_BUTTON_SPRITES = new WidgetSprites(
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/blank_gray_button"),
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_blank_gray_button"),
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/hover_blank_gray_button")
+    );
+
+    public static final WidgetSprites RED_BUTTON_SPRITES = new WidgetSprites(
+            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/blank_red_button"),
+            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_red_button"),
+            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/hover_red_button")
     );
 
     public static EmptyComponent scrollWrapped(int x, int y, int width, int height, Consumer<ScrollContainerWidget> configure) {
