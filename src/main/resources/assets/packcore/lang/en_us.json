@@ -43,6 +43,12 @@
   "packcore.midnightconfig.enum.KeepAboveServerPack.ON_APPLY_ONLY": "Only When Applied",
   "packcore.midnightconfig.enum.KeepAboveServerPack.OFF": "Off",
 
+  "packcore.midnightconfig.category.network": "Network",
+  "packcore.midnightconfig.preventNetworkProtocolDisconnect": "Prevent Network Protocol Disconnects",
+  "packcore.midnightconfig.preventNetworkProtocolDisconnect.tooltip": "Prevents Minecraft from disconnecting you with a Network Protocol Error when a server sends an invalid packet (inspired by Network-Protocol-Disconnect by Mobilelize). Automatically backs off if the standalone netprodis mod is installed.",
+  "packcore.midnightconfig.logSuppressedPacketErrors": "Log Suppressed Packet Errors",
+  "packcore.midnightconfig.logSuppressedPacketErrors.tooltip": "Writes suppressed packet errors to the log.",
+
   "gui.packcore.button.join_hypixel": "Join Hypixel",
   "gui.packcore.button.modmenu": "Mod Menu",
 

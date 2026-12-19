@@ -2,6 +2,11 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Network Protocol Disconnect protection (v6.0, 2026-12-19)
+Added `ClientCommonPacketListenerMixin` (`HEAD` inject on `ClientCommonPacketListenerImpl#onPacketError`) to suppress client disconnects on packet-handling errors with zero overhead on normal packets, automatically backing off if the standalone `netprodis` mod is loaded. Added `NETWORK` config category (`preventNetworkProtocolDisconnect`, `logSuppressedPacketErrors`) in `PackCoreConfig` + `en_us.json`, credited Mobilelize's Network-Protocol-Disconnect (MIT) in Javadoc and `README.md`, and bumped `mod.version` to `6.0.0-alpha.20`. Kept error logging direct (no throttle) per user preference. Build (17/17 JUnit tests) and in-game checks passed.
+
+---
+
 ## Startup & general performance optimizations (v6.0, 2026-12-19)
 Offloaded `DiagnosticsCollector.buildFullReport()` startup logging to a virtual thread, replaced `String.format` padding with `StringBuilder`, cached `WizardVersionStore` in memory, reordered `WizardSteps.pending` (`isPending` before `isAvailable`) and `ScreenEvents.AFTER_INIT` (`menuStyle` before `Files.exists`), and skipped redundant `MidnightConfig.write` on normal launches in `PlaytimeTracker` and `PackCorePreLaunch`. Added `PackCorePreLaunch.canSkipPreLaunchScan` fast path to skip native SDL video init/quit and config zip scanning when the applied pack is up to date. Lazy-built `OverlayComponent` Markdown on first open, removed duplicate child rendering in `MarkdownComponent.extractRenderState`, cached per-frame labels/components in `PackCoreTitleScreen`, `FileTreeComponent`, and `OptionCardGrid`, short-circuited `HypixelPanoramaGuard.listResources`, and switched `ModrinthClient` to streaming `JsonReader` (build passing, verified in game).
 
@@ -462,28 +467,10 @@ Also explains the generic "W" Wayland app icon and broken see-through farming.
 ---
 
 ## Welcome Wizard — modular step/registry refactor (v5.0.0)
-
-Paired each render page with a WizardStep (id, version, availability, dependencies, summary,
-apply). WizardSteps.ALL controls page/apply order; SummaryRow centralizes confirmation rows.
-WizardVersionStore persists seen versions in packcore/wizard.json. New installs get the full
-wizard; existing users without the store are baselined; later changes show only outdated steps.
-WelcomeWizardScreen.full/forSteps and `/packcore wizard [page]` use this registry.
-ConfirmApplyPage is page-agnostic; Finish/Skip marks run steps seen, while only full runs set
-successfulWelcomeWizard. Summary order now matches page order; existing labels are preserved.
-Caxton and ResourcePack steps require each other: partial runs expand dependencies and restore
-registry order, filtering unavailable steps. ResourcePack runs last to apply Caxton state.
-Adding/removing a page requires its Page/Step files and one registry line; bump version to re-show.
-Initially javac passed for wizard files; restoring optional compile dependencies and correcting
-processResources' uilib_version key then unblocked the full 26.1 build. Manual checks were pending.
+Paired each page with a `WizardStep` (`WizardSteps.ALL` controls order; `SummaryRow` centralizes confirmation; `WizardVersionStore` tracks seen versions in `packcore/wizard.json`). Supports full/partial wizard runs, dependency expansion (Caxton/ResourcePack), and `/packcore wizard [page]`.
 
 ## Fix: preLaunch crash when GLFW natives are unavailable (macOS)
-A macOS/Prism user crash log showed `UnsatisfiedLinkError: Failed to locate library: libglfw.dylib`
-thrown from `GLFW.<clinit>` via `ScreenResolution.detectAtPreLaunch()`, aborting the whole launch.
-`ScreenResolution` already had a fallback-resolution path, but both detection methods caught only
-`Exception` — `UnsatisfiedLinkError` is a `LinkageError` (an `Error`), so it escaped the entrypoint.
-Fix: both `detectAtPreLaunch()` and `detectFromRunningGame()` now catch `Exception | LinkageError`
-and fall back to 1920x1080. `LinkageError` also covers the follow-up `NoClassDefFoundError` on any
-later touch of the failed `GLFW` class. Verified with `./gradlew build` (green).
+`ScreenResolution.detectAtPreLaunch()` and `detectFromRunningGame()` now catch `Exception | LinkageError` (covering `UnsatisfiedLinkError` and `NoClassDefFoundError`) and fall back to 1920x1080. Verified with `./gradlew build`.
 
 ## Sound Controller → Enhanced Sound Control config import
 Pre-launch `migration/SoundControllerImport` converts `config/soundcontroller.json` to

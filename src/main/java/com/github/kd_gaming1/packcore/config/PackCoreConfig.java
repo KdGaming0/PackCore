@@ -8,6 +8,7 @@ public class PackCoreConfig extends MidnightConfig {
     public static final String BACKUP = "backup";
     public static final String TOAST = "toast";
     public static final String RESOURCE_PACKS = "resource_packs";
+    public static final String NETWORK = "network";
     public static final String META = "meta";
 
     // ── Toast ─────────────────────────────────────────────────────────────────
@@ -71,6 +72,14 @@ public class PackCoreConfig extends MidnightConfig {
     @Hidden
     @Entry(category = RESOURCE_PACKS)
     public static String packsAboveServer = "";
+
+    // ── Network ───────────────────────────────────────────────────────────────
+
+    @Entry(category = NETWORK)
+    public static boolean preventNetworkProtocolDisconnect = true;
+
+    @Entry(category = NETWORK)
+    public static boolean logSuppressedPacketErrors = true;
 
     // ── Meta (hidden) ─────────────────────────────────────────────────────────
 

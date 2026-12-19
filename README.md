@@ -93,3 +93,9 @@ Need a server? I partner with Bisect Hosting.
 
 Use code **SBE** for **25% off** your first purchase.  
 → [🎮 Get 25% Off with Bisect Hosting](https://www.bisecthosting.com/SBE?r=SkyblockEnhancedModrinthPage)
+
+---
+
+## Credits
+
+- **Network Protocol Disconnect protection** — inspired by [Network-Protocol-Disconnect](https://github.com/Mobilelize/Network-Protocol-Disconnect) by **Mobilelize** (MIT License).
