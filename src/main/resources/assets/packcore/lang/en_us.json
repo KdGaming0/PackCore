@@ -57,6 +57,7 @@
 
   "gui.packcore.button.join_hypixel": "Join Hypixel",
   "gui.packcore.button.modmenu": "Mod Menu",
+  "gui.packcore.button.replay_viewer": "Replay Viewer",
 
   "gui.packcore.tooltip.discord": "Join our Discord server (Recommending joining Fluxer instead)",
   "gui.packcore.tooltip.fluxer": "Join our Fluxer community server (Recommended) (Discord Alternative)",

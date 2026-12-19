@@ -2,6 +2,11 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Replay Mod main menu support (v6.0, 2026-12-19)
+Added optional Replay Mod (`replaymod` `26.3-2.6.28`, `modCompileOnly`) support to `SBETitleScreen` (`Modern` and `Modern Minimal` menu styles). Created isolated `ReplayModIntegration` (checks `FabricLoader.isModLoaded("replaymod")`, delegates `new GuiReplayViewer(ReplayModReplay.instance).display()` through a nested `Bridge` class with `Throwable` guard so Replay Mod classes never load when absent). Inserted a full-width **Replay Viewer** button (`gui.packcore.button.replay_viewer`) directly below **Mod Menu** in the center stack with dynamic row layout and changelog-overlay visibility toggling; bumped `mod.version` to `6.0.0-alpha.24`. Build (17/17 JUnit tests), bytecode isolation check, and in-game test with Replay Mod passed.
+
+---
+
 ## Network Protocol Disconnect protection (v6.0, 2026-12-19)
 Added `ClientCommonPacketListenerMixin` (`HEAD` inject on `ClientCommonPacketListenerImpl#onPacketError`) to suppress client disconnects on packet-handling errors with zero overhead on normal packets, automatically backing off if the standalone `netprodis` mod is loaded. Added `NETWORK` config category (`preventNetworkProtocolDisconnect`, `logSuppressedPacketErrors`) in `PackCoreConfig` + `en_us.json`, credited Mobilelize's Network-Protocol-Disconnect (MIT) in Javadoc and `README.md`, and bumped `mod.version` to `6.0.0-alpha.20`. Kept error logging direct (no throttle) per user preference. Build (17/17 JUnit tests) and in-game checks passed.
 

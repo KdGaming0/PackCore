@@ -2,7 +2,7 @@
 mod.id = "packcore"
 mod.name = "Pack Core"
 mod.group = "com.github.kd_gaming1"
-mod.version = "6.0.0-alpha.23"
+mod.version = "6.0.0-alpha.24"
 
 deps.fabric_loader = "0.20.1"
 
@@ -18,3 +18,4 @@ deps.uilib_version = "22.1.1"
 deps.sodium_version = "mc26.3-0.9.4-fabric"
 deps.iris_version = "1.12.3+26.3-fabric"
 deps.bobby_version = "5.2.16+mc26.3"
+deps.replaymod_version = "26.3-2.6.28"

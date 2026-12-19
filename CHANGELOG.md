@@ -10,6 +10,7 @@
 - Reduced mod jar size by ~35% (23 MB → 15 MB) by optimizing panoramas and background textures while keeping preview images crisp.
 - Improved startup speed and lowered CPU, memory, and menu rendering overhead across the mod.
 - Added built-in protection against "Network Protocol Error" disconnects (configurable under **Network** in PackCore's settings; inspired by Network-Protocol-Disconnect by Mobilelize).
+- Added a **Replay Viewer** button to the custom main menu when Replay Mod is installed.
 
 ### Changes
 - Removed wizard pages and integrations for mods no longer in SkyBlock Enhanced 6.0 (ScamScreener, Ping Offset Miner, Caxton, MoreCulling, and Enhanced Chat), while keeping Bobby compatibility fixes.

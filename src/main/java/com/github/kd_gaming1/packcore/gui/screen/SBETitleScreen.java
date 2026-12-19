@@ -13,6 +13,7 @@ import com.github.kd_gaming1.packcore.gui.util.ImageBackground;
 import com.github.kd_gaming1.packcore.gui.util.SpriteHelper;
 import com.github.kd_gaming1.packcore.gui.util.ToastHelper;
 import com.github.kd_gaming1.packcore.integration.HypixelQuickJoin;
+import com.github.kd_gaming1.packcore.integration.ReplayModIntegration;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
 import com.github.kd_gaming1.packcore.update.UpdateStatus;
@@ -30,6 +31,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 import java.net.URI;
 
@@ -66,6 +68,7 @@ public class SBETitleScreen extends AbstractScreen {
     private ButtonWidget singleplayerButton;
     private ButtonWidget multiplayerButton;
     private ButtonWidget modmenuButton;
+    private @Nullable ButtonWidget replayViewerButton;
     private ButtonWidget optionsButton;
     private ButtonWidget quitButton;
 
@@ -107,13 +110,18 @@ public class SBETitleScreen extends AbstractScreen {
         // === MAIN MENU BUTTONS ===
         int buttonX = this.width / 2 - BUTTON_WIDTH / 2;
         int buttonStartY = calculateButtonStartY();
+        int buttonStride = BUTTON_HEIGHT + BUTTON_SPACING;
+        int row = 0;
 
-        joinHypixelButton = createJoinHypixelButton(buttonX, buttonStartY);
-        singleplayerButton = createSingleplayerButton(buttonX, buttonStartY + (BUTTON_HEIGHT + BUTTON_SPACING));
-        multiplayerButton = createMultiplayerButton(buttonX, buttonStartY + (BUTTON_HEIGHT + BUTTON_SPACING) * 2);
-        modmenuButton = createModMenuButton(buttonX, buttonStartY + (BUTTON_HEIGHT + BUTTON_SPACING) * 3);
-        optionsButton = createOptionsButton(buttonX, buttonStartY + (BUTTON_HEIGHT + BUTTON_SPACING) * 4);
-        quitButton = createQuitButton(buttonX, buttonStartY + (BUTTON_HEIGHT + BUTTON_SPACING) * 5);
+        joinHypixelButton = createJoinHypixelButton(buttonX, buttonStartY + buttonStride * row++);
+        singleplayerButton = createSingleplayerButton(buttonX, buttonStartY + buttonStride * row++);
+        multiplayerButton = createMultiplayerButton(buttonX, buttonStartY + buttonStride * row++);
+        modmenuButton = createModMenuButton(buttonX, buttonStartY + buttonStride * row++);
+        replayViewerButton = ReplayModIntegration.isLoaded()
+                ? createReplayViewerButton(buttonX, buttonStartY + buttonStride * row++)
+                : null;
+        optionsButton = createOptionsButton(buttonX, buttonStartY + buttonStride * row++);
+        quitButton = createQuitButton(buttonX, buttonStartY + buttonStride * row);
 
         // === SOCIAL BUTTONS (Bottom-left, stacked vertically bottom-up) ===
         int socialButtonX = SCREEN_MARGIN;
@@ -167,6 +175,7 @@ public class SBETitleScreen extends AbstractScreen {
         this.addWidget(singleplayerButton);
         this.addWidget(multiplayerButton);
         this.addWidget(modmenuButton);
+        if (replayViewerButton != null) this.addWidget(replayViewerButton);
         this.addWidget(optionsButton);
         this.addWidget(quitButton);
 
@@ -251,6 +260,15 @@ public class SBETitleScreen extends AbstractScreen {
                 Component.translatable("gui.packcore.button.modmenu"),
                 MAIN_BUTTON_SPRITES,
                 btn -> Minecraft.getInstance().gui.setScreen(ModMenuApi.createModsScreen(this))
+        );
+    }
+
+    private ButtonWidget createReplayViewerButton(int x, int y) {
+        return new CustomButtonWidget(
+                x, y, BUTTON_WIDTH, BUTTON_HEIGHT,
+                Component.translatable("gui.packcore.button.replay_viewer"),
+                MAIN_BUTTON_SPRITES,
+                btn -> ReplayModIntegration.openReplayViewer()
         );
     }
 
@@ -402,6 +420,10 @@ public class SBETitleScreen extends AbstractScreen {
         multiplayerButton.active  = visible;
         modmenuButton.visible = visible;
         modmenuButton.active  = visible;
+        if (replayViewerButton != null) {
+            replayViewerButton.visible = visible;
+            replayViewerButton.active  = visible;
+        }
         optionsButton.visible = visible;
         optionsButton.active  = visible;
         quitButton.visible = visible;
