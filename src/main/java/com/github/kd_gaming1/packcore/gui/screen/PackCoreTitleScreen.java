@@ -47,6 +47,8 @@ public class PackCoreTitleScreen extends TitleScreen {
             Component.translatable("gui.packcore.button.join_hypixel").getString();
 
     private static boolean updateToastShown = false;
+    private static UpdateStatus cachedVersionStatus;
+    private static Component cachedVersionComponent;
     private static final Set<TitleScreen> VERSION_HOOKED_SCREENS =
             Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -262,19 +264,27 @@ public class PackCoreTitleScreen extends TitleScreen {
     }
 
     private static Component buildVersionText(UpdateStatus status) {
+        if (status == cachedVersionStatus && cachedVersionComponent != null) {
+            return cachedVersionComponent;
+        }
         String installed = status.installedVersion() != null
                 ? status.installedVersion()
                 : ModpackMetadata.getInstance().getModpackVersion();
 
+        Component built;
         if (status.isUpdateAvailable()) {
             String latest = status.latestVersion();
             boolean isBeta = latest != null && latest.contains("-beta.");
             String arrow = "v" + installed + " → v" + latest;
-            return isBeta
+            built = isBeta
                     ? Component.literal(arrow + " (beta)")
                     : Component.literal(arrow);
+        } else {
+            built = Component.literal("v" + installed);
         }
-        return Component.literal("v" + installed);
+        cachedVersionStatus = status;
+        cachedVersionComponent = built;
+        return built;
     }
 
     private interface PackCoreDecoratedWidget {}

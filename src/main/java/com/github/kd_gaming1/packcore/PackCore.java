@@ -40,8 +40,6 @@ public class PackCore implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("[PackCore] Initialized\n{}", DiagnosticsCollector.buildFullReport());
-
         RamWarningHelper.init();
         UpdateChecker.checkAsync();
 
@@ -49,6 +47,9 @@ public class PackCore implements ClientModInitializer {
         registerTitleScreenSwapping();
         registerWorldJoinHandlers();
         registerLifecycleHandlers();
+
+        Thread.startVirtualThread(() ->
+                LOGGER.info("[PackCore] Initialized\n{}", DiagnosticsCollector.buildFullReport()));
     }
 
     private static void registerCommands() {
@@ -73,9 +74,9 @@ public class PackCore implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (!isVanillaTitleScreen(screen)) return;
+            if (PackCoreConfig.menuStyle != PackCoreConfig.MenuStyle.MINIMAL) return;
             // Only decorate once the user has been through the wizard at least once.
             if (!WizardVersionStore.fileExists()) return;
-            if (PackCoreConfig.menuStyle != PackCoreConfig.MenuStyle.MINIMAL) return;
             PackCoreTitleScreen.decorateExisting((TitleScreen) screen, scaledWidth, scaledHeight);
         });
     }

@@ -81,6 +81,11 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
             applyPendingConfig(gameDir, packcoreDir);
             return;
         }
+
+        if (canSkipPreLaunchScan(configsDir, PackCoreConfig.lastAppliedPackFile, PackCoreConfig.lastAppliedVersion)) {
+            return;
+        }
+
         ScreenResolution.ScreenSize screen = ScreenResolution.detectAtPreLaunch();
 
         List<ConfigPackEntry> scannedPacks;
@@ -342,11 +347,15 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
 
         previousModpackVersion = lastSeen;
 
+        if (currentVersion.equals(lastSeen)) {
+            return; // Same version — nothing to write or back up.
+        }
+
         PackCoreConfig.lastSeenModpackVersion = currentVersion;
         MidnightConfig.write(MOD_ID);
 
-        if (lastSeen.isBlank() || lastSeen.equals(currentVersion)) {
-            return; // First launch or same version — nothing to do.
+        if (lastSeen.isBlank()) {
+            return; // First launch — nothing to back up yet.
         }
 
         LOGGER.info("Modpack updated ({} -> {}), creating pre-update backup.", lastSeen, currentVersion);
@@ -388,6 +397,37 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
         }
 
         return bestPack;
+    }
+
+    /**
+     * Fast path for returning launches: once a pack has been applied, {@link #extractIfNeeded}
+     * only ever acts if {@code installedPackFile} is still present in {@code configsDir} with a
+     * strictly newer version. Checking that single zip first avoids native SDL init/quit and
+     * opening every other zip in {@code configs/}.
+     */
+    static boolean canSkipPreLaunchScan(Path configsDir, String installedPackFile, String installedVersion) {
+        if (installedVersion == null || installedVersion.isEmpty()
+                || installedPackFile == null || installedPackFile.isEmpty()) {
+            return false;
+        }
+
+        Path installedZip = configsDir.resolve(installedPackFile);
+        if (!Files.isRegularFile(installedZip)) {
+            return true;
+        }
+
+        Optional<JsonObject> configOpt = readPackConfig(installedZip);
+        if (configOpt.isEmpty()) {
+            return true;
+        }
+
+        JsonObject config = configOpt.get();
+        String packVersion = config.has("version") ? config.get("version").getAsString() : "";
+        if (!UpdateChecker.isNewerVersion(packVersion, installedVersion)) {
+            LOGGER.info("Config up to date (version: {}), skipping.", installedVersion);
+            return true;
+        }
+        return false;
     }
 
     private static boolean isUpgradeFromV3() {

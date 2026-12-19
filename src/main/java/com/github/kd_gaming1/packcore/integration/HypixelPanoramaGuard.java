@@ -51,6 +51,10 @@ public final class HypixelPanoramaGuard implements PackResources {
 
     @Override
     public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
+        if (type != PackType.CLIENT_RESOURCES || !"minecraft".equals(namespace)) {
+            delegate.listResources(type, namespace, path, output);
+            return;
+        }
         delegate.listResources(type, namespace, path, (id, supplier) -> {
             if (!isHiddenPanorama(type, id)) output.accept(id, supplier);
         });

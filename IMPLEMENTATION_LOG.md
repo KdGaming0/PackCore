@@ -2,6 +2,11 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Startup & general performance optimizations (v6.0, 2026-12-19)
+Offloaded `DiagnosticsCollector.buildFullReport()` startup logging to a virtual thread, replaced `String.format` padding with `StringBuilder`, cached `WizardVersionStore` in memory, reordered `WizardSteps.pending` (`isPending` before `isAvailable`) and `ScreenEvents.AFTER_INIT` (`menuStyle` before `Files.exists`), and skipped redundant `MidnightConfig.write` on normal launches in `PlaytimeTracker` and `PackCorePreLaunch`. Added `PackCorePreLaunch.canSkipPreLaunchScan` fast path to skip native SDL video init/quit and config zip scanning when the applied pack is up to date. Lazy-built `OverlayComponent` Markdown on first open, removed duplicate child rendering in `MarkdownComponent.extractRenderState`, cached per-frame labels/components in `PackCoreTitleScreen`, `FileTreeComponent`, and `OptionCardGrid`, short-circuited `HypixelPanoramaGuard.listResources`, and switched `ModrinthClient` to streaming `JsonReader` (build passing, verified in game).
+
+---
+
 ## MC 26.3 SDL3 HiDPI & server-pack panorama fixes (v6.0, 2026-12-18)
 Fixed `ScreenResolution.queryPrimaryMonitor()` to multiply SDL3 `SDL_DisplayMode` logical dimensions by `pixel_density()` (via testable `toFramebufferSize`, +2 JUnit tests in `ScreenResolutionTest`). Fixed `PackMixin.packcore$guardServerPackPanorama` for MC 26.3 where `Pack.open()` now returns `Stream<PackResources>` instead of `PackResources` (avoiding `ClassCastException` on server resource packs). Reverted Track 2 HUD layout prototype after SBE 6.0 testing to stay on the existing resolution-pack system.
 

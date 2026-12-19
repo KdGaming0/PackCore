@@ -60,7 +60,10 @@ public final class WizardSteps {
 
     /** Available steps the user has not yet applied at their current version. */
     public static List<WizardStep> pending(WizardVersionStore store) {
-        return available().stream().filter(store::isPending).toList();
+        return ALL.stream()
+                .filter(store::isPending)
+                .filter(WizardStep::isAvailable)
+                .toList();
     }
 
     /** Convenience overload that loads the store from disk. */

@@ -121,6 +121,9 @@ public class FileTreeComponent extends EmptyComponent {
 
         private final FileTreeNode node;
         private final int depth;
+        private String cachedLabel;
+        private int cachedMaxTextW = -1;
+        private boolean cachedExpanded;
 
         //? if >=26.1 {
         FileTreeRowWidget(int x, int y, int width, int height, FileTreeNode node, int depth, AbstractScrollArea.ScrollbarSettings scrollbarSettings) {
@@ -171,12 +174,17 @@ public class FileTreeComponent extends EmptyComponent {
                     graphics.fill(checkboxX + 2, checkboxY + 2, checkboxX + checkboxSize - 2, checkboxY + checkboxSize - 2, GuiColors.ACCENT);
                 }
 
-                String prefix = node.isExpanded() ? "v " : "> ";
-                String label = font.plainSubstrByWidth(prefix + node.name(), maxTextW);
+                boolean expanded = node.isExpanded();
+                if (cachedLabel == null || maxTextW != cachedMaxTextW || expanded != cachedExpanded) {
+                    String prefix = expanded ? "v " : "> ";
+                    cachedLabel = font.plainSubstrByWidth(prefix + node.name(), maxTextW);
+                    cachedMaxTextW = maxTextW;
+                    cachedExpanded = expanded;
+                }
                 //? if >=26.1 {
-                graphics.text(font, label, textX, textY, GuiColors.NAME_DEFAULT, false);
+                graphics.text(font, cachedLabel, textX, textY, GuiColors.NAME_DEFAULT, false);
                 //?} else {
-                /*graphics.drawString(font, label, textX, textY, GuiColors.NAME_DEFAULT, false);
+                /*graphics.drawString(font, cachedLabel, textX, textY, GuiColors.NAME_DEFAULT, false);
                  *///?}
             } else {
                 if (node.isSelected()) {
@@ -184,11 +192,14 @@ public class FileTreeComponent extends EmptyComponent {
                 }
 
                 int textColor = node.isSelected() ? GuiColors.TEXT_PRIMARY : GuiColors.TEXT_SECONDARY;
-                String label = font.plainSubstrByWidth(node.name(), maxTextW);
+                if (cachedLabel == null || maxTextW != cachedMaxTextW) {
+                    cachedLabel = font.plainSubstrByWidth(node.name(), maxTextW);
+                    cachedMaxTextW = maxTextW;
+                }
                 //? if >=26.1 {
-                graphics.text(font, label, textX, textY, textColor, false);
+                graphics.text(font, cachedLabel, textX, textY, textColor, false);
                 //?} else {
-                /*graphics.drawString(font, label, textX, textY, textColor, false);
+                /*graphics.drawString(font, cachedLabel, textX, textY, textColor, false);
                  *///?}
             }
         }

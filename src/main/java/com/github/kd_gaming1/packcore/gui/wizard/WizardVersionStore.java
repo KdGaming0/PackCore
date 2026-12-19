@@ -33,6 +33,9 @@ public final class WizardVersionStore {
     private static final Type MAP_TYPE = new TypeToken<Map<String, Integer>>() {}.getType();
     private static final Path FILE = PackCore.PACKCORE_DIR.resolve("wizard.json");
 
+    private static volatile WizardVersionStore cached;
+    private static volatile Boolean cachedFileExists;
+
     private final Map<String, Integer> appliedVersions;
 
     private WizardVersionStore(Map<String, Integer> appliedVersions) {
@@ -41,20 +44,38 @@ public final class WizardVersionStore {
 
     /** Whether the store file exists — i.e. the user has been through the wizard at least once. */
     public static boolean fileExists() {
-        return Files.exists(FILE);
+        Boolean exists = cachedFileExists;
+        if (exists != null) {
+            return exists;
+        }
+        boolean found = Files.exists(FILE);
+        cachedFileExists = found;
+        return found;
     }
 
     /** Loads the store, returning an empty one if the file is missing or unreadable. */
     public static WizardVersionStore load() {
-        if (!Files.exists(FILE)) {
-            return new WizardVersionStore(new HashMap<>());
+        WizardVersionStore existing = cached;
+        if (existing != null) {
+            return existing;
         }
+        WizardVersionStore loaded = readFromDisk();
+        cached = loaded;
+        return loaded;
+    }
+
+    private static WizardVersionStore readFromDisk() {
+        if (!Files.exists(FILE)) {
+            cachedFileExists = false;
+            return new WizardVersionStore(Map.of());
+        }
+        cachedFileExists = true;
         try (Reader reader = Files.newBufferedReader(FILE)) {
             Map<String, Integer> map = GSON.fromJson(reader, MAP_TYPE);
-            return new WizardVersionStore(map != null ? map : new HashMap<>());
+            return new WizardVersionStore(map != null ? Map.copyOf(map) : Map.of());
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Failed to read wizard.json, treating as empty", e);
-            return new WizardVersionStore(new HashMap<>());
+            return new WizardVersionStore(Map.of());
         }
     }
 
@@ -70,18 +91,22 @@ public final class WizardVersionStore {
 
     /** Records the given steps as applied at their current version and persists the store. */
     public void markApplied(Collection<WizardStep> steps) {
+        Map<String, Integer> updated = new HashMap<>(appliedVersions);
         for (WizardStep step : steps) {
-            appliedVersions.put(step.id(), step.version());
+            updated.put(step.id(), step.version());
         }
-        save();
+        Map<String, Integer> immutable = Map.copyOf(updated);
+        cached = new WizardVersionStore(immutable);
+        save(immutable);
     }
 
-    private void save() {
+    private static void save(Map<String, Integer> data) {
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {
-                GSON.toJson(appliedVersions, writer);
+                GSON.toJson(data, writer);
             }
+            cachedFileExists = true;
         } catch (IOException e) {
             LOGGER.error("Failed to write wizard.json", e);
         }

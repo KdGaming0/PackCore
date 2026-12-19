@@ -40,11 +40,16 @@ public final class PlaytimeTracker {
                 now
         );
 
+        boolean needsImmediateWrite = action == ScheduleAction.SEED_TIMESTAMP
+                || PackCoreConfig.lastSeenEpochMs <= 0L;
+
         PackCoreConfig.lastSeenEpochMs = now;
         if (action == ScheduleAction.SEED_TIMESTAMP) {
             PackCoreConfig.lastBackupEpochMs = now;
         }
-        MidnightConfig.write(MOD_ID);
+        if (needsImmediateWrite) {
+            MidnightConfig.write(MOD_ID);
+        }
 
         if (action == ScheduleAction.RUN_BACKUP) {
             int guiScale = Minecraft.getInstance().options.guiScale().get();

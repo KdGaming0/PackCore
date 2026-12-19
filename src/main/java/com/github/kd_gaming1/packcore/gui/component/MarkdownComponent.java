@@ -1,6 +1,5 @@
 package com.github.kd_gaming1.packcore.gui.component;
 
-import com.daqem.uilib.api.component.IComponent;
 import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
@@ -406,11 +405,6 @@ public class MarkdownComponent extends AbstractComponent {
                     info.texHeight(),
                     info.texWidth(),
                     info.texHeight());
-        }
-
-        // Child components
-        for (IComponent child : getComponents()) {
-            child.extractRenderState(graphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
         }
     }
 

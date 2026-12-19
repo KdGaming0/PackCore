@@ -46,9 +46,11 @@ public final class ResourcePackManager {
 
     /** Ids of every currently-available user-selectable pack (see {@link #isUserSelectable}). */
     public static Set<String> availableUserSelectablePackIds() {
-        return Minecraft.getInstance()
-                .getResourcePackRepository()
-                .getAvailablePacks()
+        Minecraft client = Minecraft.getInstance();
+        if (client == null) return Set.of();
+        PackRepository repo = client.getResourcePackRepository();
+        if (repo == null) return Set.of();
+        return repo.getAvailablePacks()
                 .stream()
                 .filter(ResourcePackManager::isUserSelectable)
                 .map(Pack::getId)

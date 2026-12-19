@@ -33,7 +33,10 @@ public class OverlayComponent extends AbstractComponent {
     );
 
     private boolean shown = false;
+    private boolean markdownBuilt = false;
 
+    private final String markdown;
+    private final int markdownWidth;
     private final ScrollContainerWidget scrollContainer;
     private final ButtonWidget closeButton;
 
@@ -41,19 +44,19 @@ public class OverlayComponent extends AbstractComponent {
 
     public OverlayComponent(int x, int y, int width, int height, Component title, String markdown) {
         super(x, y, width, height);
+        this.markdown = markdown;
 
         int fontHeight = Minecraft.getInstance().font.lineHeight;
         int headerHeight = fontHeight + HEADER_BOTTOM_GAP;
         int innerWidth = width - PADDING * 2;
         int scrollHeight = height - headerHeight;
+        this.markdownWidth = innerWidth - 8;
 
         TextComponent titleComp = new TextComponent(PADDING, PADDING, title, COLOR_TITLE);
         titleComp.setDrawShadow(true);
         this.addComponent(titleComp);
 
-        MarkdownComponent markdownComponent = new MarkdownComponent(0, 0, innerWidth - 8, markdown);
         scrollContainer = new ScrollContainerWidget(innerWidth, scrollHeight);
-        scrollContainer.addComponent(markdownComponent);
 
         EmptyComponent scrollWrapper = new EmptyComponent(PADDING, headerHeight, innerWidth, scrollHeight);
         scrollWrapper.addWidget(scrollContainer);
@@ -72,6 +75,12 @@ public class OverlayComponent extends AbstractComponent {
     }
 
     public void setShown(boolean shown) {
+        if (shown && !markdownBuilt) {
+            markdownBuilt = true;
+            MarkdownComponent markdownComponent = new MarkdownComponent(0, 0, markdownWidth, markdown);
+            scrollContainer.addComponent(markdownComponent);
+            this.updateParentPosition(getParentX(), getParentY(), getWidth(), getHeight());
+        }
         this.shown = shown;
         scrollContainer.visible = shown;
         scrollContainer.active = shown;

@@ -196,6 +196,7 @@ public class OptionCardGrid<T> extends EmptyComponent {
 
     private static class OptionCard<T> extends AbstractContainerWidget implements IWidget {
         private static final int BADGE_PADDING = 3;
+        private static final Component RECOMMENDED_TEXT = Component.translatable("gui.packcore.recommended");
 
         private final T option;
         private final CardDescriptor<T> descriptor;
@@ -319,14 +320,13 @@ public class OptionCardGrid<T> extends EmptyComponent {
 
         private void drawRecommendedBadge(GuiGraphicsExtractor graphics, int badgeX, int badgeY) {
             var font = Minecraft.getInstance().font;
-            Component text = Component.translatable("gui.packcore.recommended");
-            int textWidth = font.width(text);
+            int textWidth = font.width(RECOMMENDED_TEXT);
             int badgeWidth = textWidth + (BADGE_PADDING * 2);
             int badgeHeight = font.lineHeight + BADGE_PADDING;
 
             graphics.fill(badgeX, badgeY, badgeX + badgeWidth, badgeY + badgeHeight, GuiColors.SUCCESS_BORDER);
             graphics.fill(badgeX + 1, badgeY + 1, badgeX + badgeWidth - 1, badgeY + badgeHeight - 1, GuiColors.SUCCESS);
-            graphics.text(font, text, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), GuiColors.CHECKMARK_TICK, false);
+            graphics.text(font, RECOMMENDED_TEXT, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), GuiColors.CHECKMARK_TICK, false);
         }
 
         private static void drawBorder(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {

@@ -10,7 +10,6 @@ import java.lang.management.MemoryMXBean;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 
 import com.github.kd_gaming1.packcore.util.ScreenResolution;
 import net.fabricmc.loader.api.FabricLoader;
@@ -116,10 +115,18 @@ public final class DiagnosticsCollector {
     // ---------------------------------------------------------------------------
 
     private static String section(String title, String[][] fields) {
-        int keyWidth = Arrays.stream(fields).mapToInt(f -> f[0].length()).max().orElse(0);
-        StringBuilder sb = new StringBuilder("  -- ").append(title).append(" --\n");
+        int keyWidth = 0;
         for (String[] f : fields) {
-            sb.append(String.format("  %-" + keyWidth + "s : %s%n", f[0], f[1]));
+            if (f[0].length() > keyWidth) keyWidth = f[0].length();
+        }
+        StringBuilder sb = new StringBuilder(64 + fields.length * 40);
+        sb.append("  -- ").append(title).append(" --\n");
+        for (String[] f : fields) {
+            sb.append("  ").append(f[0]);
+            for (int pad = keyWidth - f[0].length(); pad > 0; pad--) {
+                sb.append(' ');
+            }
+            sb.append(" : ").append(f[1]).append('\n');
         }
         return sb.append('\n').toString();
     }
