@@ -1,6 +1,7 @@
 package com.github.kd_gaming1.packcore.command;
 
 import com.github.kd_gaming1.packcore.PackCore;
+import com.github.kd_gaming1.packcore.config.PackCoreConfig;
 import com.github.kd_gaming1.packcore.util.diagnostics.DiagnosticsCollector;
 import com.github.kd_gaming1.packcore.gui.screen.WelcomeWizardScreen;
 import com.github.kd_gaming1.packcore.gui.screen.config.ConfigScreen;
@@ -113,14 +114,18 @@ public class PackCoreCommands {
                             openFullWizard();
                             return 1;
                         })
-                        .then(literal("all").executes(ctx -> {
-                            Minecraft mc = Minecraft.getInstance();
-                            mc.execute(() -> mc.gui.setScreen(WelcomeWizardScreen.previewAll(mc.gui.screen())));
-                            return 1;
-                        }))
+                        .then(literal("all")
+                                .requires(src -> PackCoreConfig.enableDebugCommands)
+                                .executes(ctx -> {
+                                    Minecraft mc = Minecraft.getInstance();
+                                    mc.execute(() -> mc.gui.setScreen(WelcomeWizardScreen.previewAll(mc.gui.screen())));
+                                    return 1;
+                                }))
                         .then(argument("page", StringArgumentType.word())
                                 .suggests((ctx, builder) -> {
-                                    builder.suggest("all");
+                                    if (PackCoreConfig.enableDebugCommands) {
+                                        builder.suggest("all");
+                                    }
                                     WizardSteps.available().forEach(step -> builder.suggest(step.id()));
                                     return builder.buildFuture();
                                 })
@@ -137,10 +142,12 @@ public class PackCoreCommands {
                     sendDiagnostics(ctx.getSource());
                     return 1;
                 }))
-                .then(literal("crashtest").executes(ctx -> {
-                    triggerTestCrash();
-                    return 1;
-                })));
+                .then(literal("crashtest")
+                        .requires(src -> PackCoreConfig.enableDebugCommands)
+                        .executes(ctx -> {
+                            triggerTestCrash();
+                            return 1;
+                        })));
 
     }
 

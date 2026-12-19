@@ -13,8 +13,7 @@ public class PerformanceProfileService {
         PERFORMANCE("maxfps", "Maximum Performance"),
         BALANCED("balanced", "Balanced"),
         QUALITY("quality", "Best Quality"),
-        SHADERS_PERFORMANCE("shaders_balanced", "Shaders (Balanced)"),
-        SHADERS_QUALITY("shaders_quality", "Shaders (Quality)");
+        SHADERS("shaders", "Shaders");
 
         private final String id;
         private final String displayName;
@@ -41,7 +40,7 @@ public class PerformanceProfileService {
         boolean iris = true;
         if (FabricLoader.getInstance().isModLoaded("iris")) {
             iris = switch (profile) {
-                case SHADERS_PERFORMANCE, SHADERS_QUALITY -> IrisConfigurator.setShaderPack("Complementary");
+                case SHADERS -> IrisConfigurator.setShaderPack("Complementary");
                 default -> IrisConfigurator.disableShaders();
             };
         }

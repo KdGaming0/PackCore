@@ -10,6 +10,7 @@ public class PackCoreConfig extends MidnightConfig {
     public static final String RESOURCE_PACKS = "resource_packs";
     public static final String NETWORK = "network";
     public static final String PERFORMANCE = "performance";
+    public static final String ADVANCED = "advanced";
     public static final String META = "meta";
 
     // ── Toast ─────────────────────────────────────────────────────────────────
@@ -89,6 +90,11 @@ public class PackCoreConfig extends MidnightConfig {
 
     @Entry(category = PERFORMANCE)
     public static boolean cacheUserProperties = true;
+
+    // ── Advanced ──────────────────────────────────────────────────────────────
+
+    @Entry(category = ADVANCED)
+    public static boolean enableDebugCommands = false;
 
     // ── Meta (hidden) ─────────────────────────────────────────────────────────
 

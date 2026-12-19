@@ -55,6 +55,10 @@
   "packcore.midnightconfig.cacheUserProperties": "Per-Tick User Properties Cache",
   "packcore.midnightconfig.cacheUserProperties.tooltip": "Caches Minecraft.userProperties() once per client tick to eliminate repeated allocations from mods that modify user properties (such as NoChatRestrictions) while still picking up any config changes immediately.",
 
+  "packcore.midnightconfig.category.advanced": "Advanced",
+  "packcore.midnightconfig.enableDebugCommands": "Enable Debug Commands",
+  "packcore.midnightconfig.enableDebugCommands.tooltip": "Allows using developer testing commands such as /packcore wizard all and /packcore crashtest.",
+
   "gui.packcore.button.join_hypixel": "Join Hypixel",
   "gui.packcore.button.modmenu": "Mod Menu",
   "gui.packcore.button.replay_viewer": "Replay Viewer",
@@ -163,15 +167,10 @@
   "gui.packcore.wizard.performance.quality.expect": "Pushes view distance to 20 chunks with Fabulous graphics, full particles, and extended entity shadows. Expect slightly lower FPS than Balanced.",
   "gui.packcore.wizard.performance.quality.badge": "High Detail",
 
-  "gui.packcore.wizard.performance.quality_performance_shaders.name": "Balanced + Shaders",
-  "gui.packcore.wizard.performance.quality_performance_shaders.desc": "Complementary shaders tuned for lighter GPU load.",
-  "gui.packcore.wizard.performance.quality_performance_shaders.expect": "Enables Complementary shaders with performance-focused settings on top of Balanced graphics. Good for mid-range GPUs.",
-  "gui.packcore.wizard.performance.quality_performance_shaders.badge": "Light Shaders",
-
-  "gui.packcore.wizard.performance.quality_quality_shaders.name": "Quality + Shaders",
-  "gui.packcore.wizard.performance.quality_quality_shaders.desc": "Complementary shaders tuned for maximum visuals.",
-  "gui.packcore.wizard.performance.quality_quality_shaders.expect": "Enables Complementary shaders with higher-quality settings on top of Quality graphics. Heavier on the GPU — expect lower FPS than non-shader profiles.",
-  "gui.packcore.wizard.performance.quality_quality_shaders.badge": "Demanding GPU",
+  "gui.packcore.wizard.performance.shaders.name": "Shaders",
+  "gui.packcore.wizard.performance.shaders.desc": "Complementary shaders on top of Balanced graphics.",
+  "gui.packcore.wizard.performance.shaders.expect": "Enables Complementary shaders on top of Balanced graphics. Heavier on the GPU — expect lower FPS than non-shader profiles. You can adjust shader quality anytime in Video Settings.",
+  "gui.packcore.wizard.performance.shaders.badge": "Shaders",
 
   "gui.packcore.wizard.page.tab_design.title": "Tab List Design",
   "gui.packcore.wizard.page.tab_design.explanation": "Choose how the player tab list looks in-game.",

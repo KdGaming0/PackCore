@@ -34,8 +34,7 @@ public final class PerformanceStep implements WizardStep {
             case "maxfps" -> PerformanceProfileService.PerformanceProfile.PERFORMANCE;
             case "balanced" -> PerformanceProfileService.PerformanceProfile.BALANCED;
             case "quality" -> PerformanceProfileService.PerformanceProfile.QUALITY;
-            case "quality_performance_shaders" -> PerformanceProfileService.PerformanceProfile.SHADERS_PERFORMANCE;
-            case "quality_quality_shaders" -> PerformanceProfileService.PerformanceProfile.SHADERS_QUALITY;
+            case "shaders" -> PerformanceProfileService.PerformanceProfile.SHADERS;
             default -> throw new RuntimeException("Unknown profile ID: " + selectedId);
         };
         if (!PerformanceProfileService.applyAll(profile)) {

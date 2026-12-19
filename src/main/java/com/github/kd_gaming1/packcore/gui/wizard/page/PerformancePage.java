@@ -333,30 +333,17 @@ public class PerformancePage extends BaseWizardPage {
             ));
             if (FabricLoader.getInstance().isModLoaded("iris")) {
                 profiles.add(new PerformanceProfile(
-                        "quality_performance_shaders",
-                        Component.translatable("gui.packcore.wizard.performance.quality_performance_shaders.name"),
-                        Component.translatable("gui.packcore.wizard.performance.quality_performance_shaders.desc"),
-                        Component.translatable("gui.packcore.wizard.performance.quality_performance_shaders.expect"),
-                        Component.translatable("gui.packcore.wizard.performance.quality_performance_shaders.badge"),
+                        "shaders",
+                        Component.translatable("gui.packcore.wizard.performance.shaders.name"),
+                        Component.translatable("gui.packcore.wizard.performance.shaders.desc"),
+                        Component.translatable("gui.packcore.wizard.performance.shaders.expect"),
+                        Component.translatable("gui.packcore.wizard.performance.shaders.badge"),
                         false,
                         Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/performance/balanced_shaders.png"),
                         "16 chunks",
                         "Fancy · Fancy clouds",
                         "Decreased · Shadows off",
-                        "Complementary (Performance)"
-                ));
-                profiles.add(new PerformanceProfile(
-                        "quality_quality_shaders",
-                        Component.translatable("gui.packcore.wizard.performance.quality_quality_shaders.name"),
-                        Component.translatable("gui.packcore.wizard.performance.quality_quality_shaders.desc"),
-                        Component.translatable("gui.packcore.wizard.performance.quality_quality_shaders.expect"),
-                        Component.translatable("gui.packcore.wizard.performance.quality_quality_shaders.badge"),
-                        false,
-                        Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/performance/quality_shaders.png"),
-                        "20 chunks",
-                        "Fabulous · Fancy clouds",
-                        "All · Shadows on (125%)",
-                        "Complementary (Quality)"
+                        "Complementary"
                 ));
             }
             return profiles;

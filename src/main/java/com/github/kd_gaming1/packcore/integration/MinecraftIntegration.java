@@ -28,14 +28,14 @@ public class MinecraftIntegration {
                     options.renderDistance().set(10);
                     options.entityShadows().set(false);
                 }
-                case BALANCED, SHADERS_PERFORMANCE -> {
+                case BALANCED, SHADERS -> {
                     options.graphicsPreset().set(GraphicsPreset.FANCY);
                     options.particles().set(ParticleStatus.DECREASED);
                     options.cloudStatus().set(CloudStatus.FANCY);
                     options.renderDistance().set(16);
                     options.entityShadows().set(false);
                 }
-                case QUALITY, SHADERS_QUALITY -> {
+                case QUALITY -> {
                     options.graphicsPreset().set(GraphicsPreset.FABULOUS);
                     options.particles().set(ParticleStatus.ALL);
                     options.cloudStatus().set(CloudStatus.FANCY);
