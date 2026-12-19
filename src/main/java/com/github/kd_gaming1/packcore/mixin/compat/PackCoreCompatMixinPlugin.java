@@ -34,8 +34,6 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
 
     private static final String BASE_PACKAGE =
             "com.github.kd_gaming1.packcore.mixin.compat.";
-    private static final String SKYBLOCKER_PREFIX = BASE_PACKAGE + "skyblocker.";
-    private static final String CAXTON_PREFIX = BASE_PACKAGE + "caxton.";
     private static final String BOBBY_PREFIX = BASE_PACKAGE + "bobby.";
     private static final Set<String> AFFECTED_BOBBY_VERSIONS = Set.of(
             "5.2.13+mc26.1",
@@ -43,32 +41,21 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
             "5.2.16+mc26.3"
     );
 
-    private boolean skyblockerPresent;
-    private boolean caxtonPresent;
     private boolean bobbyCompatRequired;
 
     @Override
     public void onLoad(String mixinPackage) {
         FabricLoader loader = FabricLoader.getInstance();
-        skyblockerPresent = loader.isModLoaded("skyblocker");
-        caxtonPresent = loader.isModLoaded("caxton");
         bobbyCompatRequired = loader.getModContainer("bobby")
                 .map(container -> container.getMetadata().getVersion().getFriendlyString())
                 .filter(AFFECTED_BOBBY_VERSIONS::contains)
                 .isPresent();
 
-        LOGGER.info("Compat mixin gating: skyblocker={}, caxton={}, bobbyFixes={}",
-                skyblockerPresent, caxtonPresent, bobbyCompatRequired);
+        LOGGER.info("Compat mixin gating: bobbyFixes={}", bobbyCompatRequired);
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.startsWith(SKYBLOCKER_PREFIX)) {
-            return skyblockerPresent && caxtonPresent;
-        }
-        if (mixinClassName.startsWith(CAXTON_PREFIX)) {
-            return caxtonPresent;
-        }
         if (mixinClassName.startsWith(BOBBY_PREFIX)) {
             return bobbyCompatRequired;
         }

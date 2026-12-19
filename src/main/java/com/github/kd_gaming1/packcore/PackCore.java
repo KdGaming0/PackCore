@@ -11,24 +11,17 @@ import com.github.kd_gaming1.packcore.gui.wizard.WizardVersionStore;
 import com.github.kd_gaming1.packcore.migration.ConfigMigrationRunner;
 import com.github.kd_gaming1.packcore.playtime.PlaytimeTracker;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
-import com.github.kd_gaming1.packcore.util.CaxtonFontDetector;
 import com.github.kd_gaming1.packcore.util.RamWarningHelper;
 import com.github.kd_gaming1.packcore.util.diagnostics.DiagnosticsCollector;
-import com.github.kd_gaming1.packcore.warning.CaxtonShaderConflictWarner;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,9 +35,6 @@ public class PackCore implements ClientModInitializer {
     public static final Path PACKCORE_DIR =
             FabricLoader.getInstance().getGameDir().resolve(MOD_ID);
 
-    private static final Identifier CAXTON_PROBE_RELOAD_ID =
-            Identifier.fromNamespaceAndPath(MOD_ID, "caxton_probe");
-
     private static boolean clientFullyStarted = false;
     private static boolean replacingTitleScreen = false;
 
@@ -54,13 +44,11 @@ public class PackCore implements ClientModInitializer {
 
         RamWarningHelper.init();
         UpdateChecker.checkAsync();
-        CaxtonShaderConflictWarner.init();
 
         registerCommands();
         registerTitleScreenSwapping();
         registerWorldJoinHandlers();
         registerLifecycleHandlers();
-        registerCaxtonProbeReloadListener();
     }
 
     private static void registerCommands() {
@@ -109,27 +97,9 @@ public class PackCore implements ClientModInitializer {
                     && PackCoreConfig.menuStyle != PackCoreConfig.MenuStyle.MINIMAL) {
                 applyConfiguredTitleScreen(client, client.gui.screen());
             }
-
-            CaxtonFontDetector.recompute();
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> PlaytimeTracker.onSessionEnd());
-    }
-
-    private static void registerCaxtonProbeReloadListener() {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                new SimpleSynchronousResourceReloadListener() {
-                    @Override
-                    public Identifier getFabricId() {
-                        return CAXTON_PROBE_RELOAD_ID;
-                    }
-
-                    @Override
-                    public void onResourceManagerReload(ResourceManager mgr) {
-                        CaxtonFontDetector.recompute();
-                    }
-                }
-        );
     }
 
     private static boolean isVanillaTitleScreen(Screen screen) {

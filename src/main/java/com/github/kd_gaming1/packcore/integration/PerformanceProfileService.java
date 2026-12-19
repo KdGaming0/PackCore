@@ -38,20 +38,14 @@ public class PerformanceProfileService {
             sodium = SodiumConfigurator.applyProfile(profile);
         }
 
-        boolean moreculling = true;
-        if (FabricLoader.getInstance().isModLoaded("moreculling")) {
-            moreculling = MoreCullingConfigurator.applyProfile(profile);
-        }
-
         boolean iris = true;
         if (FabricLoader.getInstance().isModLoaded("iris")) {
             iris = switch (profile) {
-                case SHADERS_PERFORMANCE -> IrisConfigurator.setShaderPack("MakeUp-UltraFast");
-                case SHADERS_QUALITY -> IrisConfigurator.setShaderPack("ComplementaryUnbound");
+                case SHADERS_PERFORMANCE, SHADERS_QUALITY -> IrisConfigurator.setShaderPack("Complementary");
                 default -> IrisConfigurator.disableShaders();
             };
         }
 
-        return vanilla && sodium && moreculling && iris;
+        return vanilla && sodium && iris;
     }
 }

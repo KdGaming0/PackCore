@@ -1,7 +1,9 @@
 package com.github.kd_gaming1.packcore.gui.wizard;
 
+import com.daqem.uilib.gui.component.text.TextAlign;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
 import com.github.kd_gaming1.packcore.gui.component.OptionCardGrid;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -15,8 +17,8 @@ public abstract class BaseCardGridPage<T> extends BaseWizardPage {
 
     private static final int OUTER_PADDING = 16;
     private static final int CARD_GAP = 10;
-    private static final int EXPLANATION_GAP = 8;
-    private static final int COLOR_EXPLANATION = 0xFFAAAAAA;
+    private static final int EXPLANATION_GAP = 12;
+    private static final int MAX_EXPLANATION_WIDTH = 560;
 
     protected BaseCardGridPage(WizardState state, WizardNavigator navigator, int width, int height) {
         super(state, navigator, width, height);
@@ -36,10 +38,12 @@ public abstract class BaseCardGridPage<T> extends BaseWizardPage {
         this.clearComponents();
 
         int availableWidth = getWidth() - OUTER_PADDING * 2;
+        int explanationWidth = Math.min(availableWidth, MAX_EXPLANATION_WIDTH);
 
         MultiLineTextComponent explanationText = new MultiLineTextComponent(
-                OUTER_PADDING, OUTER_PADDING, availableWidth, explanation(), COLOR_EXPLANATION
+                getWidth() / 2, OUTER_PADDING, explanationWidth, explanation(), GuiColors.TEXT_SECONDARY
         );
+        explanationText.setTextAlign(TextAlign.CENTER);
         this.addComponent(explanationText);
 
         int gridTop    = OUTER_PADDING + explanationText.getHeight() + EXPLANATION_GAP;

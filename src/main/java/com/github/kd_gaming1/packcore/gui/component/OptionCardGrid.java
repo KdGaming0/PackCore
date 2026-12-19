@@ -230,7 +230,7 @@ public class OptionCardGrid<T> extends EmptyComponent {
                     labelAreaY,
                     width - BORDER_THICKNESS * 2,
                     labelAreaHeight,
-                    GuiColors.ROW_BACKGROUND
+                    isSelected ? GuiColors.ROW_SELECTED : GuiColors.SURFACE_CARD
             ));
 
             int textWidth = width - (LABEL_PADDING * 2);

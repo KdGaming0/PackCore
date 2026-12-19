@@ -1,13 +1,25 @@
 ## v6.0.0 (WIP)
 
 ### Improvements
+- Redesigned the Modpack Configuration menu (`ConfigScreen`) into a centered window with a unified top navigation bar, Left → Right preset browsing, async config export with duplicate-name warnings, and clearer apply/restore confirmation dialogs.
+- Redesigned the Welcome Wizard to match the new centered window design, with nine-sliced navigation buttons, aligned step progress header, structured Welcome & Support cards, side-by-side Performance profile previews and setting breakdowns, and an interactive Resource Pack texture preview (comparing canonical SkyBlock items and player-head icons across packs).
+- Added a new **Iconographic** tooltip toggle step to the Welcome Wizard and updated **Sword Block** support for ScaleMe 4.0.
+- Made the **Join Hypixel** button automatically accept server resource packs instead of prompting on first join.
 - Made config backups much faster and smaller by optimizing compression and skipping large mod caches and downloaded item data.
 - Added an automatic safety backup before restoring a backup so you can always undo a restore.
+- Reduced mod jar size by ~35% (23 MB → 15 MB) by optimizing panoramas and background textures while keeping preview images crisp.
+
+### Changes
+- Removed wizard pages and integrations for mods no longer in SkyBlock Enhanced 6.0 (ScamScreener, Ping Offset Miner, Caxton, MoreCulling, and Enhanced Chat), while keeping Bobby compatibility fixes.
 
 ### Fixes
 - Fixed automatic scheduled backups not running.
 - Fixed restoring a backup leaving an extra `pack.json` file in the game folder or overwriting PackCore's own settings.
 - Fixed interrupted backups potentially leaving behind broken backup files.
+- Fixed clicking Apply Settings in the wizard triggering an unnecessary resource pack reload when no packs changed.
+- Fixed partial-failure handling on Confirm & Apply so players clearly see that successful settings were applied and can click Skip without getting stuck.
+- Fixed screen resolution detection under-reporting display size on HiDPI / scaled monitors.
+- Fixed a startup crash on Minecraft 26.3 when loading server resource packs.
 
 ## v5.2.3
 

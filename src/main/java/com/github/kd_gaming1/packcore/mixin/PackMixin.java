@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.stream.Stream;
+
 /**
  * Wraps a server-sent pack's resources so PackCore's title-screen panorama is not overridden.
  *
@@ -23,8 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class PackMixin {
 
     @Inject(method = "open", at = @At("RETURN"), cancellable = true)
-    private void packcore$guardServerPackPanorama(CallbackInfoReturnable<PackResources> cir) {
+    private void packcore$guardServerPackPanorama(CallbackInfoReturnable<Stream<PackResources>> cir) {
         if (((Pack) (Object) this).getPackSource() != PackSource.SERVER) return;
-        cir.setReturnValue(new HypixelPanoramaGuard(cir.getReturnValue()));
+        Stream<PackResources> original = cir.getReturnValue();
+        if (original != null) {
+            cir.setReturnValue(original.map(HypixelPanoramaGuard::new));
+        }
     }
 }

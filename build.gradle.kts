@@ -61,8 +61,6 @@ dependencies {
     // Optional integrations: needed at compile time; the mod degrades gracefully when they are absent.
     modCompileOnly("maven.modrinth:sodium:${property("deps.sodium_version")}")
     modCompileOnly("maven.modrinth:iris:${property("deps.iris_version")}")
-    modCompileOnly("maven.modrinth:moreculling:${property("deps.moreculling_version")}")
-    modCompileOnly("maven.modrinth:scamscreener:${property("deps.scamscreener_version")}")
     modCompileOnly("maven.modrinth:modmenu:${property("deps.modmenu_version")}")
     modCompileOnly("maven.modrinth:bobby:${property("deps.bobby_version")}")
 
@@ -71,6 +69,8 @@ dependencies {
 
     modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:1.2.2")
     modRuntimeOnly("maven.modrinth:modmenu:${property("deps.modmenu_version")}")
+    modRuntimeOnly("maven.modrinth:sodium:${property("deps.sodium_version")}")
+    modRuntimeOnly("maven.modrinth:iris:${property("deps.iris_version")}")
 
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.3")!!)!!)
 

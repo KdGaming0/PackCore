@@ -89,6 +89,24 @@
   "gui.packcore.wizard.button.get_help": "Visit Discord",
   "gui.packcore.wizard.button.get_help.tooltip": "Join our Discord community to share feedback, say thanks, or get help and support.",
 
+  "gui.packcore.wizard.welcome.hero_title": "Welcome to SkyBlock Enhanced",
+  "gui.packcore.wizard.welcome.hero_body": "SkyBlock Enhanced is a Hypixel SkyBlock modpack bundling popular SkyBlock mods, performance optimizations, and clean visual tweaks. Walk through these quick steps to customize your setup.",
+  "gui.packcore.wizard.welcome.support_heading": "Support the Project (Optional)",
+  "gui.packcore.wizard.welcome.kofi.title": "Ko-fi",
+  "gui.packcore.wizard.welcome.kofi.desc": "Support ongoing development directly with a one-time or monthly tip.",
+  "gui.packcore.wizard.welcome.kofi.btn": "Donate on Ko-fi",
+  "gui.packcore.wizard.welcome.hytale.title": "Hytale Store",
+  "gui.packcore.wizard.welcome.hytale.desc": "Use creator code KD1 at checkout — no extra cost to you, helps fund development.",
+  "gui.packcore.wizard.welcome.hytale.btn": "Open & Copy KD1",
+  "gui.packcore.wizard.welcome.bisect.title": "Bisect Hosting",
+  "gui.packcore.wizard.welcome.bisect.desc": "Get 25% off any Minecraft server with code SBE while supporting the modpack.",
+  "gui.packcore.wizard.welcome.bisect.btn": "Open & Copy SBE",
+  "gui.packcore.wizard.welcome.proton.title": "Proton VPN",
+  "gui.packcore.wizard.welcome.proton.desc": "Try Proton VPN free for 2 weeks through our referral link.",
+  "gui.packcore.wizard.welcome.proton.btn": "Claim 2 Weeks Free",
+  "gui.packcore.wizard.welcome.community_title": "Need help or have feedback?",
+  "gui.packcore.wizard.welcome.community_desc": "Join our Discord community for setup help, bug reports, and updates.",
+
   "gui.packcore.toast.code_copied.title": "Code copied",
   "gui.packcore.toast.code_copied.message": "%s",
 
@@ -102,41 +120,53 @@
   "gui.packcore.wizard.card.configs.hint": "Want to switch from the auto-selected one?",
 
   "gui.packcore.wizard.page.main_menu_design.title": "Main Menu Design",
-  "gui.packcore.wizard.page.main_menu_design.explanation": "Select how your main menu should look. Modern gives the game a custom SkyBlock-branded look. Modern Minimal uses the same layout but with the vanilla panorama background. Minimal adds quick-join and social buttons to the standard Minecraft menu.",
+  "gui.packcore.wizard.page.main_menu_design.explanation": "Choose your title screen layout. You can change this anytime in PackCore's settings.",
 
   "gui.packcore.wizard.menu_design.modern.name": "Modern",
-  "gui.packcore.wizard.menu_design.modern.desc": "A fully custom main menu designed to give the game the look and feel of the official Hypixel SkyBlock game rather than Minecraft.",
+  "gui.packcore.wizard.menu_design.modern.desc": "Custom SkyBlock Enhanced title screen with a custom background image.",
 
   "gui.packcore.wizard.menu_design.modern_minimal.name": "Modern Minimal",
-  "gui.packcore.wizard.menu_design.modern_minimal.desc": "The same custom layout as Modern, but uses the vanilla Minecraft panorama instead of a custom background image.",
+  "gui.packcore.wizard.menu_design.modern_minimal.desc": "Same custom SkyBlock Enhanced layout, using the vanilla Minecraft panorama.",
 
   "gui.packcore.wizard.menu_design.minimal.name": "Minimal",
-  "gui.packcore.wizard.menu_design.minimal.desc": "A custom main menu based on the vanilla style, with quick-join, social, and update buttons added.",
+  "gui.packcore.wizard.menu_design.minimal.desc": "Vanilla Minecraft title screen with quick-join and social links added.",
 
   "gui.packcore.wizard.page.performance.title": "Performance",
+  "gui.packcore.wizard.page.performance.explanation": "Choose a performance profile that matches your hardware. You can adjust graphics and shader settings at any time.",
+  "gui.packcore.wizard.performance.list_heading": "Select a Profile",
 
   "gui.packcore.wizard.performance.maxfps.name": "Max FPS",
-  "gui.packcore.wizard.performance.maxfps.desc": "Reduces visual quality to maximize frame rate.",
+  "gui.packcore.wizard.performance.maxfps.desc": "Fastest frame rates for laptops or older hardware.",
+  "gui.packcore.wizard.performance.maxfps.expect": "Cuts render distance, particles, and shadows to squeeze out maximum FPS. Best for integrated graphics, laptops, or competitive high-refresh play.",
+  "gui.packcore.wizard.performance.maxfps.badge": "Highest FPS",
 
   "gui.packcore.wizard.performance.balanced.name": "Balanced",
-  "gui.packcore.wizard.performance.balanced.desc": "A balance between performance and visuals. Recommended for most systems.",
+  "gui.packcore.wizard.performance.balanced.desc": "Smooth FPS with clean Fancy visuals.",
+  "gui.packcore.wizard.performance.balanced.expect": "The sweet spot for most PCs: 16-chunk view distance and Fancy graphics while keeping heavy shadows off for consistently high frame rates.",
+  "gui.packcore.wizard.performance.balanced.badge": "Recommended",
 
   "gui.packcore.wizard.performance.quality.name": "Quality",
-  "gui.packcore.wizard.performance.quality.desc": "Prioritizes visual quality over frame rate. Recommended for mid-range hardware.",
+  "gui.packcore.wizard.performance.quality.desc": "Long view distance and full vanilla detail.",
+  "gui.packcore.wizard.performance.quality.expect": "Pushes view distance to 20 chunks with Fabulous graphics, full particles, and extended entity shadows. Expect slightly lower FPS than Balanced.",
+  "gui.packcore.wizard.performance.quality.badge": "High Detail",
 
-  "gui.packcore.wizard.performance.quality_performance_shaders.name": "Quality + Performance Shaders",
-  "gui.packcore.wizard.performance.quality_performance_shaders.desc": "Quality settings with lightweight shaders that add visual polish with minimal FPS impact.",
+  "gui.packcore.wizard.performance.quality_performance_shaders.name": "Balanced + Shaders",
+  "gui.packcore.wizard.performance.quality_performance_shaders.desc": "Complementary shaders tuned for lighter GPU load.",
+  "gui.packcore.wizard.performance.quality_performance_shaders.expect": "Enables Complementary shaders with performance-focused settings on top of Balanced graphics. Good for mid-range GPUs.",
+  "gui.packcore.wizard.performance.quality_performance_shaders.badge": "Light Shaders",
 
-  "gui.packcore.wizard.performance.quality_quality_shaders.name": "Quality + Quality Shaders",
-  "gui.packcore.wizard.performance.quality_quality_shaders.desc": "High quality settings with demanding shaders. Requires a powerful GPU.",
+  "gui.packcore.wizard.performance.quality_quality_shaders.name": "Quality + Shaders",
+  "gui.packcore.wizard.performance.quality_quality_shaders.desc": "Complementary shaders tuned for maximum visuals.",
+  "gui.packcore.wizard.performance.quality_quality_shaders.expect": "Enables Complementary shaders with higher-quality settings on top of Quality graphics. Heavier on the GPU — expect lower FPS than non-shader profiles.",
+  "gui.packcore.wizard.performance.quality_quality_shaders.badge": "Demanding GPU",
 
   "gui.packcore.wizard.page.tab_design.title": "Tab List Design",
-  "gui.packcore.wizard.page.tab_design.explanation": "Choose a tab list style. Compact (from SkyHanni) shows more information in a condensed layout with a vanilla look. Fancy (from Skyblocker) uses a more decorative and styled display.",
+  "gui.packcore.wizard.page.tab_design.explanation": "Choose how the player tab list looks in-game.",
 
   "gui.packcore.wizard.tab_design.compact.name": "Compact",
-  "gui.packcore.wizard.tab_design.compact.desc": "A condensed tab list from SkyHanni.",
+  "gui.packcore.wizard.tab_design.compact.desc": "Condensed SkyHanni tab list with a clean, vanilla-inspired look.",
   "gui.packcore.wizard.tab_design.fancy.name": "Fancy",
-  "gui.packcore.wizard.tab_design.fancy.desc": "A decorative styled tab list from Skyblocker.",
+  "gui.packcore.wizard.tab_design.fancy.desc": "Styled Skyblocker tab list with custom widgets and icons.",
 
   "gui.packcore.wizard.page.item_background.title": "Item Background",
   "gui.packcore.wizard.page.item_background.explanation": "Choose how items appear in your inventory. All options come from Skyblocker. None keeps the default Minecraft look, while Circle and Square add a styled background behind each item slot that matches the item rarity color.",
@@ -149,6 +179,14 @@
 
   "gui.packcore.wizard.item_background.square.name": "Square",
   "gui.packcore.wizard.item_background.square.desc": "Adds a square background behind each item.",
+
+  "gui.packcore.wizard.page.iconographic.title": "Item Tooltips (Iconographic)",
+  "gui.packcore.wizard.page.iconographic.explanation": "Choose whether to use Iconographic's redesigned SkyBlock item tooltips or keep vanilla tooltips.",
+
+  "gui.packcore.wizard.iconographic.enabled.name": "Enabled",
+  "gui.packcore.wizard.iconographic.enabled.desc": "Redesigned SkyBlock tooltips with item icons, rarity styling, and cleaner stat layouts.",
+  "gui.packcore.wizard.iconographic.disabled.name": "Disabled",
+  "gui.packcore.wizard.iconographic.disabled.desc": "Keep standard Minecraft item tooltips.",
 
   "gui.packcore.wizard.page.storage_design.title": "Storage Design",
   "gui.packcore.wizard.page.storage_design.explanation": "Choose how your SkyBlock storage is displayed. Overlay shows a full storage interface with all pages visible at once. Vanilla keeps the default chest look but adds tooltips from skyblocker that show what each page contains when you hover over it.",
@@ -168,45 +206,6 @@
   "gui.packcore.wizard.dungeon_routes.stella.name": "Stella",
   "gui.packcore.wizard.dungeon_routes.stella.desc": "Use Stella for full route rendering with lines that you can follow.",
 
-  "gui.packcore.wizard.page.caxton_font.title": "Font",
-  "gui.packcore.wizard.caxton_font.label": "Choose a font — Caxton renders TrueType fonts in-game via a resource pack.",
-
-  "gui.packcore.wizard.caxton_font.none.name": "Default (Vanilla Font)",
-  "gui.packcore.wizard.caxton_font.none.desc": "Uses the standard Minecraft font. No resource pack is applied.",
-
-  "gui.packcore.wizard.caxton_font.open_sans.name": "Open Sans",
-  "gui.packcore.wizard.caxton_font.open_sans.desc": "A clean, humanist sans-serif font. Highly legible at small sizes and a great general-purpose choice.",
-
-  "gui.packcore.wizard.caxton_font.inter.name": "Inter",
-  "gui.packcore.wizard.caxton_font.inter.desc": "A modern sans-serif designed for screen readability. Used in many apps and UI toolkits.",
-
-  "gui.packcore.wizard.page.ping_offset_miner.title": "Ping Offset Miner",
-  "gui.packcore.wizard.page.ping_offset_miner.explanation": "Ping Offset Miner shows an outline around blocks telling when the block will break server side, helping you judge when to move to the next block. This can be useful when high ping delays when the block appear to break on the client.",
-  "gui.packcore.wizard.ping_offset_miner.enabled.name": "Enabled",
-  "gui.packcore.wizard.ping_offset_miner.enabled.desc": "Show mining progress visuals to help you time moving to the next block.",
-  "gui.packcore.wizard.ping_offset_miner.disabled.name": "Disabled",
-  "gui.packcore.wizard.ping_offset_miner.disabled.desc": "Mine without Ping Offset Miner's progress visuals.",
-
-  "gui.packcore.wizard.page.scamscreener.title": "ScamScreener",
-  "gui.packcore.wizard.page.scamscreener.explanation": "Configure how aggressively ScamScreener should warn and whether warning messages should ping you in chat.",
-  "gui.packcore.wizard.scamscreener.alerts.heading": "Minimum Alert Level",
-  "gui.packcore.wizard.scamscreener.pings.heading": "Warning Pings",
-  "gui.packcore.wizard.scamscreener.pings.hint": "Choose which ScamScreener warning types should play a ping in chat.",
-
-  "gui.packcore.wizard.scamscreener.minimum_risk.LOW.name": "Low",
-  "gui.packcore.wizard.scamscreener.minimum_risk.LOW.desc": "Show all ScamScreener warnings, including low-confidence alerts. ⚠ Higher chance of false positives!",
-  "gui.packcore.wizard.scamscreener.minimum_risk.MEDIUM.name": "Medium (Recommended)",
-  "gui.packcore.wizard.scamscreener.minimum_risk.MEDIUM.desc": "Hide low-confidence alerts and only warn when risk is medium or higher. Best default for most players.",
-  "gui.packcore.wizard.scamscreener.minimum_risk.HIGH.name": "High",
-  "gui.packcore.wizard.scamscreener.minimum_risk.HIGH.desc": "Only surface stronger warnings with a lower chance of false positives.",
-  "gui.packcore.wizard.scamscreener.minimum_risk.CRITICAL.name": "Critical",
-  "gui.packcore.wizard.scamscreener.minimum_risk.CRITICAL.desc": "Only show the most severe warnings.",
-
-  "gui.packcore.wizard.scamscreener.pings.risk.name": "Ping On Risk Warning",
-  "gui.packcore.wizard.scamscreener.pings.risk.desc": "Enable the chat ping when ScamScreener raises a normal risk warning.",
-  "gui.packcore.wizard.scamscreener.pings.blacklist.name": "Ping On Blacklist Warning",
-  "gui.packcore.wizard.scamscreener.pings.blacklist.desc": "Enable the chat ping when ScamScreener detects a blacklist warning.",
-
   "gui.packcore.wizard.page.sword_block.title": "Sword Block",
   "gui.packcore.wizard.page.sword_block.explanation": "Choose whether to enable the sword blocking animation from ScaleMe. When enabled, holding right click with a sword will display the classic blocking pose from 1.8.9.",
 
@@ -217,16 +216,21 @@
   "gui.packcore.wizard.sword_block.disabled.desc": "No blocking animation will be shown when holding right click with a sword.",
 
   "gui.packcore.wizard.page.resource_pack.title": "Resource Packs",
+  "gui.packcore.wizard.page.resource_pack.explanation": "Select and prioritize any optional resource packs you want enabled. Packs higher in the list take priority.",
   "gui.packcore.wizard.resource_pack.none_found": "No resource packs were found in your resource packs folder. Add resource packs there and reopen the wizard.",
   "gui.packcore.wizard.resource_pack.no_description": "No description provided.",
   "gui.packcore.wizard.resource_pack.selected_header": "Selected",
   "gui.packcore.wizard.resource_pack.available_header": "Available",
   "gui.packcore.wizard.resource_pack.priority_hint": "Top of the list wins — use ▲ ▼ to reorder.",
+  "gui.packcore.wizard.resource_pack.showcase_heading": "Texture Preview",
+  "gui.packcore.wizard.resource_pack.no_preview": "No direct PNG item textures found in this pack (for example, .cats packs require their loader at runtime, or you can add a custom preview PNG in packcore/pack_previews/).",
 
   "gui.packcore.wizard.page.confirm.title": "Confirm & Apply",
   "gui.packcore.wizard.page.confirm.subtitle": "Review your selections.",
   "gui.packcore.wizard.confirm.title": "Review your selections before applying.",
   "gui.packcore.wizard.confirm.apply_all_configs": "Apply Settings",
+  "gui.packcore.wizard.confirm.skip_hint": "Click Apply Settings to save your choices, or Skip below to exit without applying.",
+  "gui.packcore.wizard.confirm.partial_fail_hint": "Some settings failed (red). Green settings were already applied — click Skip below to skip only the failed ones and continue.",
   "gui.packcore.wizard.button.finish.locked_tooltip": "Click \"Apply Settings\" to apply your selections before finishing.",
 
   "gui.packcore.config.title": "Modpack Configuration",

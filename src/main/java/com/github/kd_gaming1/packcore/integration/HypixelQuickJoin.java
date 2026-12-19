@@ -40,10 +40,15 @@ public final class HypixelQuickJoin {
 
         ServerData existing = serverList.get(address);
         if (existing != null) {
+            if (existing.getResourcePackStatus() == ServerData.ServerPackStatus.PROMPT) {
+                existing.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+                serverList.save();
+            }
             return existing;
         }
 
         ServerData created = new ServerData(NAME, address, ServerData.Type.OTHER);
+        created.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         serverList.add(created, false);
         serverList.save();
         return created;

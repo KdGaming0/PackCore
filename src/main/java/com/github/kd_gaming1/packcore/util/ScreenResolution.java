@@ -7,22 +7,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Detects the primary screen resolution using GLFW.
+ * Detects the primary screen framebuffer resolution using SDL3.
  *
  * <p>AWT ({@code Toolkit.getDefaultToolkit()}) must NOT be used here — on macOS,
- * initializing AWT before GLFW claims the native AppKit event loop and causes a
+ * initializing AWT before SDL claims the native AppKit event loop and causes a
  * deadlock during window creation on certain macOS versions (e.g. Sonoma 14.x).
  *
- * <p>There are two distinct calling contexts with opposite GLFW-lifecycle needs,
+ * <p>There are two distinct calling contexts with opposite SDL-lifecycle needs,
  * so they have separate entry points:
  *
  * <ul>
  *   <li>{@link #detectAtPreLaunch()} runs at the {@code preLaunch} entrypoint,
- *       before Minecraft initializes GLFW. It owns the GLFW lifecycle and must
- *       {@code glfwTerminate()} afterwards (see that method's javadoc).</li>
+ *       before Minecraft initializes SDL. It owns the SDL lifecycle and must
+ *       {@code SDL_Quit()} afterwards.</li>
  *   <li>{@link #detectFromRunningGame()} runs while the game is live and
- *       Minecraft owns GLFW (its window and OpenGL context). It only queries and
- *       must NEVER init or terminate GLFW — terminating would destroy the live
+ *       Minecraft owns SDL (its window and OpenGL context). It only queries and
+ *       must NEVER init or quit SDL — quitting would destroy the live
  *       window/context and crash the graphics driver.</li>
  * </ul>
  */
@@ -85,9 +85,22 @@ public class ScreenResolution {
             return fallback();
         }
 
-        int width = mode.w();
-        int height = mode.h();
-        LOGGER.info("Detected screen resolution: {}x{}", width, height);
+        float pixelDensity = mode.pixel_density();
+        ScreenSize size = toFramebufferSize(mode.w(), mode.h(), pixelDensity);
+        LOGGER.info("Detected screen resolution: {}x{} (logical {}x{}, pixel_density={})",
+                size.width(), size.height(), mode.w(), mode.h(), pixelDensity);
+        return size;
+    }
+
+    /**
+     * Converts SDL3 display mode screen coordinates (points) into physical framebuffer pixels
+     * using {@code SDL_DisplayMode.pixel_density()}. Non-positive or non-finite densities
+     * fall back to {@code 1.0f}.
+     */
+    public static ScreenSize toFramebufferSize(int logicalWidth, int logicalHeight, float pixelDensity) {
+        float density = (pixelDensity > 0.0f && Float.isFinite(pixelDensity)) ? pixelDensity : 1.0f;
+        int width = Math.max(1, Math.round(logicalWidth * density));
+        int height = Math.max(1, Math.round(logicalHeight * density));
         return new ScreenSize(width, height);
     }
 

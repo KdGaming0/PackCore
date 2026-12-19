@@ -37,17 +37,24 @@ public final class SwordBlockStep implements WizardStep {
     public void apply(WizardState state) {
         String selectedId = state.getSelection(SwordBlockPage.STATE_KEY);
         if (selectedId == null) return;
+        boolean enable = selectedId.equals("enabled");
         try {
-            Class<?> configClass = Class.forName("com.github.kd_gaming1.scaleme.config.ScaleMeConfig");
-            Field field = configClass.getDeclaredField("enableSwordBlock");
-            field.setAccessible(true);
-            field.setBoolean(null, selectedId.equals("enabled"));
+            Class<?> configClass = Class.forName("com.github.kdgaming0.scaleme.config.ScaleMeConfig");
+            Field swordBlockingField = configClass.getDeclaredField("swordBlocking");
+            swordBlockingField.setAccessible(true);
+            swordBlockingField.setBoolean(null, enable);
+
+            if (enable) {
+                Field customHandField = configClass.getDeclaredField("customHandEnabled");
+                customHandField.setAccessible(true);
+                customHandField.setBoolean(null, true);
+            }
 
             Class<?> midnightConfigClass = Class.forName("eu.midnightdust.lib.config.MidnightConfig");
             Method writeMethod = midnightConfigClass.getMethod("write", String.class);
             writeMethod.invoke(null, "scaleme");
         } catch (ReflectiveOperationException e) {
-            throw new RuntimeException("Failed to apply ScaleMe sword block setting", e);
+            throw new RuntimeException("Failed to apply ScaleMe 4.0 sword block setting", e);
         }
     }
 }

@@ -40,16 +40,17 @@ public class ConfirmApplyPage extends BaseWizardPage {
             Component.translatable("gui.packcore.wizard.page.confirm.title");
 
     private static final int PADDING = 16;
-    private static final int ROW_HEIGHT = 30;
-    private static final int ROW_GAP = 6;
-    private static final int BUTTON_WIDTH = 120;
+    private static final int MAX_CONTENT_WIDTH = 560;
+    private static final int ROW_HEIGHT = 28;
+    private static final int ROW_GAP = 5;
+    private static final int BUTTON_WIDTH = 140;
     private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_GAP = 8;
+    private static final int BUTTON_GAP = 12;
     private static final int SCROLL_BAR_WIDTH = 8;
 
     private static final int COLOR_VALUE_SELECTED = GuiColors.ACCENT;
-    private static final int COLOR_VALUE_SKIPPED = 0xFF555555;
-    private static final int COLOR_SUBROW = 0xFF777777;
+    private static final int COLOR_VALUE_SKIPPED = GuiColors.TEXT_HINT;
+    private static final int COLOR_SUBROW = GuiColors.TEXT_SECONDARY;
 
     private static final WidgetSprites APPLY_BUTTON_SPRITES = new WidgetSprites(
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/blank_gray_button"),
@@ -65,7 +66,8 @@ public class ConfirmApplyPage extends BaseWizardPage {
     private final List<SummaryRowComponent> rows = new ArrayList<>();
 
     private CustomButtonWidget applyButton;
-    private String globalErrorMessage;
+    private int applyButtonY;
+    private Component globalErrorMessage;
     private Runnable onApplySucceeded;
     private boolean applyCompleted;
 
@@ -101,14 +103,16 @@ public class ConfirmApplyPage extends BaseWizardPage {
         }
 
         var font = Minecraft.getInstance().font;
-        int rowWidth = getWidth() - PADDING * 2 - SCROLL_BAR_WIDTH;
+        int contentWidth = Math.min(getWidth() - PADDING * 2, MAX_CONTENT_WIDTH);
+        int contentX = (getWidth() - contentWidth) / 2;
+        int rowWidth = contentWidth - SCROLL_BAR_WIDTH;
 
-        addComponent(new TextComponent(PADDING, PADDING,
+        addComponent(new TextComponent(contentX, PADDING,
                 Component.translatable("gui.packcore.wizard.confirm.title"), GuiColors.NAME_DEFAULT));
 
-        int buttonY = getHeight() - PADDING - BUTTON_HEIGHT;
-        int scrollTop = PADDING + font.lineHeight + PADDING;
-        int scrollHeight = buttonY - BUTTON_GAP - scrollTop;
+        int maxButtonY = getHeight() - PADDING - BUTTON_HEIGHT - font.lineHeight * 2 - 8;
+        int scrollTop = PADDING + font.lineHeight + 10;
+        int maxScrollHeight = Math.max(40, maxButtonY - BUTTON_GAP - scrollTop);
 
         EmptyComponent rowContainer = new EmptyComponent(0, 0, rowWidth, 0);
         int currentY = 0;
@@ -126,12 +130,16 @@ public class ConfirmApplyPage extends BaseWizardPage {
             }
         }
 
+        int listContentHeight = Math.max(0, currentY - ROW_GAP);
         rowContainer.setHeight(currentY);
-        addComponent(GuiHelper.scrollWrapped(PADDING, scrollTop, getWidth() - PADDING * 2, scrollHeight,
+        int scrollHeight = Math.min(maxScrollHeight, Math.max(ROW_HEIGHT, listContentHeight + 2));
+
+        addComponent(GuiHelper.scrollWrapped(contentX, scrollTop, contentWidth, scrollHeight,
                 scroll -> scroll.addComponent(rowContainer)));
 
+        applyButtonY = Math.min(maxButtonY, scrollTop + scrollHeight + BUTTON_GAP);
         applyButton = new CustomButtonWidget(
-                (getWidth() - BUTTON_WIDTH) / 2, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT,
+                (getWidth() - BUTTON_WIDTH) / 2, applyButtonY, BUTTON_WIDTH, BUTTON_HEIGHT,
                 Component.translatable("gui.packcore.wizard.confirm.apply_all_configs"),
                 APPLY_BUTTON_SPRITES, btn -> applyAll());
         addWidget(applyButton);
@@ -168,7 +176,7 @@ public class ConfirmApplyPage extends BaseWizardPage {
             applyButton.active = false;
             if (onApplySucceeded != null) onApplySucceeded.run();
         } else {
-            globalErrorMessage = "Some settings failed to apply — see highlighted rows and check logs.";
+            globalErrorMessage = Component.translatable("gui.packcore.wizard.confirm.partial_fail_hint");
         }
 
         refreshRowStatuses();
@@ -197,14 +205,27 @@ public class ConfirmApplyPage extends BaseWizardPage {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
-        if (globalErrorMessage == null) return;
-
         var font = Minecraft.getInstance().font;
-        int buttonY = getTotalY() + getHeight() - PADDING - BUTTON_HEIGHT;
-        int messageY = buttonY - font.lineHeight - 4;
+        Component msg;
+        int color;
+        if (globalErrorMessage != null) {
+            msg = globalErrorMessage;
+            color = GuiColors.ERROR;
+        } else if (!applyCompleted) {
+            msg = Component.translatable("gui.packcore.wizard.confirm.skip_hint");
+            color = GuiColors.TEXT_HINT;
+        } else {
+            return;
+        }
 
-        graphics.centeredText(font, globalErrorMessage,
-                getTotalX() + getWidth() / 2, messageY, GuiColors.ERROR);
+        int maxW = Math.min(getWidth() - PADDING * 2, MAX_CONTENT_WIDTH);
+        var lines = font.split(msg, maxW);
+        int centerX = getTotalX() + getWidth() / 2;
+        int y = getTotalY() + applyButtonY + BUTTON_HEIGHT + 6;
+        for (var line : lines) {
+            graphics.centeredText(font, line, centerX, y, color);
+            y += font.lineHeight + 2;
+        }
     }
 
     // ── SummaryRowComponent ───────────────────────────────────────────────────
@@ -259,7 +280,7 @@ public class ConfirmApplyPage extends BaseWizardPage {
                     : status == RowStatus.ERROR ? GuiColors.ERROR
                       : GuiColors.BORDER_IDLE;
 
-            graphics.fill(x + leftInset, y, x + w, y + h, GuiColors.ROW_BACKGROUND);
+            graphics.fill(x + leftInset, y, x + w, y + h, GuiColors.SURFACE_CARD);
             GuiHelper.drawBorder(graphics, x + leftInset, y, w - leftInset, h, borderColor);
 
             var font = Minecraft.getInstance().font;

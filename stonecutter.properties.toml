@@ -2,7 +2,7 @@
 mod.id = "packcore"
 mod.name = "Pack Core"
 mod.group = "com.github.kd_gaming1"
-mod.version = "6.0.0-alpha.6"
+mod.version = "6.0.0-alpha.19"
 
 deps.fabric_loader = "0.20.1"
 
@@ -14,9 +14,7 @@ deps.fabric_api = "0.169.0+26.3"
 deps.midnightlib_version = "1.10.0+26.3-fabric"
 deps.hm_api_version = "1.0.5+26.3"
 deps.modmenu_version = "21.0.3"
-deps.scamscreener_version = "2.7.0+26.3"
 deps.uilib_version = "22.1.1"
-deps.moreculling_version = "1.9.2"
 deps.sodium_version = "mc26.3-0.9.4-fabric"
 deps.iris_version = "1.12.3+26.3-fabric"
 deps.bobby_version = "5.2.16+mc26.3"

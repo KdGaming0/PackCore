@@ -2,7 +2,6 @@ package com.github.kd_gaming1.packcore.integration;
 
 import com.github.kd_gaming1.packcore.PackCore;
 import com.github.kd_gaming1.packcore.config.PackCoreConfig;
-import com.github.kd_gaming1.packcore.util.CaxtonFontDetector;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.repository.Pack;
@@ -115,6 +114,11 @@ public final class ResourcePackManager {
         PackCoreConfig.packsAboveServer = String.join(",", appliedPacks);
         MidnightConfig.write(PackCore.MOD_ID);
 
+        if (orderedList.equals(client.options.resourcePacks)) {
+            PackCore.LOGGER.info("ResourcePack: selection unchanged, skipping client reload");
+            return;
+        }
+
         // Mark this as a PackCore-initiated reorder so PackRepositoryMixin lifts packs above the
         // server pack even in ON_APPLY_ONLY mode. setSelected and the synchronous reload() inside
         // reloadResourcePacks() both run rebuildSelected before the returned future completes, so
@@ -131,16 +135,10 @@ public final class ResourcePackManager {
             applyingFromPackCore = false;
         }
 
-        // Recompute Caxton state once, after the reload finishes — the
-        // FontSet.setFonts mixin will also fire, but this is a safety net
-        // for the case where no font set is rebuilt (e.g. the new packs
-        // don't touch fonts at all).
         reload.whenComplete((res, ex) -> {
             if (ex != null) {
                 PackCore.LOGGER.error("ResourcePack: reload failed", ex);
-                return;
             }
-            CaxtonFontDetector.recompute();
         });
     }
 }

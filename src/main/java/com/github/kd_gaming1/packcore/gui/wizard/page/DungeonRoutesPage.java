@@ -47,7 +47,7 @@ public class DungeonRoutesPage extends BaseCardGridPage<DungeonRoutesPage.Dungeo
             boolean recommended
     ) {
         public static List<DungeonRoutesOption> all() {
-            return List.of(fromId("skyblocker_waypoints", true), fromId("stella", false));
+            return List.of(fromId("skyblocker_waypoints", false), fromId("stella", false));
         }
 
         private static DungeonRoutesOption fromId(String id, boolean recommended) {

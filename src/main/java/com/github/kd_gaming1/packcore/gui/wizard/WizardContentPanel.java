@@ -2,7 +2,6 @@ package com.github.kd_gaming1.packcore.gui.wizard;
 
 import com.daqem.uilib.gui.component.AbstractComponent;
 import com.github.kd_gaming1.packcore.gui.util.GuiColors;
-import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Main content area of the Welcome Wizard. Swaps pages on navigation. */
@@ -36,8 +35,7 @@ public class WizardContentPanel extends AbstractComponent {
         int w = getWidth();
         int h = getHeight();
 
-        graphics.fill(x, y, x + w, y + h, GuiColors.PANEL_BACKGROUND);
-        GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.PANEL_BORDER);
+        graphics.fill(x, y, x + w, y + h, GuiColors.WINDOW_BACKGROUND);
     }
 
     private void swapToCurrentPage() {

@@ -100,9 +100,11 @@ public class OptionSelectList<T> extends EmptyComponent {
                     isSelected,
                     clicked -> {
                         String clickedId = descriptor.id(clicked);
-                        selectedId = clickedId.equals(selectedId) ? null : clickedId;
-                        onSelect.accept(clicked);
-                        buildList();
+                        if (!clickedId.equals(selectedId)) {
+                            selectedId = clickedId;
+                            onSelect.accept(clicked);
+                            buildList();
+                        }
                     },
                     new AbstractScrollArea.ScrollbarSettings(
                             Identifier.fromNamespaceAndPath("minecraft", "widget/scroller"),
@@ -202,7 +204,7 @@ public class OptionSelectList<T> extends EmptyComponent {
 
             childComponents.add(new ColorComponent(
                     0, 0, width, height,
-                    isSelected ? GuiColors.ROW_SELECTED : GuiColors.ROW_BACKGROUND
+                    isSelected ? GuiColors.ROW_SELECTED : GuiColors.SURFACE_CARD
             ));
 
             if (isSelected) {

@@ -1,8 +1,10 @@
 package com.github.kd_gaming1.packcore.gui.screen;
 
 import com.daqem.uilib.gui.AbstractScreen;
-import com.daqem.uilib.gui.component.EmptyComponent;
+import com.daqem.uilib.gui.component.AbstractComponent;
 import com.github.kd_gaming1.packcore.config.PackCoreConfig;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
+import com.github.kd_gaming1.packcore.gui.util.ImageBackground;
 import com.github.kd_gaming1.packcore.gui.wizard.BaseWizardPage;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardButtonBar;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardContentPanel;
@@ -15,10 +17,14 @@ import com.github.kd_gaming1.packcore.gui.wizard.WizardVersionStore;
 import com.github.kd_gaming1.packcore.gui.wizard.page.ConfirmApplyPage;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayDeque;
@@ -27,11 +33,20 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
+
 public class WelcomeWizardScreen extends AbstractScreen {
 
-    private static final int HEADER_HEIGHT = 30;
-    private static final int FOOTER_HEIGHT = 26;
-    private static final int PANEL_PADDING = 8;
+    private static final int HEADER_HEIGHT = 42;
+    private static final int FOOTER_HEIGHT = 32;
+    private static final int OUTER_MARGIN = 12;
+    private static final int MAX_WINDOW_WIDTH = 820;
+    private static final int MAX_WINDOW_HEIGHT = 520;
+
+    private int windowX;
+    private int windowY;
+    private int windowW;
+    private int windowH;
 
     private WizardState wizardState;
     private WizardNavigator navigator;
@@ -47,11 +62,21 @@ public class WelcomeWizardScreen extends AbstractScreen {
         super(Component.translatable("gui.packcore.wizard.title", ModpackMetadata.getInstance().getModpackName()));
         this.lastScreen = lastScreen;
         this.runSteps = runSteps;
+        setBackground(new ImageBackground(
+                Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/welcome_bg.png"),
+                1920, 1080,
+                ImageBackground.BackgroundMode.STRETCH
+        ));
     }
 
     /** The full wizard for new users: every available step + Confirm &amp; Apply. */
     public static WelcomeWizardScreen full(Screen lastScreen) {
         return new WelcomeWizardScreen(lastScreen, WizardSteps.available());
+    }
+
+    /** Preview wizard showing all registered steps regardless of mod availability (dev/testing). */
+    public static WelcomeWizardScreen previewAll(Screen lastScreen) {
+        return new WelcomeWizardScreen(lastScreen, WizardSteps.all());
     }
 
     /**
@@ -81,6 +106,11 @@ public class WelcomeWizardScreen extends AbstractScreen {
 
     @Override
     protected void init() {
+        windowW = Math.max(360, Math.min(width - OUTER_MARGIN * 2, MAX_WINDOW_WIDTH));
+        windowH = Math.max(240, Math.min(height - OUTER_MARGIN * 2, MAX_WINDOW_HEIGHT));
+        windowX = (width - windowW) / 2;
+        windowY = (height - windowH) / 2;
+
         boolean firstOpen = wizardState == null;
 
         if (firstOpen) {
@@ -100,8 +130,8 @@ public class WelcomeWizardScreen extends AbstractScreen {
     }
 
     private void registerPages() {
-        int contentWidth = width - PANEL_PADDING * 2;
-        int contentHeight = height - HEADER_HEIGHT - FOOTER_HEIGHT;
+        int contentWidth = windowW;
+        int contentHeight = windowH - HEADER_HEIGHT - FOOTER_HEIGHT;
 
         for (WizardStep step : runSteps) {
             navigator.addPage(step.createPage(wizardState, navigator, contentWidth, contentHeight));
@@ -113,8 +143,8 @@ public class WelcomeWizardScreen extends AbstractScreen {
 
     /** Updates the size of each existing page after a window resize, then re-enters the current page. */
     private void resizePages() {
-        int contentWidth = width - PANEL_PADDING * 2;
-        int contentHeight = height - HEADER_HEIGHT - FOOTER_HEIGHT;
+        int contentWidth = windowW;
+        int contentHeight = windowH - HEADER_HEIGHT - FOOTER_HEIGHT;
 
         for (BaseWizardPage page : navigator.getPages()) {
             page.setWidth(contentWidth);
@@ -126,22 +156,32 @@ public class WelcomeWizardScreen extends AbstractScreen {
     }
 
     private void buildLayout() {
-        headerComponent = new WizardHeaderComponent(0, 0, width, HEADER_HEIGHT, navigator);
+        // Subtle full-screen dark scrim behind the centered window
+        addComponent(new AbstractComponent(0, 0, width, height) {
+            //? if >=26.1 {
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            //?} else {
+            /*@Override
+            public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+            *///?}
+                graphics.fill(0, 0, pw, ph, GuiColors.SCREEN_SCRIM);
+            }
+        });
+
+        headerComponent = new WizardHeaderComponent(windowX, windowY, windowW, HEADER_HEIGHT, navigator);
         addComponent(headerComponent);
 
+        int contentHeight = windowH - HEADER_HEIGHT - FOOTER_HEIGHT;
         WizardContentPanel contentPanel = new WizardContentPanel(
-                PANEL_PADDING, HEADER_HEIGHT,
-                width - PANEL_PADDING * 2,
-                height - HEADER_HEIGHT - FOOTER_HEIGHT,
+                windowX, windowY + HEADER_HEIGHT,
+                windowW, contentHeight,
                 navigator
         );
         addComponent(contentPanel);
 
-        buttonBar = new WizardButtonBar(navigator, width, FOOTER_HEIGHT);
-
-        EmptyComponent footerWrapper = new EmptyComponent(0, height - FOOTER_HEIGHT, width, FOOTER_HEIGHT);
-        footerWrapper.addComponent(buttonBar);
-        addComponent(footerWrapper);
+        buttonBar = new WizardButtonBar(navigator, windowX, windowY + windowH - FOOTER_HEIGHT, windowW, FOOTER_HEIGHT);
+        addComponent(buttonBar);
     }
 
     private void wireEvents() {
@@ -186,19 +226,70 @@ public class WelcomeWizardScreen extends AbstractScreen {
         };
     }
 
+    private boolean isModalOverlayActive() {
+        return navigator != null && navigator.getCurrentPage().isOverlayVisible();
+    }
+
     @Override
     public boolean shouldCloseOnEsc() {
+        if (isModalOverlayActive()) return false;
         // Block screen closure when there are previous pages — keyPressed handles the actual navigation.
         return !navigator.hasPrevious();
     }
 
     @Override
     public boolean keyPressed(@NonNull KeyEvent keyEvent) {
+        if (isModalOverlayActive()) {
+            if (keyEvent.isEscape()) {
+                navigator.getCurrentPage().handleEsc();
+            }
+            return true;
+        }
         if (keyEvent.isEscape() && navigator.hasPrevious()) {
             navigator.previousPage();
             return true;
         }
         return super.keyPressed(keyEvent);
+    }
+
+    @Override
+    public boolean charTyped(@NonNull CharacterEvent characterEvent) {
+        if (isModalOverlayActive()) {
+            return true;
+        }
+        return super.charTyped(characterEvent);
+    }
+
+    @Override
+    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+        if (isModalOverlayActive()) {
+            return navigator.getCurrentPage().handleOverlayMouseClicked(event, doubleClick);
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(@NonNull MouseButtonEvent event) {
+        if (isModalOverlayActive()) {
+            return navigator.getCurrentPage().handleOverlayMouseReleased(event);
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseDragged(@NonNull MouseButtonEvent event, double dx, double dy) {
+        if (isModalOverlayActive()) {
+            return navigator.getCurrentPage().handleOverlayMouseDragged(event, dx, dy);
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (isModalOverlayActive()) {
+            return navigator.getCurrentPage().handleOverlayMouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override

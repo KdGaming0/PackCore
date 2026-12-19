@@ -40,14 +40,14 @@ public final class GuiColors {
     public static final int OVERLAY_BORDER = 0x882196F3;
 
     // Rows / cards
-    public static final int ROW_BACKGROUND = 0x22FFFFFF;
-    public static final int ROW_HOVER = 0x2DFFFFFF;
-    public static final int ROW_SELECTED = 0x33FFFFFF;
+    public static final int ROW_BACKGROUND = 0x18FFFFFF;
+    public static final int ROW_HOVER = 0x26FFFFFF;
+    public static final int ROW_SELECTED = 0x2E2196F3;
 
     // Borders
     public static final int BORDER_SELECTED = 0xFF2196F3;
-    public static final int BORDER_HOVERED = 0xFFFFAA00;
-    public static final int BORDER_IDLE = 0xFF333333;
+    public static final int BORDER_HOVERED = 0x55FFFFFF;
+    public static final int BORDER_IDLE = 0x24FFFFFF;
 
     // Selection indicator bar
     public static final int INDICATOR_SELECTED = 0xFF2196F3;

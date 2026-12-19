@@ -7,9 +7,7 @@
   "client": [
     "bobby.BobbyMixin",
     "bobby.RegionMixin",
-    "bobby.WorldsMixin",
-    "skyblocker.CaxtonCompatibilityMixin",
-    "skyblocker.TextPrimitiveRendererMixin"
+    "bobby.WorldsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

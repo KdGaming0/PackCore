@@ -16,8 +16,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Step: resource packs — enables the user's chosen packs. Runs last so the Caxton font pack folded
- * into the selection by {@link CaxtonFontStep} is applied in the same pass.
+ * Step: resource packs — enables the user's chosen packs in priority order.
  */
 public final class ResourcePackStep implements WizardStep {
 
@@ -36,13 +35,6 @@ public final class ResourcePackStep implements WizardStep {
     @Override
     public BaseWizardPage createPage(WizardState state, WizardNavigator navigator, int width, int height) {
         return new ResourcePackPage(state, navigator, width, height);
-    }
-
-    // Applying packs clears Caxton font packs (the Caxton step re-adds the chosen one), so when
-    // Caxton is present that step must run too — otherwise an active font would be silently removed.
-    @Override
-    public List<String> requires() {
-        return List.of("caxton_font");
     }
 
     @Override
@@ -66,12 +58,6 @@ public final class ResourcePackStep implements WizardStep {
         // re-added in the chosen order. Non-user-selectable packs (core mod/config packs) are never
         // excluded, so they are preserved.
         Set<String> excludes = new HashSet<>(ResourcePackManager.availableUserSelectablePackIds());
-
-        // Caxton font packs are removed too; the Caxton step re-adds the chosen one in the same pass.
-        CaxtonFontPage.FontOption.all().stream()
-                .map(CaxtonFontPage.FontOption::packId)
-                .filter(Objects::nonNull)
-                .forEach(excludes::add);
 
         // apply() appends in order and the last entry wins, so reverse the priority-ordered selection
         // (top = highest priority) to put the top pack last.

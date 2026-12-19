@@ -1,11 +1,13 @@
 package com.github.kd_gaming1.packcore.gui.wizard.page;
 
+import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.EmptyComponent;
+import com.daqem.uilib.gui.component.sprite.SpriteComponent;
+import com.daqem.uilib.gui.component.text.TextComponent;
+import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
-import com.daqem.uilib.gui.widget.ScrollContainerWidget;
-import com.github.kd_gaming1.packcore.PackCore;
-import com.github.kd_gaming1.packcore.gui.component.MarkdownComponent;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.gui.util.ToastHelper;
 import com.github.kd_gaming1.packcore.gui.wizard.BaseWizardPage;
@@ -13,7 +15,9 @@ import com.github.kd_gaming1.packcore.gui.wizard.WizardNavigator;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
@@ -22,8 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.URI;
-
-import java.nio.file.Path;
+import java.util.List;
 
 import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 
@@ -42,23 +45,21 @@ public class SupportWelcomePage extends BaseWizardPage {
     private static final String BISECT_CODE = "SBE";
 
     private static final int PADDING = 16;
-    private static final int COLUMN_GAP = 14;
-    private static final int SCROLL_BAR_ROOM = 8;
+    private static final int CARD_GAP = 10;
+    private static final int CARD_PAD = 10;
+    private static final int SECTION_GAP = 12;
     private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_GAP = 8;
+    private static final int LOGO_SIZE = 32;
+    private static final int SCROLL_BAR_ROOM = 8;
 
-    private static final WidgetSprites MAIN_BUTTON_SPRITES = new WidgetSprites(
-            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/blank_red_button"),
-            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_red_button"),
-            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/hover_red_button")
-    );
-
-    private static final String FALLBACK_MARKDOWN = "**Thanks for installing SkyBlock Enhanced.**\n\n"
-            + "This project represents close to 1,000 hours of work — making mods, checking for compatibility, "
-            + "and creating default configs so you can jump straight in and play.\n\n"
-            + "I've also spent hundreds of hours providing support to users through our Discord server.\n\n"
-            + "If you'd like to help keep this going, the buttons on the right have a few ways to show your support.";
-    private static final Path MARKDOWN_PATH = PackCore.PACKCORE_DIR.resolve("markdown").resolve("welcome.md");
+    private record SupportCardSpec(
+            String titleKey,
+            String badge,
+            String descKey,
+            String buttonKey,
+            String tooltipKey,
+            Runnable action
+    ) {}
 
     public SupportWelcomePage(WizardState state, WizardNavigator navigator, int width, int height) {
         super(state, navigator, width, height);
@@ -82,86 +83,278 @@ public class SupportWelcomePage extends BaseWizardPage {
     public void onEnter() {
         this.clearComponents();
 
-        int innerWidth = getWidth() - (PADDING * 2);
-        int innerHeight = getHeight() - (PADDING * 2);
-        int columnWidth = (innerWidth - COLUMN_GAP) / 2;
+        int innerWidth = getWidth() - PADDING * 2;
+        int innerHeight = getHeight() - PADDING * 2;
+        int contentWidth = innerWidth - SCROLL_BAR_ROOM;
+        var font = Minecraft.getInstance().font;
 
-        EmptyComponent leftColumn = new EmptyComponent(PADDING, PADDING, columnWidth, innerHeight);
-        EmptyComponent rightColumn = new EmptyComponent(PADDING + columnWidth + COLUMN_GAP, PADDING, columnWidth, innerHeight);
+        EmptyComponent container = new EmptyComponent(0, 0, contentWidth, 0);
+        int cursorY = 0;
 
-        buildLeftColumn(leftColumn, columnWidth, innerHeight);
-        buildRightColumn(rightColumn, columnWidth, innerHeight);
+        // 1. Hero welcome card
+        HeroCard hero = new HeroCard(0, cursorY, contentWidth);
+        container.addComponent(hero);
+        cursorY += hero.getHeight() + SECTION_GAP;
 
-        this.addComponent(leftColumn);
-        this.addComponent(rightColumn);
-    }
+        // 2. Section label
+        container.addComponent(new TextComponent(
+                0, cursorY,
+                Component.translatable("gui.packcore.wizard.welcome.support_heading").withStyle(ChatFormatting.BOLD),
+                GuiColors.NAME_DEFAULT
+        ));
+        cursorY += font.lineHeight + 6;
 
-    private void buildLeftColumn(EmptyComponent column, int columnWidth, int columnHeight) {
-        MarkdownComponent markdownComp = new MarkdownComponent(
-                0, 0, columnWidth - SCROLL_BAR_ROOM - (PADDING / 2),
-                GuiHelper.loadMarkdown(MARKDOWN_PATH, FALLBACK_MARKDOWN, LOGGER)
+        // 3. 2x2 Support cards grid
+        List<SupportCardSpec> specs = List.of(
+                new SupportCardSpec(
+                        "gui.packcore.wizard.welcome.kofi.title",
+                        null,
+                        "gui.packcore.wizard.welcome.kofi.desc",
+                        "gui.packcore.wizard.welcome.kofi.btn",
+                        "gui.packcore.wizard.button.ko_fi.tooltip",
+                        () -> openUrl(KOFI_URL)
+                ),
+                new SupportCardSpec(
+                        "gui.packcore.wizard.welcome.hytale.title",
+                        "Code: " + HYTALE_CODE,
+                        "gui.packcore.wizard.welcome.hytale.desc",
+                        "gui.packcore.wizard.welcome.hytale.btn",
+                        "gui.packcore.wizard.button.hytale.tooltip",
+                        () -> {
+                            openUrl(HYTALE_URL);
+                            copyToClipboard(HYTALE_CODE);
+                        }
+                ),
+                new SupportCardSpec(
+                        "gui.packcore.wizard.welcome.bisect.title",
+                        "25% off · " + BISECT_CODE,
+                        "gui.packcore.wizard.welcome.bisect.desc",
+                        "gui.packcore.wizard.welcome.bisect.btn",
+                        "gui.packcore.wizard.button.bisect_hosting.tooltip",
+                        () -> {
+                            openUrl(BISECT_URL);
+                            copyToClipboard(BISECT_CODE);
+                        }
+                ),
+                new SupportCardSpec(
+                        "gui.packcore.wizard.welcome.proton.title",
+                        "2 weeks free",
+                        "gui.packcore.wizard.welcome.proton.desc",
+                        "gui.packcore.wizard.welcome.proton.btn",
+                        "gui.packcore.wizard.button.proton_vpn.tooltip",
+                        () -> openUrl(PROTON_VPN_URL)
+                )
         );
-        ScrollContainerWidget scroll = new ScrollContainerWidget(columnWidth, columnHeight);
-        scroll.addComponent(markdownComp);
 
-        EmptyComponent scrollWrapper = new EmptyComponent(0, 0, columnWidth, columnHeight);
-        scrollWrapper.addWidget(scroll);
-        column.addComponent(scrollWrapper);
-    }
+        int colW = (contentWidth - CARD_GAP) / 2;
+        int descW = colW - CARD_PAD * 2;
+        int maxDescH = 0;
+        for (SupportCardSpec spec : specs) {
+            MultiLineTextComponent probe = new MultiLineTextComponent(
+                    0, 0, descW, Component.translatable(spec.descKey()), GuiColors.TEXT_SECONDARY
+            );
+            maxDescH = Math.max(maxDescH, probe.getHeight());
+        }
+        int cardH = CARD_PAD + font.lineHeight + 5 + maxDescH + 8 + BUTTON_HEIGHT + CARD_PAD;
 
-    private static final int MAX_BUTTON_WIDTH = 240;
+        for (int i = 0; i < specs.size(); i++) {
+            int col = i % 2;
+            int row = i / 2;
+            int cardX = col * (colW + CARD_GAP);
+            int cardY = cursorY + row * (cardH + CARD_GAP);
+            container.addComponent(new SupportCard(cardX, cardY, colW, cardH, specs.get(i)));
+        }
+        cursorY += 2 * cardH + CARD_GAP;
 
-    private void buildRightColumn(EmptyComponent column, int columnWidth, int columnHeight) {
-        int currentY = 0;
-        int buttonWidth = Math.min(columnWidth, MAX_BUTTON_WIDTH);
-        int buttonX = (columnWidth - buttonWidth) / 2;
-
-        currentY = addButton(column, buttonX, currentY, buttonWidth,
-                "gui.packcore.wizard.button.ko_fi",
-                "gui.packcore.wizard.button.ko_fi.tooltip",
-                () -> openUrl(KOFI_URL));
-        currentY += BUTTON_GAP;
-        currentY = addButton(column, buttonX, currentY, buttonWidth,
-                "gui.packcore.wizard.button.hytale",
-                "gui.packcore.wizard.button.hytale.tooltip",
-                () -> {
-                    openUrl(HYTALE_URL);
-                    copyToClipboard(HYTALE_CODE);
-                });
-        currentY += BUTTON_GAP;
-        currentY = addButton(column, buttonX, currentY, buttonWidth,
-                "gui.packcore.wizard.button.bisect_hosting",
-                "gui.packcore.wizard.button.bisect_hosting.tooltip",
-                () -> {
-                    openUrl(BISECT_URL);
-                    copyToClipboard(BISECT_CODE);
-                });
-        currentY += BUTTON_GAP;
-        currentY = addButton(column, buttonX, currentY, buttonWidth,
-                "gui.packcore.wizard.button.proton_vpn",
-                "gui.packcore.wizard.button.proton_vpn.tooltip",
-                () -> openUrl(PROTON_VPN_URL));
-
+        // 4. Community / Help bar
         String discordUrl = ModpackMetadata.getInstance().getDiscordUrl();
         if (discordUrl != null && !discordUrl.isBlank()) {
-            currentY += BUTTON_GAP * 2;
-            addButton(column, buttonX, currentY, buttonWidth,
-                    "gui.packcore.wizard.button.get_help",
-                    "gui.packcore.wizard.button.get_help.tooltip",
-                    () -> openUrl(discordUrl));
+            cursorY += CARD_GAP;
+            CommunityBanner banner = new CommunityBanner(0, cursorY, contentWidth, discordUrl);
+            container.addComponent(banner);
+            cursorY += banner.getHeight();
+        }
+
+        container.setHeight(cursorY);
+
+        if (cursorY <= innerHeight) {
+            int offsetY = PADDING + Math.max(0, (innerHeight - cursorY) / 3);
+            EmptyComponent centered = new EmptyComponent(PADDING + SCROLL_BAR_ROOM / 2, offsetY, contentWidth, cursorY);
+            centered.addComponent(container);
+            this.addComponent(centered);
+        } else {
+            this.addComponent(GuiHelper.scrollWrapped(PADDING, PADDING, innerWidth, innerHeight,
+                    scroll -> scroll.addComponent(container)));
         }
     }
 
-    private int addButton(EmptyComponent column, int x, int y, int width, String labelKey, String tooltipKey, Runnable action) {
-        ButtonWidget button = new CustomButtonWidget(
-                x, y, width, BUTTON_HEIGHT,
-                Component.translatable(labelKey),
-                MAIN_BUTTON_SPRITES,
-                btn -> action.run()
-        );
-        button.setTooltip(Tooltip.create(Component.translatable(tooltipKey)));
-        column.addWidget(button);
-        return y + BUTTON_HEIGHT;
+    // ── Hero Card ─────────────────────────────────────────────────────────────
+
+    private static final class HeroCard extends AbstractComponent {
+
+        HeroCard(int x, int y, int width) {
+            super(x, y, width, 0);
+            var font = Minecraft.getInstance().font;
+
+            int textX = 3 + CARD_PAD + LOGO_SIZE + 12;
+            int textW = Math.max(60, width - textX - CARD_PAD);
+
+            TextComponent heading = new TextComponent(
+                    textX, CARD_PAD,
+                    Component.translatable("gui.packcore.wizard.welcome.hero_title").withStyle(ChatFormatting.BOLD),
+                    GuiColors.TEXT_PRIMARY
+            );
+            MultiLineTextComponent body = new MultiLineTextComponent(
+                    textX, CARD_PAD + font.lineHeight + 4,
+                    textW,
+                    Component.translatable("gui.packcore.wizard.welcome.hero_body"),
+                    GuiColors.TEXT_SECONDARY
+            );
+
+            int h = Math.max(LOGO_SIZE + CARD_PAD * 2, CARD_PAD + font.lineHeight + 4 + body.getHeight() + CARD_PAD);
+            setHeight(h);
+
+            addComponent(new SpriteComponent(
+                    3 + CARD_PAD, (h - LOGO_SIZE) / 2,
+                    LOGO_SIZE, LOGO_SIZE,
+                    Identifier.fromNamespaceAndPath(MOD_ID, "assets/sbe_logo")
+            ));
+            addComponent(heading);
+            addComponent(body);
+        }
+
+        //? if >=26.1 {
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+        //?} else {
+        /*@Override
+        public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+        *///?}
+            int x = getTotalX();
+            int y = getTotalY();
+            int w = getWidth();
+            int h = getHeight();
+            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
+            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+            graphics.fill(x, y, x + 3, y + h, GuiColors.ACCENT);
+        }
+    }
+
+    // ── Support Card ──────────────────────────────────────────────────────────
+
+    private static final class SupportCard extends AbstractComponent {
+
+        private final String badge;
+
+        SupportCard(int x, int y, int width, int height, SupportCardSpec spec) {
+            super(x, y, width, height);
+            this.badge = spec.badge();
+            var font = Minecraft.getInstance().font;
+
+            addComponent(new TextComponent(
+                    CARD_PAD, CARD_PAD,
+                    Component.translatable(spec.titleKey()).withStyle(ChatFormatting.BOLD),
+                    GuiColors.TEXT_PRIMARY
+            ));
+
+            addComponent(new MultiLineTextComponent(
+                    CARD_PAD, CARD_PAD + font.lineHeight + 5,
+                    width - CARD_PAD * 2,
+                    Component.translatable(spec.descKey()),
+                    GuiColors.TEXT_SECONDARY
+            ));
+
+            int btnW = Math.min(width - CARD_PAD * 2, 160);
+            ButtonWidget btn = new CustomButtonWidget(
+                    CARD_PAD, height - CARD_PAD - BUTTON_HEIGHT,
+                    btnW, BUTTON_HEIGHT,
+                    Component.translatable(spec.buttonKey()),
+                    GuiHelper.BLANK_BUTTON_SPRITES,
+                    b -> spec.action().run()
+            );
+            btn.setTooltip(Tooltip.create(Component.translatable(spec.tooltipKey())));
+            addWidget(btn);
+        }
+
+        //? if >=26.1 {
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+        //?} else {
+        /*@Override
+        public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+        *///?}
+            int x = getTotalX();
+            int y = getTotalY();
+            int w = getWidth();
+            int h = getHeight();
+            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
+            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+
+            if (badge != null && !badge.isBlank()) {
+                var font = Minecraft.getInstance().font;
+                int padX = 5;
+                int badgeW = font.width(badge) + padX * 2;
+                int badgeH = font.lineHeight + 4;
+                int bx = x + w - CARD_PAD - badgeW;
+                int by = y + CARD_PAD - 2;
+                graphics.fill(bx, by, bx + badgeW, by + badgeH, GuiColors.SURFACE_SUBTLE);
+                //? if >=26.1 {
+                graphics.text(font, badge, bx + padX, by + 2, GuiColors.ACCENT, false);
+                //?} else {
+                /*graphics.drawString(font, badge, bx + padX, by + 2, GuiColors.ACCENT, false);
+                *///?}
+            }
+        }
+    }
+
+    // ── Community Banner ──────────────────────────────────────────────────────
+
+    private static final class CommunityBanner extends AbstractComponent {
+
+        private static final int BTN_W = 110;
+
+        CommunityBanner(int x, int y, int width, String discordUrl) {
+            super(x, y, width, 40);
+            var font = Minecraft.getInstance().font;
+
+            int textW = Math.max(60, width - CARD_PAD * 3 - BTN_W);
+            addComponent(new TextComponent(
+                    CARD_PAD, 8,
+                    Component.translatable("gui.packcore.wizard.welcome.community_title"),
+                    GuiColors.TEXT_PRIMARY
+            ));
+            addComponent(new MultiLineTextComponent(
+                    CARD_PAD, 8 + font.lineHeight + 3,
+                    textW,
+                    Component.translatable("gui.packcore.wizard.welcome.community_desc"),
+                    GuiColors.TEXT_SECONDARY
+            ));
+
+            ButtonWidget btn = new CustomButtonWidget(
+                    width - CARD_PAD - BTN_W, (getHeight() - BUTTON_HEIGHT) / 2,
+                    BTN_W, BUTTON_HEIGHT,
+                    Component.translatable("gui.packcore.wizard.button.get_help"),
+                    GuiHelper.BLANK_BUTTON_SPRITES,
+                    b -> openUrl(discordUrl)
+            );
+            btn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.wizard.button.get_help.tooltip")));
+            addWidget(btn);
+        }
+
+        //? if >=26.1 {
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+        //?} else {
+        /*@Override
+        public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
+        *///?}
+            int x = getTotalX();
+            int y = getTotalY();
+            int w = getWidth();
+            int h = getHeight();
+            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
+            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+        }
     }
 
     private static void openUrl(String url) {

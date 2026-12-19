@@ -2,6 +2,11 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## MC 26.3 SDL3 HiDPI & server-pack panorama fixes (v6.0, 2026-12-18)
+Fixed `ScreenResolution.queryPrimaryMonitor()` to multiply SDL3 `SDL_DisplayMode` logical dimensions by `pixel_density()` (via testable `toFramebufferSize`, +2 JUnit tests in `ScreenResolutionTest`). Fixed `PackMixin.packcore$guardServerPackPanorama` for MC 26.3 where `Pack.open()` now returns `Stream<PackResources>` instead of `PackResources` (avoiding `ClassCastException` on server resource packs). Reverted Track 2 HUD layout prototype after SBE 6.0 testing to stay on the existing resolution-pack system.
+
+---
+
 ## Config backup/restore fixes & performance (v6.0 Step 1.1, 2026-12-12)
 Fixed auto-backups never triggering (`PlaytimeTracker`: `lastBackupEpochMs` stayed `0L`, `msSinceLastSeen < intervalMs` blocked returning players, timestamp updated before success). Hardened and sped up backup/restore I/O (`ConfigPackBuilder`/`ConfigPackExtractor`): `Deflater.BEST_SPEED`, 64 KB buffered streams + reusable buffers, atomic `.tmp` write+move, skip unreadable files safely, skip `pack.json` on extract, dir-creation cache, O(1) exact selective targets. `BackupManager` now excludes `config/packcore.json` and ~61 MB of mod caches/repos/DBs (`skyblock_enhancements/repo`, `skyblockapi`, `stella/assets`, `scamscreener_marketguard/encounters.db`, `btrbz/conversion-index.json`) case-insensitively, avoids same-second filename collisions, captures `guiScale` on the main thread, and creates a `PRE_RESTORE` safety backup before restores. Added 15 JUnit tests (`BackupSystemTest`, `PlaytimeTrackerTest`); `./gradlew build --offline` passed and user verified in game.
 

@@ -1,6 +1,7 @@
 package com.github.kd_gaming1.packcore.gui.wizard;
 
 import com.daqem.uilib.gui.component.EmptyComponent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -47,4 +48,18 @@ public abstract class BaseWizardPage extends EmptyComponent {
 
     /** Called once at wizard init to pre-load any GPU resources. Default no-op. */
     public void preloadAssets() {}
+
+    /** Returns true when this page has an active modal overlay blocking background input. */
+    public boolean isOverlayVisible() { return false; }
+
+    /** Handles ESC when this page's modal overlay is active. */
+    public void handleEsc() {}
+
+    public boolean handleOverlayMouseClicked(MouseButtonEvent event, boolean doubleClick) { return false; }
+
+    public boolean handleOverlayMouseReleased(MouseButtonEvent event) { return false; }
+
+    public boolean handleOverlayMouseDragged(MouseButtonEvent event, double dx, double dy) { return false; }
+
+    public boolean handleOverlayMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) { return false; }
 }

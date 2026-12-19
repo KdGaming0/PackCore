@@ -8,12 +8,14 @@ import com.github.kd_gaming1.packcore.config.PackCoreConfig;
 import com.github.kd_gaming1.packcore.configpack.ConfigPackEntry;
 import com.github.kd_gaming1.packcore.configpack.ConfigPackScanner;
 import com.github.kd_gaming1.packcore.gui.component.*;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.gui.wizard.BaseWizardPage;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardNavigator;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,16 +41,14 @@ public class ConfigPackPage extends BaseWizardPage {
     private static final int DIVIDER_GAP = 10;
     private static final int HINT_GAP = 6;
 
-    private static final int COLOR_LABEL_PRIMARY = 0xFFCCCCCC;
-    private static final int COLOR_HINT = 0xFF777777;
-    private static final int COLOR_DIVIDER = 0x44FFFFFF;
+    private static final int COLOR_LABEL_PRIMARY = GuiColors.NAME_DEFAULT;
+    private static final int COLOR_HINT = GuiColors.TEXT_HINT;
+    private static final int COLOR_DIVIDER = GuiColors.PANEL_DIVIDER;
 
-    private static final String FALLBACK_MARKDOWN = "**Config Packs**\\n\\n"
-            + "SkyBlock Enhanced comes **pre-configured for your resolution.** Each resolution needs unique configs "
-            + "since overlays shift with screen size. Ready-made configs are included for **1080p, 1440p, and 4K.** "
-            + "The modpack checks your resolution on first launch and applies the closest one automatically.\\n\\n"
-            + "The currently active pack is shown on the right. A green checkmark means it applied successfully. "
-            + "Got the wrong one? Select one of the others from the list on the right.";
+    private static final String FALLBACK_MARKDOWN = "**Resolution Presets**\n\n"
+            + "Mod HUDs shift depending on your screen size and GUI scale. Presets are included for **1080p, 1440p, and 4K**, "
+            + "and the closest match is applied automatically on first launch.\n\n"
+            + "Your active preset is highlighted on the right. Click another preset if you want to switch.";
     private static final Path MARKDOWN_PATH = PackCore.PACKCORE_DIR.resolve("markdown").resolve("config_packs.md");
 
     private ConfigPackEntry activePack;
@@ -64,6 +64,40 @@ public class ConfigPackPage extends BaseWizardPage {
     @Override public Component getTitle() { return TITLE; }
     @Override public boolean validate() { return true; }
     @Override public void onExit() { }
+
+    @Override
+    public boolean isOverlayVisible() {
+        return overlay != null && overlay.isVisible();
+    }
+
+    @Override
+    public void handleEsc() {
+        if (overlay != null && overlay.isVisible()) {
+            overlay.setVisible(false);
+            if (leftScroll != null) leftScroll.active = true;
+            if (rightScroll != null) rightScroll.active = true;
+        }
+    }
+
+    @Override
+    public boolean handleOverlayMouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return overlay != null && overlay.handleMouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean handleOverlayMouseReleased(MouseButtonEvent event) {
+        return overlay != null && overlay.handleMouseReleased(event);
+    }
+
+    @Override
+    public boolean handleOverlayMouseDragged(MouseButtonEvent event, double dx, double dy) {
+        return overlay != null && overlay.handleMouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean handleOverlayMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        return overlay != null && overlay.handleMouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
 
     @Override
     public void onEnter() {

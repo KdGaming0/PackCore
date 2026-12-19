@@ -1,11 +1,13 @@
 package com.github.kd_gaming1.packcore.gui.wizard;
 
-import com.daqem.uilib.gui.component.EmptyComponent;
+import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
+import com.github.kd_gaming1.packcore.gui.util.GuiColors;
 import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
@@ -20,24 +22,25 @@ import static com.github.kd_gaming1.packcore.PackCore.MOD_ID;
 /**
  * Bottom navigation bar for the Welcome Wizard.
  */
-public class WizardButtonBar extends EmptyComponent {
+public class WizardButtonBar extends AbstractComponent {
 
     private static final Logger LOGGER = LogManager.getLogger();
 
-    private static final int BTN_WIDTH = 90;
-    private static final int BTN_HEIGHT = 18;
+    private static final int BTN_WIDTH = 92;
+    private static final int BTN_HEIGHT = 20;
     private static final int ICON_SIZE = 20;
+    private static final int PADDING_X = 12;
     private static final int BTN_GAP = 6;
 
     private static final WidgetSprites CONTINUE_BUTTON = new WidgetSprites(
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/continue_gray_button"),
-            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_continue_gray_button"),
+            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_blank_gray_button"),
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/hover_continue_gray_button")
     );
 
     private static final WidgetSprites PREVIOUS_BUTTON = new WidgetSprites(
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/previous_gray_button"),
-            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_previous_gray_button"),
+            Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/disabled_blank_gray_button"),
             Identifier.fromNamespaceAndPath(MOD_ID, "menu/buttons/hover_previous_gray_button")
     );
 
@@ -74,15 +77,15 @@ public class WizardButtonBar extends EmptyComponent {
     private final ButtonWidget continueButton;
     private final ButtonWidget finishButton;
 
-    public WizardButtonBar(WizardNavigator navigator, int width, int height) {
-        super(0, 0, width, height);
+    public WizardButtonBar(WizardNavigator navigator, int x, int y, int width, int height) {
+        super(x, y, width, height);
         this.navigator = navigator;
 
         int btnY = (height - BTN_HEIGHT) / 2;
         int iconY = (height - ICON_SIZE) / 2;
 
         // Social icons — left side, Fluxer first if URL is configured
-        int iconX = BTN_GAP;
+        int iconX = PADDING_X;
         String fluxerUrl = ModpackMetadata.getInstance().getFluxerUrl();
 
         if (!fluxerUrl.isBlank()) {
@@ -125,14 +128,14 @@ public class WizardButtonBar extends EmptyComponent {
 
         // Navigation buttons — right side
         continueButton = new CustomButtonWidget(
-                width - BTN_WIDTH - BTN_GAP, btnY, BTN_WIDTH, BTN_HEIGHT,
+                width - PADDING_X - BTN_WIDTH, btnY, BTN_WIDTH, BTN_HEIGHT,
                 Component.translatable("gui.packcore.wizard.button.continue"),
                 CONTINUE_BUTTON,
                 btn -> navigator.nextPage()
         );
 
         backButton = new CustomButtonWidget(
-                width - BTN_WIDTH * 2 - BTN_GAP * 2, btnY, BTN_WIDTH, BTN_HEIGHT,
+                width - PADDING_X - BTN_WIDTH * 2 - BTN_GAP, btnY, BTN_WIDTH, BTN_HEIGHT,
                 Component.translatable("gui.packcore.wizard.button.back"),
                 PREVIOUS_BUTTON,
                 btn -> navigator.previousPage()
@@ -140,14 +143,14 @@ public class WizardButtonBar extends EmptyComponent {
 
         // Skip is only shown on the last page as a "skip applying" escape hatch.
         skipButton = new CustomButtonWidget(
-                width - BTN_WIDTH * 2 - BTN_GAP * 2, btnY, BTN_WIDTH, BTN_HEIGHT,
+                width - PADDING_X - BTN_WIDTH * 3 - BTN_GAP * 2, btnY, BTN_WIDTH, BTN_HEIGHT,
                 Component.translatable("gui.packcore.wizard.button.skip"),
                 GuiHelper.BLANK_BUTTON_SPRITES,
                 btn -> { if (onSkipFinish != null) onSkipFinish.run(); }
         );
 
         finishButton = new CustomButtonWidget(
-                width - BTN_WIDTH - BTN_GAP, btnY, BTN_WIDTH, BTN_HEIGHT,
+                width - PADDING_X - BTN_WIDTH, btnY, BTN_WIDTH, BTN_HEIGHT,
                 Component.translatable("gui.packcore.wizard.button.finish"),
                 GuiHelper.BLANK_BUTTON_SPRITES,
                 btn -> { if (onFinish != null) onFinish.run(); }
@@ -183,15 +186,23 @@ public class WizardButtonBar extends EmptyComponent {
 
         finishButton.visible = isLastPage;
 
-        if (isLastPage) {
-            skipButton.setX(getTotalX() + getWidth() - BTN_WIDTH * 3 - BTN_GAP * 3);
-            backButton.setX(getTotalX() + getWidth() - BTN_WIDTH * 2 - BTN_GAP * 2);
-        } else {
-            backButton.setX(getTotalX() + getWidth() - BTN_WIDTH * 2 - BTN_GAP * 2);
-        }
-
         continueButton.setFocused(false);
         backButton.setFocused(false);
+    }
+
+    //? if >=26.1 {
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    //?} else {
+    /*@Override
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    *///?}
+        int x = getTotalX();
+        int y = getTotalY();
+        int w = getWidth();
+        int h = getHeight();
+        graphics.fill(x, y, x + w, y + h, GuiColors.WINDOW_HEADER);
+        graphics.fill(x, y, x + w, y + 1, GuiColors.PANEL_DIVIDER);
     }
 
     /**
