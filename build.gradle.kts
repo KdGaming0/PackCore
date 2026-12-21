@@ -135,7 +135,19 @@ tasks {
 
 if (sc.current.version in compatibleVersions) {
     val changelogFile = rootProject.file("CHANGELOG.md")
-    val publishChangelog = if (changelogFile.exists()) changelogFile.readText() else "No changelog provided."
+    val publishChangelog = if (changelogFile.exists()) {
+        val lines = changelogFile.readLines()
+        val start = lines.indexOfFirst { it.startsWith("## ") }
+        if (start == -1) {
+            changelogFile.readText()
+        } else {
+            val next = lines.drop(start + 1).indexOfFirst { it.startsWith("## ") }
+            val end = if (next == -1) lines.size else start + 1 + next
+            lines.subList(start, end).joinToString("\n").trim()
+        }
+    } else {
+        "No changelog provided."
+    }
     publishMods {
         file.set(loomx.modJar.flatMap { it.archiveFile })
         additionalFiles.from(loomx.modSourcesJar.flatMap { it.archiveFile })

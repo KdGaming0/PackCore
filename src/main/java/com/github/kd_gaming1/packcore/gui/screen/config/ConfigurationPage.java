@@ -144,7 +144,7 @@ public class ConfigurationPage extends BaseConfigPage {
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
                 int bx = getTotalX(), by = getTotalY(), bw = getWidth(), bh = getHeight();
-                graphics.fill(bx, by, bx + bw, by + bh, GuiColors.SURFACE_SUBTLE);
+                GuiHelper.fillChamfered(graphics, bx, by, bw, bh, GuiColors.SURFACE_SUBTLE);
                 for (int i = 0; i < 2; i++) {
                     int tabLeft = bx + (i * bw) / 2;
                     int tabRight = bx + ((i + 1) * bw) / 2;
@@ -297,7 +297,7 @@ public class ConfigurationPage extends BaseConfigPage {
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
                 int x = getTotalX(), y = getTotalY(), w = getWidth(), h = getHeight();
-                graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
+                GuiHelper.drawCard(graphics, x, y, w, h, GuiColors.SURFACE_CARD, GuiColors.BORDER_IDLE);
                 int maxW = Math.max(20, w - summaryPad * 2);
                 int ty = y + summaryPad;
                 //? if >=26.1 {
@@ -376,7 +376,9 @@ public class ConfigurationPage extends BaseConfigPage {
             /*@Override
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
-                graphics.fill(getTotalX(), getTotalY(), getTotalX() + getWidth(), getTotalY() + getHeight(), GuiColors.SURFACE_SUBTLE);
+                int x = getTotalX(), y = getTotalY(), w = getWidth(), h = getHeight();
+                GuiHelper.fillChamfered(graphics, x, y, w, h, GuiColors.SURFACE_SUBTLE);
+                GuiHelper.drawChamferedBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
             }
         });
         rightPanel.addComponent(fileTree);

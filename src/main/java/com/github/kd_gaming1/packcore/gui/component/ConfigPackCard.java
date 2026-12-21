@@ -107,35 +107,32 @@ public class ConfigPackCard extends AbstractComponent {
         if (!wizardMode && isSelected) {
             accentColor = GuiColors.ACCENT;
             borderColor = GuiColors.BORDER_SELECTED;
-            backgroundColor = 0x382196F3;
+            backgroundColor = GuiColors.ROW_SELECTED;
         } else if (isApplied) {
             accentColor = GuiColors.SUCCESS;
             borderColor = isHovered ? GuiColors.BORDER_SELECTED : GuiColors.SUCCESS_BORDER;
-            backgroundColor = isHovered ? 0x33142B18 : 0x224CAF50;
+            backgroundColor = isHovered ? 0x3316301B : 0x245CD669;
         } else {
-            borderColor = isHovered ? 0x55FFFFFF : 0x22FFFFFF;
+            borderColor = isHovered ? GuiColors.BORDER_HOVERED : GuiColors.BORDER_IDLE;
             backgroundColor = isHovered ? GuiColors.ROW_HOVER : GuiColors.SURFACE_CARD;
         }
 
-        graphics.fill(cardX, cardY, cardX + cardWidth, cardY + cardHeight, backgroundColor);
-        drawOutline(graphics, cardX, cardY, cardWidth, cardHeight, borderColor);
-        if (accentColor != 0) {
-            graphics.fill(cardX, cardY, cardX + ACCENT_BAR_WIDTH, cardY + cardHeight, accentColor);
+        GuiHelper.drawCard(graphics, cardX, cardY, cardWidth, cardHeight, backgroundColor, borderColor);
+        if (accentColor != 0 && cardHeight > 12) {
+            graphics.fill(cardX + 4, cardY + 6, cardX + 6, cardY + cardHeight - 6, accentColor);
         }
 
         if (isApplied && badgeText != null && !badgeText.isBlank()) {
             var font = Minecraft.getInstance().font;
 
-            int badgeWidth = font.width(badgeText) + (BADGE_PADDING * 2);
-            int badgeHeight = font.lineHeight + BADGE_PADDING;
+            int badgeWidth = font.width(badgeText);
             int badgeX = cardX + cardWidth - badgeWidth - PADDING_HORIZONTAL;
-            int badgeY = cardY + (cardHeight - badgeHeight) / 2;
+            int badgeY = cardY + (cardHeight - font.lineHeight) / 2;
 
-            graphics.fill(badgeX, badgeY, badgeX + badgeWidth, badgeY + badgeHeight, GuiColors.SUCCESS_BADGE_BG);
             //? if >=26.1 {
-            graphics.text(font, badgeText, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), GuiColors.SUCCESS, false);
+            graphics.text(font, badgeText, badgeX, badgeY, GuiColors.SUCCESS, true);
             //?} else {
-            /*graphics.drawString(font, badgeText, badgeX + BADGE_PADDING, badgeY + (BADGE_PADDING / 2), GuiColors.SUCCESS, false);
+            /*graphics.drawString(font, badgeText, badgeX, badgeY, GuiColors.SUCCESS, true);
             *///?}
         }
     }

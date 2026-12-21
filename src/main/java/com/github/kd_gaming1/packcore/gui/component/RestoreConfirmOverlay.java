@@ -274,11 +274,11 @@ public class RestoreConfirmOverlay extends AbstractComponent {
         int panelH = getPanelH();
         int treeW  = getTreeW(panelW);
 
-        // Dim + panel
+        // Dim + floating chamfered panel
         graphics.fill(getTotalX(), getTotalY(),
                 getTotalX() + getWidth(), getTotalY() + getHeight(), GuiColors.OVERLAY_DIM);
-        graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, GuiColors.OVERLAY_BACKGROUND);
-        GuiHelper.drawBorder(graphics, panelX, panelY, panelW, panelH, GuiColors.OVERLAY_BORDER);
+        GuiHelper.drawWindowShadow(graphics, panelX, panelY, panelW, panelH);
+        GuiHelper.drawCard(graphics, panelX, panelY, panelW, panelH, GuiColors.OVERLAY_BACKGROUND, GuiColors.OVERLAY_BORDER);
 
         // Tree column header with selection count
         String treeHeader = Component.translatable("gui.packcore.overlay.restore.select_files").getString();
@@ -310,7 +310,8 @@ public class RestoreConfirmOverlay extends AbstractComponent {
         // Tree recessed surface
         int treeTop = PADDING + lh + 6;
         int treeH = Math.max(0, panelH - treeTop - PADDING);
-        graphics.fill(panelX + PADDING, panelY + treeTop, panelX + PADDING + treeW, panelY + treeTop + treeH, GuiColors.SURFACE_SUBTLE);
+        GuiHelper.fillChamfered(graphics, panelX + PADDING, panelY + treeTop, treeW, treeH, GuiColors.SURFACE_SUBTLE);
+        GuiHelper.drawChamferedBorder(graphics, panelX + PADDING, panelY + treeTop, treeW, treeH, GuiColors.BORDER_IDLE);
 
         // Divider
         int divX = panelX + PADDING + treeW + DIVIDER_GAP / 2;
@@ -346,7 +347,7 @@ public class RestoreConfirmOverlay extends AbstractComponent {
         int lineStep = lh + 2;
         int warnH = 6 + (warn1Lines.size() + warn2Lines.size()) * lineStep + 4;
         if (cy + warnH <= maxContentY) {
-            graphics.fill(rightX, cy, rightX + rightW, cy + warnH, GuiColors.WARNING_BACKGROUND);
+            GuiHelper.fillChamfered(graphics, rightX, cy, rightW, warnH, GuiColors.WARNING_BACKGROUND);
 
             int wy = cy + 5;
             for (FormattedCharSequence line : warn1Lines) {

@@ -226,7 +226,7 @@ public class ImportPage extends BaseConfigPage {
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
                 int x = getTotalX(), y = getTotalY(), w = getWidth(), h = getHeight();
-                graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
+                GuiHelper.drawCard(graphics, x, y, w, h, GuiColors.SURFACE_CARD, GuiColors.BORDER_IDLE);
                 int maxW = Math.max(20, w - summaryPad * 2);
                 int ty = y + summaryPad;
                 //? if >=26.1 {
@@ -303,7 +303,9 @@ public class ImportPage extends BaseConfigPage {
             /*@Override
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
-                graphics.fill(getTotalX(), getTotalY(), getTotalX() + getWidth(), getTotalY() + getHeight(), GuiColors.SURFACE_SUBTLE);
+                int x = getTotalX(), y = getTotalY(), w = getWidth(), h = getHeight();
+                GuiHelper.fillChamfered(graphics, x, y, w, h, GuiColors.SURFACE_SUBTLE);
+                GuiHelper.drawChamferedBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
             }
         });
         rightPanel.addComponent(fileTree);

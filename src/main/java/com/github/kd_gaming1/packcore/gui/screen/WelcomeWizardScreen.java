@@ -131,24 +131,38 @@ public class WelcomeWizardScreen extends AbstractScreen {
 
     private void registerPages() {
         int contentWidth = windowW;
-        int contentHeight = windowH - HEADER_HEIGHT - FOOTER_HEIGHT;
+        int pageHeight = Math.max(120, windowH - HEADER_HEIGHT - FOOTER_HEIGHT - WizardContentPanel.HINT_BAR_HEIGHT);
 
         for (WizardStep step : runSteps) {
-            navigator.addPage(step.createPage(wizardState, navigator, contentWidth, contentHeight));
+            BaseWizardPage page = step.createPage(wizardState, navigator, contentWidth, pageHeight);
+            page.setReopenHint(reopenHintFor(step.id()));
+            navigator.addPage(page);
         }
 
-        confirmApplyPage = new ConfirmApplyPage(wizardState, navigator, contentWidth, contentHeight, runSteps);
+        confirmApplyPage = new ConfirmApplyPage(wizardState, navigator, contentWidth, pageHeight, runSteps);
+        confirmApplyPage.setReopenHint(Component.translatable("gui.packcore.wizard.reopen_hint.default"));
         navigator.addPage(confirmApplyPage);
+    }
+
+    private static Component reopenHintFor(String stepId) {
+        return switch (stepId) {
+            case "support_welcome" -> Component.translatable("gui.packcore.wizard.reopen_hint.default");
+            case "config_packs" -> Component.translatable("gui.packcore.wizard.reopen_hint.config_packs");
+            case "main_menu_design" -> Component.translatable("gui.packcore.wizard.reopen_hint.main_menu_design");
+            case "performance" -> Component.translatable("gui.packcore.wizard.reopen_hint.performance");
+            case "resource_packs" -> Component.translatable("gui.packcore.wizard.reopen_hint.resource_packs");
+            default -> Component.translatable("gui.packcore.wizard.reopen_hint.step", stepId);
+        };
     }
 
     /** Updates the size of each existing page after a window resize, then re-enters the current page. */
     private void resizePages() {
         int contentWidth = windowW;
-        int contentHeight = windowH - HEADER_HEIGHT - FOOTER_HEIGHT;
+        int pageHeight = Math.max(120, windowH - HEADER_HEIGHT - FOOTER_HEIGHT - WizardContentPanel.HINT_BAR_HEIGHT);
 
         for (BaseWizardPage page : navigator.getPages()) {
             page.setWidth(contentWidth);
-            page.setHeight(contentHeight);
+            page.setHeight(pageHeight);
         }
 
         // Re-enter the current page so it rebuilds its child components at the new size
@@ -156,7 +170,7 @@ public class WelcomeWizardScreen extends AbstractScreen {
     }
 
     private void buildLayout() {
-        // Subtle full-screen dark scrim behind the centered window
+        // Subtle full-screen scrim + soft drop shadow behind the centered window
         addComponent(new AbstractComponent(0, 0, width, height) {
             //? if >=26.1 {
             @Override
@@ -166,6 +180,7 @@ public class WelcomeWizardScreen extends AbstractScreen {
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
                 graphics.fill(0, 0, pw, ph, GuiColors.SCREEN_SCRIM);
+                com.github.kd_gaming1.packcore.gui.util.GuiHelper.drawWindowShadow(graphics, windowX, windowY, windowW, windowH);
             }
         });
 
@@ -209,6 +224,7 @@ public class WelcomeWizardScreen extends AbstractScreen {
 
         navigator.setOnPageChange(event -> {
             headerComponent.onPageChanged();
+            buttonBar.setFinishEnabled(confirmApplyPage.isApplyCompleted());
             buttonBar.refresh();
         });
     }

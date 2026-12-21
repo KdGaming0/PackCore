@@ -330,7 +330,7 @@ public class OptionCardGrid<T> extends EmptyComponent {
         }
 
         private static void drawBorder(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
-            GuiHelper.drawBorder(graphics, x, y, width, height, color);
+            GuiHelper.drawChamferedBorder(graphics, x, y, width, height, color);
         }
 
         @Override protected int contentHeight() { return 0; }

@@ -12,12 +12,18 @@ public abstract class BaseWizardPage extends EmptyComponent {
 
     protected final WizardState state;
     protected final WizardNavigator navigator;
+    private Component reopenHint;
 
     public BaseWizardPage(WizardState state, WizardNavigator navigator, int width, int height) {
         super(0, 0, width, height);
         this.state = state;
         this.navigator = navigator;
     }
+
+    /** Optional 1-line hint shown at the bottom of the page explaining how to reopen/edit it later. */
+    public Component getReopenHint() { return reopenHint; }
+
+    public void setReopenHint(Component reopenHint) { this.reopenHint = reopenHint; }
 
     /** The title shown at the top of this page. */
     public abstract Component getTitle();

@@ -6,6 +6,7 @@ import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import com.github.kd_gaming1.packcore.config.PackCoreConfig;
 import com.github.kd_gaming1.packcore.gui.util.GuiColors;
+import com.github.kd_gaming1.packcore.gui.util.GuiHelper;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -106,8 +107,9 @@ public class ConfigScreenHeader extends AbstractComponent {
         int w = getWidth();
         int h = getHeight();
 
-        // Top bar fill + bottom hairline divider
+        // Top bar fill + subtle top bevel & bottom hairline divider
         graphics.fill(x, y, x + w, y + h, GuiColors.WINDOW_HEADER);
+        graphics.fill(x, y, x + w, y + 1, GuiColors.WINDOW_BEVEL_TOP);
         graphics.fill(x, y + h - 1, x + w, y + h, GuiColors.NAV_SEPARATOR);
 
         var font = Minecraft.getInstance().font;
@@ -154,7 +156,7 @@ public class ConfigScreenHeader extends AbstractComponent {
             int pillX = closeAreaLeft - pillW;
             int pillY = y + (h - pillH) / 2;
 
-            graphics.fill(pillX, pillY, pillX + pillW, pillY + pillH, GuiColors.SURFACE_SUBTLE);
+            GuiHelper.fillChamfered(graphics, pillX, pillY, pillW, pillH, GuiColors.SURFACE_SUBTLE);
             int textY = pillY + 3;
             //? if >=26.1 {
             graphics.text(font, trimmedPack, pillX + pillPadX, textY, GuiColors.ACCENT, false);

@@ -189,12 +189,11 @@ public class PerformancePage extends BaseWizardPage {
             int w = getWidth();
             int h = getHeight();
 
-            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
-            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+            GuiHelper.drawCard(graphics, x, y, w, h, GuiColors.SURFACE_CARD, GuiColors.BORDER_IDLE);
 
             // Preview screenshot (strict 16:9 aspect ratio, centered in frame)
             int frameW = w - 2;
-            graphics.fill(x + 1, y + 1, x + 1 + frameW, y + 1 + previewHeight, 0xFF050A10);
+            graphics.fill(x + 1, y + 1, x + 1 + frameW, y + 1 + previewHeight, 0x88101620);
             int imgX = x + 1 + (frameW - previewWidth) / 2;
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
@@ -207,21 +206,17 @@ public class PerformancePage extends BaseWizardPage {
             );
             graphics.fill(x + 1, y + 1 + previewHeight, x + w - 1, y + 2 + previewHeight, GuiColors.PANEL_DIVIDER);
 
-            // Performance badge top-right of text header
+            // Performance tag top-right of text header
             var font = Minecraft.getInstance().font;
             String badge = profile.fpsBadge().getString();
-            int padX = 5;
-            int badgeW = font.width(badge) + padX * 2;
-            int badgeH = font.lineHeight + 4;
+            int badgeW = font.width(badge);
             int bx = x + w - PAD - badgeW;
-            int by = y + 1 + previewHeight + PAD - 2;
-            int badgeBg = profile.recommended() ? GuiColors.SUCCESS_BADGE_BG : GuiColors.SURFACE_SUBTLE;
+            int by = y + 1 + previewHeight + PAD;
             int badgeFg = profile.recommended() ? GuiColors.SUCCESS : GuiColors.ACCENT;
-            graphics.fill(bx, by, bx + badgeW, by + badgeH, badgeBg);
             //? if >=26.1 {
-            graphics.text(font, badge, bx + padX, by + 2, badgeFg, false);
+            graphics.text(font, badge, bx, by, badgeFg, true);
             //?} else {
-            /*graphics.drawString(font, badge, bx + padX, by + 2, badgeFg, false);
+            /*graphics.drawString(font, badge, bx, by, badgeFg, true);
             *///?}
         }
     }
@@ -299,8 +294,8 @@ public class PerformancePage extends BaseWizardPage {
                             Component.translatable("gui.packcore.wizard.performance.maxfps.badge"),
                             false,
                             Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/performance/max_fps.png"),
-                            "10 chunks",
-                            "Fast · Fast clouds",
+                            "8 chunks (Sim 8)",
+                            "Fast · Clouds off · AO off",
                             "Minimal · Shadows off",
                             "Off"
                     ),
@@ -312,9 +307,9 @@ public class PerformancePage extends BaseWizardPage {
                             Component.translatable("gui.packcore.wizard.performance.balanced.badge"),
                             true,
                             Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/performance/balanced.png"),
-                            "16 chunks",
+                            "14 chunks (Sim 12)",
                             "Fancy · Fancy clouds",
-                            "Decreased · Shadows off",
+                            "All · Shadows on",
                             "Off"
                     ),
                     new PerformanceProfile(
@@ -325,7 +320,7 @@ public class PerformancePage extends BaseWizardPage {
                             Component.translatable("gui.packcore.wizard.performance.quality.badge"),
                             false,
                             Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/performance/quality.png"),
-                            "20 chunks",
+                            "20 chunks (Sim 12)",
                             "Fabulous · Fancy clouds",
                             "All · Shadows on (125%)",
                             "Off"
@@ -340,9 +335,9 @@ public class PerformancePage extends BaseWizardPage {
                         Component.translatable("gui.packcore.wizard.performance.shaders.badge"),
                         false,
                         Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/performance/balanced_shaders.png"),
-                        "16 chunks",
-                        "Fancy · Fancy clouds",
-                        "Decreased · Shadows off",
+                        "16 chunks (Sim 10)",
+                        "Fancy · Shader clouds",
+                        "Decreased · Shader shadows",
                         "Complementary"
                 ));
             }

@@ -64,7 +64,7 @@ public class ConfigScreen extends AbstractScreen {
             resizePages(contentWidth, contentHeight);
         }
 
-        // Subtle full-screen dark scrim behind the centered window
+        // Subtle full-screen scrim + soft drop shadow behind the centered window
         addComponent(new AbstractComponent(0, 0, width, height) {
             //? if >=26.1 {
             @Override
@@ -74,6 +74,7 @@ public class ConfigScreen extends AbstractScreen {
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
                 graphics.fill(0, 0, pw, ph, GuiColors.SCREEN_SCRIM);
+                GuiHelper.drawWindowShadow(graphics, windowX, windowY, windowW, windowH);
             }
         });
 

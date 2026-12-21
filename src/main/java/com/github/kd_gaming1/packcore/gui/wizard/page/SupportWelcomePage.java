@@ -168,9 +168,14 @@ public class SupportWelcomePage extends BaseWizardPage {
 
         // 4. Community / Help bar
         String discordUrl = ModpackMetadata.getInstance().getDiscordUrl();
-        if (discordUrl != null && !discordUrl.isBlank()) {
+        String fluxerUrl = ModpackMetadata.getInstance().getFluxerUrl();
+        boolean hasDiscord = discordUrl != null && !discordUrl.isBlank();
+        boolean hasFluxer = fluxerUrl != null && !fluxerUrl.isBlank();
+        if (hasDiscord || hasFluxer) {
             cursorY += CARD_GAP;
-            CommunityBanner banner = new CommunityBanner(0, cursorY, contentWidth, discordUrl);
+            CommunityBanner banner = new CommunityBanner(0, cursorY, contentWidth,
+                    hasDiscord ? discordUrl : null,
+                    hasFluxer ? fluxerUrl : null);
             container.addComponent(banner);
             cursorY += banner.getHeight();
         }
@@ -196,26 +201,27 @@ public class SupportWelcomePage extends BaseWizardPage {
             super(x, y, width, 0);
             var font = Minecraft.getInstance().font;
 
-            int textX = 3 + CARD_PAD + LOGO_SIZE + 12;
-            int textW = Math.max(60, width - textX - CARD_PAD);
+            int textX = LOGO_SIZE + 14;
+            int textW = Math.max(60, width - textX);
 
             TextComponent heading = new TextComponent(
-                    textX, CARD_PAD,
+                    textX, 2,
                     Component.translatable("gui.packcore.wizard.welcome.hero_title").withStyle(ChatFormatting.BOLD),
                     GuiColors.TEXT_PRIMARY
             );
             MultiLineTextComponent body = new MultiLineTextComponent(
-                    textX, CARD_PAD + font.lineHeight + 4,
+                    textX, 2 + font.lineHeight + 4,
                     textW,
                     Component.translatable("gui.packcore.wizard.welcome.hero_body"),
                     GuiColors.TEXT_SECONDARY
             );
 
-            int h = Math.max(LOGO_SIZE + CARD_PAD * 2, CARD_PAD + font.lineHeight + 4 + body.getHeight() + CARD_PAD);
+            int contentH = Math.max(LOGO_SIZE, 2 + font.lineHeight + 4 + body.getHeight());
+            int h = contentH + 10;
             setHeight(h);
 
             addComponent(new SpriteComponent(
-                    3 + CARD_PAD, (h - LOGO_SIZE) / 2,
+                    0, (contentH - LOGO_SIZE) / 2,
                     LOGO_SIZE, LOGO_SIZE,
                     Identifier.fromNamespaceAndPath(MOD_ID, "assets/sbe_logo")
             ));
@@ -234,9 +240,7 @@ public class SupportWelcomePage extends BaseWizardPage {
             int y = getTotalY();
             int w = getWidth();
             int h = getHeight();
-            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
-            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
-            graphics.fill(x, y, x + 3, y + h, GuiColors.ACCENT);
+            graphics.fill(x, y + h - 1, x + w, y + h, GuiColors.PANEL_DIVIDER);
         }
     }
 
@@ -287,21 +291,17 @@ public class SupportWelcomePage extends BaseWizardPage {
             int y = getTotalY();
             int w = getWidth();
             int h = getHeight();
-            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
-            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+            GuiHelper.drawCard(graphics, x, y, w, h, GuiColors.SURFACE_CARD, GuiColors.BORDER_IDLE);
 
             if (badge != null && !badge.isBlank()) {
                 var font = Minecraft.getInstance().font;
-                int padX = 5;
-                int badgeW = font.width(badge) + padX * 2;
-                int badgeH = font.lineHeight + 4;
+                int badgeW = font.width(badge);
                 int bx = x + w - CARD_PAD - badgeW;
-                int by = y + CARD_PAD - 2;
-                graphics.fill(bx, by, bx + badgeW, by + badgeH, GuiColors.SURFACE_SUBTLE);
+                int by = y + CARD_PAD;
                 //? if >=26.1 {
-                graphics.text(font, badge, bx + padX, by + 2, GuiColors.ACCENT, false);
+                graphics.text(font, badge, bx, by, GuiColors.ACCENT, true);
                 //?} else {
-                /*graphics.drawString(font, badge, bx + padX, by + 2, GuiColors.ACCENT, false);
+                /*graphics.drawString(font, badge, bx, by, GuiColors.ACCENT, true);
                 *///?}
             }
         }
@@ -311,34 +311,55 @@ public class SupportWelcomePage extends BaseWizardPage {
 
     private static final class CommunityBanner extends AbstractComponent {
 
-        private static final int BTN_W = 110;
+        private static final int BTN_W = 84;
+        private static final int BTN_GAP = 6;
 
-        CommunityBanner(int x, int y, int width, String discordUrl) {
-            super(x, y, width, 40);
+        CommunityBanner(int x, int y, int width, String discordUrl, String fluxerUrl) {
+            super(x, y, width, 42);
             var font = Minecraft.getInstance().font;
 
-            int textW = Math.max(60, width - CARD_PAD * 3 - BTN_W);
+            int btnCount = (discordUrl != null ? 1 : 0) + (fluxerUrl != null ? 1 : 0);
+            int totalBtnW = btnCount * BTN_W + Math.max(0, btnCount - 1) * BTN_GAP;
+            int textW = Math.max(60, width - CARD_PAD * 2 - totalBtnW);
             addComponent(new TextComponent(
-                    CARD_PAD, 8,
+                    0, 10,
                     Component.translatable("gui.packcore.wizard.welcome.community_title"),
                     GuiColors.TEXT_PRIMARY
             ));
             addComponent(new MultiLineTextComponent(
-                    CARD_PAD, 8 + font.lineHeight + 3,
+                    0, 10 + font.lineHeight + 3,
                     textW,
                     Component.translatable("gui.packcore.wizard.welcome.community_desc"),
                     GuiColors.TEXT_SECONDARY
             ));
 
-            ButtonWidget btn = new CustomButtonWidget(
-                    width - CARD_PAD - BTN_W, (getHeight() - BUTTON_HEIGHT) / 2,
-                    BTN_W, BUTTON_HEIGHT,
-                    Component.translatable("gui.packcore.wizard.button.get_help"),
-                    GuiHelper.BLANK_BUTTON_SPRITES,
-                    b -> openUrl(discordUrl)
-            );
-            btn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.wizard.button.get_help.tooltip")));
-            addWidget(btn);
+            int btnY = 10 + (getHeight() - 10 - BUTTON_HEIGHT) / 2;
+            int btnX = width - totalBtnW;
+
+            if (discordUrl != null) {
+                ButtonWidget discordBtn = new CustomButtonWidget(
+                        btnX, btnY,
+                        BTN_W, BUTTON_HEIGHT,
+                        Component.translatable("gui.packcore.wizard.button.get_help"),
+                        GuiHelper.BLANK_BUTTON_SPRITES,
+                        b -> openUrl(discordUrl)
+                );
+                discordBtn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.wizard.button.get_help.tooltip")));
+                addWidget(discordBtn);
+                btnX += BTN_W + BTN_GAP;
+            }
+
+            if (fluxerUrl != null) {
+                ButtonWidget fluxerBtn = new CustomButtonWidget(
+                        btnX, btnY,
+                        BTN_W, BUTTON_HEIGHT,
+                        Component.translatable("gui.packcore.wizard.button.get_help_fluxer"),
+                        GuiHelper.BLANK_BUTTON_SPRITES,
+                        b -> openUrl(fluxerUrl)
+                );
+                fluxerBtn.setTooltip(Tooltip.create(Component.translatable("gui.packcore.wizard.button.get_help_fluxer.tooltip")));
+                addWidget(fluxerBtn);
+            }
         }
 
         //? if >=26.1 {
@@ -351,9 +372,7 @@ public class SupportWelcomePage extends BaseWizardPage {
             int x = getTotalX();
             int y = getTotalY();
             int w = getWidth();
-            int h = getHeight();
-            graphics.fill(x, y, x + w, y + h, GuiColors.SURFACE_CARD);
-            GuiHelper.drawBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
+            graphics.fill(x, y, x + w, y + 1, GuiColors.PANEL_DIVIDER);
         }
     }
 

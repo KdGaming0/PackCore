@@ -105,10 +105,11 @@ public class ConfigStatusCard extends AbstractComponent {
         int h = getHeight();
 
         int accentColor = isApplied ? GuiColors.SUCCESS : GuiColors.WARNING;
-        int borderColor = isApplied ? GuiColors.SUCCESS_BORDER : 0x55FFAA00;
+        int borderColor = isApplied ? GuiColors.SUCCESS_BORDER : 0x55FFB74D;
 
-        graphics.fill(x, y, x + w, y + h, GuiColors.PANEL_BACKGROUND);
-        GuiHelper.drawBorder(graphics, x, y, w, h, borderColor);
-        graphics.fill(x, y, x + ACCENT_BAR_WIDTH, y + h, accentColor);
+        GuiHelper.drawCard(graphics, x, y, w, h, GuiColors.SURFACE_CARD, borderColor);
+        if (h > 12) {
+            graphics.fill(x + 4, y + 6, x + 6, y + h - 6, accentColor);
+        }
     }
 }

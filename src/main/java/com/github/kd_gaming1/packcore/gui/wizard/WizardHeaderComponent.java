@@ -49,8 +49,9 @@ public class WizardHeaderComponent extends AbstractComponent {
         int w = getWidth();
         int h = getHeight();
 
-        // Header strip background + bottom divider
+        // Header strip background + subtle top bevel & bottom divider
         graphics.fill(originX, originY, originX + w, originY + h, GuiColors.WINDOW_HEADER);
+        graphics.fill(originX, originY, originX + w, originY + 1, GuiColors.WINDOW_BEVEL_TOP);
         graphics.fill(originX, originY + h - 1, originX + w, originY + h, GuiColors.PANEL_DIVIDER);
 
         // Centered page title + right-aligned step counter

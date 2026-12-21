@@ -352,10 +352,16 @@ public class BackupsPage extends BaseConfigPage {
             int h = getHeight();
 
             boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-            graphics.fill(x, y, x + w, y + h, hovered ? GuiColors.ROW_HOVER : GuiColors.SURFACE_CARD);
+            GuiHelper.drawCard(
+                    graphics, x, y, w, h,
+                    hovered ? GuiColors.ROW_HOVER : GuiColors.SURFACE_CARD,
+                    hovered ? GuiColors.BORDER_HOVERED : GuiColors.BORDER_IDLE
+            );
 
-            // Colored accent bar on the left edge indicating backup type
-            graphics.fill(x, y, x + 3, y + h, accentColor(backup.type()));
+            // Soft inset accent pill on the left indicating backup type
+            if (h > 12) {
+                graphics.fill(x + 4, y + 6, x + 6, y + h - 6, accentColor(backup.type()));
+            }
 
             var font = Minecraft.getInstance().font;
             int lh = font.lineHeight;

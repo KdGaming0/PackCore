@@ -14,29 +14,27 @@ It helps you get the right settings quickly, keeps your configs organized, and m
 
 ---
 
-**Current target:** Minecraft 26.2 with Fabric and Java 25. Minecraft 26.1 is no longer supported.
+**Current target:** Minecraft 26.3 with Fabric and Java 25.
 
-## What PackCore Does (v4)
+## What PackCore Does
 
-- **First-launch setup wizard** with visual previews
-- **Easy style choices** for menu, tab design, storage UI, item backgrounds, and more
-- **Performance profile picker** (from max FPS to quality-focused)
+- **First-launch setup wizard** with visual previews and live resource pack texture comparisons
+- **Easy style choices** for menu, tab design, storage UI, item backgrounds, item tooltips, and more
+- **Performance profile picker** (Max FPS, Balanced, Quality, and Shaders)
 - **Optional integrations** that appear automatically when compatible mods are installed
-- **Resource pack selection** directly in the wizard
-- **One-click apply flow** with a final review page before changes are made
+- **Resource pack selection** with priority ordering directly in the wizard
+- **Config management & safe backups** for switching presets, exporting, importing, and restoring configs
 
 ---
 
-## New in Version 4
+## New in Version 6
 
-- Full **multi-page Welcome Wizard** with clearer guided setup
-- New **Config Management screen** with tabs:
-    - **Configuration** (official presets + your exported presets)
-    - **Export** (build your own config pack from selected files)
-    - **Import** (load config zips from an imports folder)
-    - **Backups** (create and restore backups safely)
-- Better **preset switching flow** using restart-safe apply logic
-- Cleaner UX with progress, status rows, and apply confirmation
+- **Redesigned Config Management screen** (`Presets`, `Backups`, `Export`, `Import`) in a centered window with async export, duplicate-name warnings, and clearer apply/restore confirmations
+- **Redesigned Welcome Wizard** with aligned step progress, side-by-side Performance profile previews, interactive Resource Pack texture previews, **Iconographic** tooltip toggle, and **ScaleMe 4.0** Sword Block support
+- **Faster, safer config backups** with optimized compression, automatic pre-restore safety backups, and fixed scheduled auto-backups
+- **Built-in Network Protocol Disconnect protection** (configurable under **Network** in PackCore's settings)
+- **Custom Main Menu improvements** including auto-accepting server resource packs on **Join Hypixel** and a **Replay Viewer** button when Replay Mod is installed
+- **Performance & size optimizations** reducing startup overhead, runtime allocations, and jar size by ~35%
 
 ---
 

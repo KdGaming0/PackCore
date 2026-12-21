@@ -38,7 +38,7 @@
 
   "packcore.midnightconfig.category.resource_packs": "Resource Packs",
   "packcore.midnightconfig.keepPacksAboveServerPackv2": "Keep My Packs Above Server Pack",
-  "packcore.midnightconfig.keepPacksAboveServerPack.tooltipv2": "Keeps resource packs you applied through PackCore above a server's own resource pack (such as Hypixel's), so they win texture conflicts.\nAlways: re-apply this order on every reload/join (works on its own).\nOnly When Applied: reorder only when you apply from PackCore, and leave normal reloads and the resource pack menu alone (relies on another mod to keep it after joining).\nOff: behave like vanilla.",
+  "packcore.midnightconfig.keepPacksAboveServerPackv2.tooltip": "Keeps resource packs you applied through PackCore above a server's own resource pack (such as Hypixel's), so they win texture conflicts.\nAlways: re-apply this order on every reload/join (works on its own).\nOnly When Applied: reorder only when you apply from PackCore, and leave normal reloads and the resource pack menu alone (relies on another mod to keep it after joining).\nOff: behave like vanilla.",
   "packcore.midnightconfig.enum.KeepAboveServerPack.ALWAYS": "Always",
   "packcore.midnightconfig.enum.KeepAboveServerPack.ON_APPLY_ONLY": "Only When Applied",
   "packcore.midnightconfig.enum.KeepAboveServerPack.OFF": "Off",
@@ -63,8 +63,8 @@
   "gui.packcore.button.modmenu": "Mod Menu",
   "gui.packcore.button.replay_viewer": "Replay Viewer",
 
-  "gui.packcore.tooltip.discord": "Join our Discord server (Recommending joining Fluxer instead)",
-  "gui.packcore.tooltip.fluxer": "Join our Fluxer community server (Recommended) (Discord Alternative)",
+  "gui.packcore.tooltip.discord": "Join our Discord server",
+  "gui.packcore.tooltip.fluxer": "Join our Fluxer server",
   "gui.packcore.tooltip.modrinth": "View on Modrinth",
   "gui.packcore.tooltip.github": "View source on GitHub",
   "gui.packcore.tooltip.modpack_config": "Open Configuration menu for the modpack",
@@ -103,11 +103,13 @@
   "gui.packcore.wizard.button.bisect_hosting.tooltip": "Get 25% off Minecraft server hosting with code SBE. You get a discount on any server, and I get a small referral bonus that helps fund development.",
   "gui.packcore.wizard.button.proton_vpn": "Proton VPN — 2 weeks free",
   "gui.packcore.wizard.button.proton_vpn.tooltip": "Get two weeks free Proton VPN and support the project through the referral link.",
-  "gui.packcore.wizard.button.get_help": "Visit Discord",
+  "gui.packcore.wizard.button.get_help": "Discord",
   "gui.packcore.wizard.button.get_help.tooltip": "Join our Discord community to share feedback, say thanks, or get help and support.",
+  "gui.packcore.wizard.button.get_help_fluxer": "Fluxer",
+  "gui.packcore.wizard.button.get_help_fluxer.tooltip": "Join our Fluxer community to share feedback, say thanks, or get help and support.",
 
   "gui.packcore.wizard.welcome.hero_title": "Welcome to SkyBlock Enhanced",
-  "gui.packcore.wizard.welcome.hero_body": "SkyBlock Enhanced is a Hypixel SkyBlock modpack bundling popular SkyBlock mods, performance optimizations, and clean visual tweaks. Walk through these quick steps to customize your setup.",
+  "gui.packcore.wizard.welcome.hero_body": "A pre-configured Hypixel SkyBlock modpack. Including all essential SkyBlock, QOL, and Performance mods for an Enhanced experience. And it pre-configured ready for you to jump straight in and play. But first you need to finish this short setup wizard to pick your preferred settings and resource packs.",
   "gui.packcore.wizard.welcome.support_heading": "Support the Project (Optional)",
   "gui.packcore.wizard.welcome.kofi.title": "Ko-fi",
   "gui.packcore.wizard.welcome.kofi.desc": "Support ongoing development directly with a one-time or monthly tip.",
@@ -122,7 +124,7 @@
   "gui.packcore.wizard.welcome.proton.desc": "Try Proton VPN free for 2 weeks through our referral link.",
   "gui.packcore.wizard.welcome.proton.btn": "Claim 2 Weeks Free",
   "gui.packcore.wizard.welcome.community_title": "Need help or have feedback?",
-  "gui.packcore.wizard.welcome.community_desc": "Join our Discord community for setup help, bug reports, and updates.",
+  "gui.packcore.wizard.welcome.community_desc": "Join our community for setup help, bug reports, and updates.",
 
   "gui.packcore.toast.code_copied.title": "Code copied",
   "gui.packcore.toast.code_copied.message": "%s",
@@ -153,23 +155,23 @@
   "gui.packcore.wizard.performance.list_heading": "Select a Profile",
 
   "gui.packcore.wizard.performance.maxfps.name": "Max FPS",
-  "gui.packcore.wizard.performance.maxfps.desc": "Fastest frame rates for laptops or older hardware.",
-  "gui.packcore.wizard.performance.maxfps.expect": "Cuts render distance, particles, and shadows to squeeze out maximum FPS. Best for integrated graphics, laptops, or competitive high-refresh play.",
+  "gui.packcore.wizard.performance.maxfps.desc": "Lowest visual overhead for laptops or older hardware.",
+  "gui.packcore.wizard.performance.maxfps.expect": "Turns off clouds, smooth lighting, biome blend, and entity shadows, and trims render & simulation distance to 8 chunks with minimal particles. Built to squeeze out the highest possible FPS on integrated graphics or older PCs.",
   "gui.packcore.wizard.performance.maxfps.badge": "Highest FPS",
 
   "gui.packcore.wizard.performance.balanced.name": "Balanced",
-  "gui.packcore.wizard.performance.balanced.desc": "Smooth FPS with clean Fancy visuals.",
-  "gui.packcore.wizard.performance.balanced.expect": "The sweet spot for most PCs: 16-chunk view distance and Fancy graphics while keeping heavy shadows off for consistently high frame rates.",
+  "gui.packcore.wizard.performance.balanced.desc": "Close to vanilla Minecraft defaults with 14-chunk render distance.",
+  "gui.packcore.wizard.performance.balanced.expect": "Keeps vanilla Fancy visuals, clouds, particles, and entity shadows at a 14-chunk render distance, paired with Sodium's performance optimizations for smooth everyday SkyBlock gameplay.",
   "gui.packcore.wizard.performance.balanced.badge": "Recommended",
 
   "gui.packcore.wizard.performance.quality.name": "Quality",
-  "gui.packcore.wizard.performance.quality.desc": "Long view distance and full vanilla detail.",
-  "gui.packcore.wizard.performance.quality.expect": "Pushes view distance to 20 chunks with Fabulous graphics, full particles, and extended entity shadows. Expect slightly lower FPS than Balanced.",
+  "gui.packcore.wizard.performance.quality.desc": "Long 20-chunk view distance and maximum vanilla detail.",
+  "gui.packcore.wizard.performance.quality.expect": "Pushes render distance to 20 chunks with Fabulous graphics, full particles, smooth biome blending, and extended entity visibility (125%). Best for stronger GPUs.",
   "gui.packcore.wizard.performance.quality.badge": "High Detail",
 
   "gui.packcore.wizard.performance.shaders.name": "Shaders",
-  "gui.packcore.wizard.performance.shaders.desc": "Complementary shaders on top of Balanced graphics.",
-  "gui.packcore.wizard.performance.shaders.expect": "Enables Complementary shaders on top of Balanced graphics. Heavier on the GPU — expect lower FPS than non-shader profiles. You can adjust shader quality anytime in Video Settings.",
+  "gui.packcore.wizard.performance.shaders.desc": "Complementary shaders with 16-chunk render distance.",
+  "gui.packcore.wizard.performance.shaders.expect": "Enables Complementary shaders on top of Fancy graphics with 16-chunk render distance and vanilla clouds/shadows off so the shader handles lighting cleanly. Heavier on the GPU — you can tweak shader quality anytime in Video Settings.",
   "gui.packcore.wizard.performance.shaders.badge": "Shaders",
 
   "gui.packcore.wizard.page.tab_design.title": "Tab List Design",
@@ -244,6 +246,13 @@
   "gui.packcore.wizard.confirm.skip_hint": "Click Apply Settings to save your choices, or Skip below to exit without applying.",
   "gui.packcore.wizard.confirm.partial_fail_hint": "Some settings failed (red). Green settings were already applied — click Skip below to skip only the failed ones and continue.",
   "gui.packcore.wizard.button.finish.locked_tooltip": "Click \"Apply Settings\" to apply your selections before finishing.",
+
+  "gui.packcore.wizard.reopen_hint.default": "Reopen this wizard anytime with /packcore wizard",
+  "gui.packcore.wizard.reopen_hint.step": "Change anytime with /packcore wizard %s",
+  "gui.packcore.wizard.reopen_hint.config_packs": "Switch presets anytime via Modpack Configuration or /packcore modpack_config",
+  "gui.packcore.wizard.reopen_hint.main_menu_design": "Change anytime in PackCore Settings → Main Menu or /packcore wizard main_menu_design",
+  "gui.packcore.wizard.reopen_hint.performance": "Change anytime in Video Settings or /packcore wizard performance",
+  "gui.packcore.wizard.reopen_hint.resource_packs": "Change anytime in Options → Resource Packs or /packcore wizard resource_packs",
 
   "gui.packcore.config.title": "Modpack Configuration",
 

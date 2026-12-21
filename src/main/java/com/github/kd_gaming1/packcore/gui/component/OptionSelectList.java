@@ -202,15 +202,6 @@ public class OptionSelectList<T> extends EmptyComponent {
             int textX = ROW_PADDING_X + INDICATOR_WIDTH + INDICATOR_GAP;
             int textWidth = width - textX - ROW_PADDING_X;
 
-            childComponents.add(new ColorComponent(
-                    0, 0, width, height,
-                    isSelected ? GuiColors.ROW_SELECTED : GuiColors.SURFACE_CARD
-            ));
-
-            if (isSelected) {
-                childComponents.add(new ColorComponent(0, 0, INDICATOR_WIDTH, height, GuiColors.INDICATOR_SELECTED));
-            }
-
             TextComponent nameText = new TextComponent(
                     textX, ROW_PADDING_Y,
                     descriptor.name(option),
@@ -240,8 +231,14 @@ public class OptionSelectList<T> extends EmptyComponent {
             int rowWidth = getWidth();
             int rowHeight = getHeight();
 
+            int fillColor = isSelected ? GuiColors.ROW_SELECTED
+                    : isHovered() ? GuiColors.ROW_HOVER
+                    : GuiColors.SURFACE_CARD;
             int borderColor = isSelected ? GuiColors.BORDER_SELECTED : isHovered() ? GuiColors.BORDER_HOVERED : GuiColors.BORDER_IDLE;
-            drawBorder(graphics, rowLeft, rowTop, rowWidth, rowHeight, borderColor);
+            GuiHelper.drawCard(graphics, rowLeft, rowTop, rowWidth, rowHeight, fillColor, borderColor);
+            if (isSelected && rowHeight > 12) {
+                graphics.fill(rowLeft + 4, rowTop + 5, rowLeft + 6, rowTop + rowHeight - 5, GuiColors.INDICATOR_SELECTED);
+            }
 
             for (IComponent component : childComponents) {
                 component.updateParentPosition(rowLeft, rowTop, rowWidth, rowHeight);

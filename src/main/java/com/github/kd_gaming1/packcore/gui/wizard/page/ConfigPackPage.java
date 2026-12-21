@@ -45,10 +45,15 @@ public class ConfigPackPage extends BaseWizardPage {
     private static final int COLOR_HINT = GuiColors.TEXT_HINT;
     private static final int COLOR_DIVIDER = GuiColors.PANEL_DIVIDER;
 
-    private static final String FALLBACK_MARKDOWN = "**Resolution Presets**\n\n"
-            + "Mod HUDs shift depending on your screen size and GUI scale. Presets are included for **1080p, 1440p, and 4K**, "
-            + "and the closest match is applied automatically on first launch.\n\n"
-            + "Your active preset is highlighted on the right. Click another preset if you want to switch.";
+    private static final String FALLBACK_MARKDOWN = "**What are Resolution Presets?**\n\n"
+            + "SkyBlock mods place HUD elements (maps, trackers, timers, and overlays) at fixed screen coordinates. "
+            + "Without matching presets, HUDs can overlap or look too large/small on different monitors.\n\n"
+            + "**How auto-selection works**\n\n"
+            + "On first launch, PackCore detects your monitor resolution and automatically applies the closest preset "
+            + "(**1080p, 1440p, or 4K**) along with a matching GUI scale before Minecraft loads.\n\n"
+            + "**When to switch**\n\n"
+            + "If you play in a smaller window, switched monitors, or want a different layout, click any preset on the right. "
+            + "PackCore will create a safety backup first, close the game, and apply the new preset on your next launch.";
     private static final Path MARKDOWN_PATH = PackCore.PACKCORE_DIR.resolve("markdown").resolve("config_packs.md");
 
     private ConfigPackEntry activePack;

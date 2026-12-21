@@ -303,7 +303,9 @@ public class ExportPage extends BaseConfigPage {
             /*@Override
             public void render(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
             *///?}
-                graphics.fill(getTotalX(), getTotalY(), getTotalX() + getWidth(), getTotalY() + getHeight(), GuiColors.SURFACE_SUBTLE);
+                int x = getTotalX(), y = getTotalY(), w = getWidth(), h = getHeight();
+                GuiHelper.fillChamfered(graphics, x, y, w, h, GuiColors.SURFACE_SUBTLE);
+                GuiHelper.drawChamferedBorder(graphics, x, y, w, h, GuiColors.BORDER_IDLE);
             }
         });
 

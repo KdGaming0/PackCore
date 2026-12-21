@@ -237,8 +237,8 @@ public class ConfigSwitchOverlay extends AbstractComponent {
         int boxTextW = Math.max(40, innerW - 16);
 
         graphics.fill(getTotalX(), getTotalY(), getTotalX() + getWidth(), getTotalY() + getHeight(), GuiColors.OVERLAY_DIM);
-        graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, GuiColors.OVERLAY_BACKGROUND);
-        GuiHelper.drawBorder(graphics, panelX, panelY, panelWidth, panelHeight, GuiColors.OVERLAY_BORDER);
+        GuiHelper.drawWindowShadow(graphics, panelX, panelY, panelWidth, panelHeight);
+        GuiHelper.drawCard(graphics, panelX, panelY, panelWidth, panelHeight, GuiColors.OVERLAY_BACKGROUND, GuiColors.OVERLAY_BORDER);
 
         int currentY = panelY + PADDING;
 
@@ -274,7 +274,7 @@ public class ConfigSwitchOverlay extends AbstractComponent {
             String screenResolution = screenSize.width() + "×" + screenSize.height();
             int mismatchH = lh * 2 + 12;
 
-            graphics.fill(panelX + PADDING, currentY, panelX + panelWidth - PADDING, currentY + mismatchH, GuiColors.WARNING_BACKGROUND);
+            GuiHelper.fillChamfered(graphics, panelX + PADDING, currentY, innerW, mismatchH, GuiColors.WARNING_BACKGROUND);
             //? if >=26.1 {
             graphics.text(font,
                     Component.translatable("gui.packcore.overlay.switch.mismatch.title").getString(),
@@ -296,7 +296,7 @@ public class ConfigSwitchOverlay extends AbstractComponent {
         List<FormattedCharSequence> restartLines = font.split(
                 Component.translatable("gui.packcore.overlay.switch.restart_note"), boxTextW);
         int restartBoxH = restartLines.size() * lineStep + 10;
-        graphics.fill(panelX + PADDING, currentY, panelX + panelWidth - PADDING, currentY + restartBoxH, GuiColors.WARNING_BACKGROUND);
+        GuiHelper.fillChamfered(graphics, panelX + PADDING, currentY, innerW, restartBoxH, GuiColors.WARNING_BACKGROUND);
         int ry = currentY + 5;
         for (FormattedCharSequence line : restartLines) {
             //? if >=26.1 {

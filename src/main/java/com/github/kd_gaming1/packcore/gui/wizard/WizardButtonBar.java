@@ -71,6 +71,7 @@ public class WizardButtonBar extends AbstractComponent {
     private final WizardNavigator navigator;
     private Runnable onFinish;
     private Runnable onSkipFinish;
+    private boolean applySucceeded = false;
 
     private final ButtonWidget backButton;
     private final ButtonWidget skipButton;
@@ -181,8 +182,9 @@ public class WizardButtonBar extends AbstractComponent {
         continueButton.visible = !isLastPage;
         continueButton.active  = !isLastPage;
 
-        skipButton.visible = isLastPage;
-        skipButton.active  = isLastPage;
+        boolean showSkip = isLastPage && !applySucceeded;
+        skipButton.visible = showSkip;
+        skipButton.active  = showSkip;
 
         finishButton.visible = isLastPage;
 
@@ -210,9 +212,13 @@ public class WizardButtonBar extends AbstractComponent {
      * Called by the screen once ConfirmApplyPage reports a successful applying.
      */
     public void setFinishEnabled(boolean enabled) {
+        this.applySucceeded = enabled;
         finishButton.active = enabled;
         finishButton.setTooltip(enabled ? null : Tooltip.create(
                 Component.translatable("gui.packcore.wizard.button.finish.locked_tooltip")));
+        boolean showSkip = navigator.isOnLastPage() && !enabled;
+        skipButton.visible = showSkip;
+        skipButton.active = showSkip;
     }
 
     /** Registers a callback invoked when the user presses Finish. */

@@ -2,7 +2,7 @@
 mod.id = "packcore"
 mod.name = "Pack Core"
 mod.group = "com.github.kd_gaming1"
-mod.version = "6.0.0-alpha.25"
+mod.version = "6.0.0-alpha.30"
 
 deps.fabric_loader = "0.20.1"
 
