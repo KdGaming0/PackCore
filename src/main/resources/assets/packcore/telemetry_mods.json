@@ -1,0 +1,62 @@
+{
+  "mods": [
+    {
+      "modId": "skinlayers3d",
+      "name": "3D Skin Layers",
+      "status": "opt_in",
+      "summary": "Opt-in anonymous crash logs and errors for tr7zw's mods sent to Sentry via TRansition (configured in TRender).",
+      "method": "manual",
+      "instructions": "Only sent if you enable \"Send Stacktraces\" in TRender settings (off by default)."
+    },
+    {
+      "modId": "entityculling",
+      "name": "Entity Culling",
+      "status": "opt_in",
+      "summary": "Opt-in anonymous crash logs and errors for tr7zw's mods sent to Sentry via TRansition (configured in TRender).",
+      "method": "manual",
+      "instructions": "Only sent if you enable \"Send Stacktraces\" in TRender settings (off by default)."
+    },
+    {
+      "modId": "skyocean",
+      "name": "SkyOcean",
+      "status": "opt_out",
+      "summary": "Anonymous Hypixel Pack UUID shared via bundled meowdding-lib (25% chance on Main/Alpha).",
+      "method": "manual",
+      "instructions": "Set \"hypixelPackSharing\" to false in config/meowdding-lib/ (listed as always-active on Modrinth)."
+    },
+    {
+      "modId": "customscoreboard",
+      "name": "Custom Scoreboard",
+      "status": "opt_out",
+      "summary": "Anonymous Hypixel Pack UUID shared via bundled meowdding-lib (25% chance on Main/Alpha). Also accesses external files when selecting a custom background image.",
+      "method": "manual",
+      "instructions": "Set \"hypixelPackSharing\" to false in config/meowdding-lib/ (listed as always-active on Modrinth)."
+    },
+    {
+      "modId": "iconographic",
+      "name": "Iconographic",
+      "status": "opt_out",
+      "summary": "Anonymous Hypixel Pack UUID shared via bundled meowdding-lib (25% chance on Main/Alpha).",
+      "method": "manual",
+      "instructions": "Set \"hypixelPackSharing\" to false in config/meowdding-lib/."
+    },
+    {
+      "modId": "skyblockpv",
+      "name": "SkyBlock Profile Viewer",
+      "status": "no_opt_out",
+      "summary": "Always-active: anonymous Minecraft and SbPv version stored for 7 days. Also bundles meowdding-lib's Hypixel Pack UUID sharing (set \"hypixelPackSharing\" to false in config/meowdding-lib/)."
+    },
+    {
+      "modId": "odin",
+      "name": "Odin",
+      "status": "no_opt_out",
+      "summary": "Always-active: launch statistics made up of your player username and mod version."
+    },
+    {
+      "modId": "sbo",
+      "name": "Skyblock Overhaul (SBO)",
+      "status": "no_opt_out",
+      "summary": "Always-active: online player count (mod version + salted one-way hashed IP deleted after a few minutes). Optional: Burrows per Hour, Burrow spots, Global Achievements."
+    }
+  ]
+}

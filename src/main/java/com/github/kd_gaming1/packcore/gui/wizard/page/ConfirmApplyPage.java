@@ -11,6 +11,7 @@ import com.github.kd_gaming1.packcore.gui.wizard.WizardNavigator;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardStep;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardVersionStore;
+import com.github.kd_gaming1.packcore.telemetry.TelemetryClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -174,6 +175,7 @@ public class ConfirmApplyPage extends BaseWizardPage {
         applyCompleted = !anyError;
         if (!anyError) {
             applyButton.active = false;
+            TelemetryClient.sendWizardSummaryAsync(state);
             if (onApplySucceeded != null) onApplySucceeded.run();
         } else {
             globalErrorMessage = Component.translatable("gui.packcore.wizard.confirm.partial_fail_hint");

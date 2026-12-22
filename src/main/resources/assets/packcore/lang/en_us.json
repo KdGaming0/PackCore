@@ -3,9 +3,9 @@
 
   "gui.packcore.recommended": "Recommended",
 
-  "packcore.midnightconfig.category.toast": "Notifications",
-  "packcore.midnightconfig.category.menu": "Main Menu",
-  "packcore.midnightconfig.category.backup": "Automatic Backups",
+  "packcore.midnightconfig.category.general": "General",
+  "packcore.midnightconfig.category.performance": "Performance & Network",
+  "packcore.midnightconfig.category.telemetry": "Telemetry & Privacy",
   "packcore.midnightconfig.category.meta": "Internal",
 
   "packcore.midnightconfig.showRamWarningToast": "Low RAM Warning",
@@ -36,28 +36,29 @@
   "packcore.midnightconfig.autoBackupIntervalDays": "Backup Interval (days)",
   "packcore.midnightconfig.autoBackupIntervalDays.tooltip": "How many days must pass before a new automatic backup is triggered (1–90).",
 
-  "packcore.midnightconfig.category.resource_packs": "Resource Packs",
   "packcore.midnightconfig.keepPacksAboveServerPackv2": "Keep My Packs Above Server Pack",
   "packcore.midnightconfig.keepPacksAboveServerPackv2.tooltip": "Keeps resource packs you applied through PackCore above a server's own resource pack (such as Hypixel's), so they win texture conflicts.\nAlways: re-apply this order on every reload/join (works on its own).\nOnly When Applied: reorder only when you apply from PackCore, and leave normal reloads and the resource pack menu alone (relies on another mod to keep it after joining).\nOff: behave like vanilla.",
   "packcore.midnightconfig.enum.KeepAboveServerPack.ALWAYS": "Always",
   "packcore.midnightconfig.enum.KeepAboveServerPack.ON_APPLY_ONLY": "Only When Applied",
   "packcore.midnightconfig.enum.KeepAboveServerPack.OFF": "Off",
 
-  "packcore.midnightconfig.category.network": "Network",
   "packcore.midnightconfig.preventNetworkProtocolDisconnect": "Prevent Network Protocol Disconnects",
   "packcore.midnightconfig.preventNetworkProtocolDisconnect.tooltip": "Prevents Minecraft from disconnecting you with a Network Protocol Error when a server sends an invalid packet (inspired by Network-Protocol-Disconnect by Mobilelize). Automatically backs off if the standalone netprodis mod is installed.",
   "packcore.midnightconfig.logSuppressedPacketErrors": "Log Suppressed Packet Errors",
   "packcore.midnightconfig.logSuppressedPacketErrors.tooltip": "Writes suppressed packet errors to the log.",
 
-  "packcore.midnightconfig.category.performance": "Performance",
   "packcore.midnightconfig.cacheComponentStrings": "Cache Text Component Strings",
   "packcore.midnightconfig.cacheComponentStrings.tooltip": "Caches Component.getString() results for immutable literal text trees to reduce memory allocations and GC pressure when many SkyBlock mods read the same holograms, lore, scoreboard, and chat lines.",
   "packcore.midnightconfig.cacheUserProperties": "Per-Tick User Properties Cache",
   "packcore.midnightconfig.cacheUserProperties.tooltip": "Caches Minecraft.userProperties() once per client tick to eliminate repeated allocations from mods that modify user properties (such as NoChatRestrictions) while still picking up any config changes immediately.",
 
-  "packcore.midnightconfig.category.advanced": "Advanced",
   "packcore.midnightconfig.enableDebugCommands": "Enable Debug Commands",
   "packcore.midnightconfig.enableDebugCommands.tooltip": "Allows using developer testing commands such as /packcore wizard all and /packcore crashtest.",
+
+  "packcore.midnightconfig.telemetryEnabled": "Usage & Setup Telemetry",
+  "packcore.midnightconfig.telemetryEnabled.tooltip": "Shares your Minecraft, modpack, and PackCore versions, your wizard choices (including selected resource packs), and mod, resource pack, and shader pack changes from the default pack setup when you finish the wizard and on game startup.",
+  "packcore.midnightconfig.activeUserCountEnabled": "Active User Count",
+  "packcore.midnightconfig.activeUserCountEnabled.tooltip": "Includes a salted one-way SHA-256 hash of your account UUID on startup and exit to count active players accurately across reinstalls. Only sent when Usage & Setup Telemetry is enabled.",
 
   "gui.packcore.button.join_hypixel": "Join Hypixel",
   "gui.packcore.button.modmenu": "Mod Menu",
@@ -366,5 +367,20 @@
   "gui.packcore.toast.export.failed.title": "Export Failed",
   "gui.packcore.toast.export.failed.message": "Could not export config pack. Check logs for details.",
   "gui.packcore.toast.ram.title": "Low Memory Warning",
-  "gui.packcore.toast.ram.message": "Allocate 3GB+ RAM for best performance."
+  "gui.packcore.toast.ram.message": "Allocate 3GB+ RAM for best performance.",
+  "gui.packcore.wizard.page.telemetry.title": "Telemetry & Privacy",
+  "gui.packcore.wizard.telemetry.intro": "Anonymous stats help us see what settings players prefer, fix issues, and improve future updates. Nothing is sent until you finish this wizard, and you can change these anytime in PackCore's config.",
+  "gui.packcore.wizard.telemetry.packcore_heading": "PackCore Telemetry (Opt-out)",
+  "gui.packcore.wizard.telemetry.usage.title": "Usage & Setup Telemetry",
+  "gui.packcore.wizard.telemetry.usage.desc": "Shares your Minecraft, modpack, and PackCore versions, your wizard choices (including selected resource packs), and changes from the default pack setup (removed defaults or added extra mods, resource packs, and shaders) when you finish the wizard. Helps us pick better defaults and see what features matter most.",
+  "gui.packcore.wizard.telemetry.active_user.title": "Active User Count",
+  "gui.packcore.wizard.telemetry.active_user.desc": "Sends an anonymous UUID on startup and exit to help us estimate our user base size. Requires Usage & Setup Telemetry to be enabled. Never sends your username, login token, or server addresses.",
+  "gui.packcore.wizard.telemetry.other_optional_heading": "Other Installed Mods (Opt-in / Opt-out)",
+  "gui.packcore.wizard.telemetry.always_active_heading": "Other Installed Mods (Always Active)",
+  "gui.packcore.wizard.telemetry.badge.opt_in": "Opt-in",
+  "gui.packcore.wizard.telemetry.badge.opt_out": "Opt-out",
+  "gui.packcore.wizard.telemetry.badge.always_active": "Always active",
+  "gui.packcore.wizard.telemetry.status.on": "Enabled",
+  "gui.packcore.wizard.telemetry.status.off": "Disabled",
+  "gui.packcore.wizard.telemetry.footnote": "Technical note: the active-user identifier is a salted one-way SHA-256 hash of your account UUID, so your raw UUID is never transmitted. PackCore never reads or sends your username, login token, or custom server addresses, and does not log IP addresses. Third-party mod disclosures are based on Modrinth and bundled mod configs."
 }

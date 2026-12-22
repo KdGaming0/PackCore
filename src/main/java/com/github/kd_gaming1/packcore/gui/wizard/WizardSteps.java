@@ -11,6 +11,7 @@ import com.github.kd_gaming1.packcore.gui.wizard.page.StorageDesignStep;
 import com.github.kd_gaming1.packcore.gui.wizard.page.SupportWelcomeStep;
 import com.github.kd_gaming1.packcore.gui.wizard.page.SwordBlockStep;
 import com.github.kd_gaming1.packcore.gui.wizard.page.TabDesignStep;
+import com.github.kd_gaming1.packcore.gui.wizard.page.TelemetryStep;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public final class WizardSteps {
 
     private static final List<WizardStep> ALL = List.of(
             new SupportWelcomeStep(),
+            new TelemetryStep(),
             new ConfigPackStep(),
             new MainMenuDesignStep(),
             new PerformanceStep(),

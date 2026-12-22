@@ -10,6 +10,7 @@ import com.github.kd_gaming1.packcore.gui.wizard.WizardSteps;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardVersionStore;
 import com.github.kd_gaming1.packcore.migration.ConfigMigrationRunner;
 import com.github.kd_gaming1.packcore.playtime.PlaytimeTracker;
+import com.github.kd_gaming1.packcore.telemetry.TelemetryClient;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
 import com.github.kd_gaming1.packcore.util.RamWarningHelper;
 import com.github.kd_gaming1.packcore.util.diagnostics.DiagnosticsCollector;
@@ -93,6 +94,7 @@ public class PackCore implements ClientModInitializer {
 
             // All mods' configs are initialized by now — safe to force one-shot cross-mod config changes.
             ConfigMigrationRunner.run();
+            TelemetryClient.sendSessionStartAsync();
 
             if (isVanillaTitleScreen(client.gui.screen())
                     && PackCoreConfig.menuStyle != PackCoreConfig.MenuStyle.MINIMAL) {
@@ -100,7 +102,10 @@ public class PackCore implements ClientModInitializer {
             }
         });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> PlaytimeTracker.onSessionEnd());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            PlaytimeTracker.onSessionEnd();
+            TelemetryClient.sendSessionEnd();
+        });
     }
 
     private static boolean isVanillaTitleScreen(Screen screen) {

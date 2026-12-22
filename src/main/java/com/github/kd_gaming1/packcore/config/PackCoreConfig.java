@@ -4,35 +4,31 @@ import eu.midnightdust.lib.config.MidnightConfig;
 
 public class PackCoreConfig extends MidnightConfig {
 
-    public static final String MENU = "menu";
-    public static final String BACKUP = "backup";
-    public static final String TOAST = "toast";
-    public static final String RESOURCE_PACKS = "resource_packs";
-    public static final String NETWORK = "network";
+    public static final String GENERAL = "general";
     public static final String PERFORMANCE = "performance";
-    public static final String ADVANCED = "advanced";
+    public static final String TELEMETRY = "telemetry";
     public static final String META = "meta";
 
-    // ── Toast ─────────────────────────────────────────────────────────────────
+    // ── General: Notifications ────────────────────────────────────────────────
 
-    @Entry(category = TOAST)
+    @Entry(category = GENERAL)
     public static boolean showRamWarningToast = true;
 
-    @Entry(category = TOAST)
+    @Entry(category = GENERAL)
     public static boolean showUpdateToast = true;
 
-    @Entry(category = TOAST)
+    @Entry(category = GENERAL)
     public static boolean showBetaUpdateNotifications = false;
 
-    @Entry(category = TOAST)
+    @Entry(category = GENERAL)
     public static boolean showBackupToast = true;
 
-    // ── Menu ──────────────────────────────────────────────────────────────────
+    // ── General: Main Menu ────────────────────────────────────────────────────
 
-    @Entry(category = MENU)
+    @Entry(category = GENERAL)
     public static MenuStyle menuStyle = MenuStyle.MODERN_MINIMAL;
 
-    @Entry(category = MENU)
+    @Entry(category = GENERAL)
     public static String serverAddressForQuickJoinButton = "mc.hypixel.net";
 
     public enum MenuStyle {
@@ -41,17 +37,17 @@ public class PackCoreConfig extends MidnightConfig {
         MINIMAL
     }
 
-    // ── Backup ────────────────────────────────────────────────────────────────
+    // ── General: Backups ──────────────────────────────────────────────────────
 
-    @Entry(category = BACKUP)
+    @Entry(category = GENERAL)
     public static boolean autoBackupEnabled = true;
 
-    @Entry(category = BACKUP, min = 1, max = 90)
+    @Entry(category = GENERAL, min = 1, max = 90)
     public static int autoBackupIntervalDays = 3;
 
-    // ── Resource packs ──────────────────────────────────────────────────────────
+    // ── General: Resource Packs ───────────────────────────────────────────────
 
-    @Entry(category = RESOURCE_PACKS)
+    @Entry(category = GENERAL)
     public static KeepAboveServerPack keepPacksAboveServerPackv2 = KeepAboveServerPack.ON_APPLY_ONLY;
 
     /**
@@ -72,18 +68,10 @@ public class PackCoreConfig extends MidnightConfig {
      * last). {@code PackRepositoryMixin} moves these above the server pack.
      */
     @Hidden
-    @Entry(category = RESOURCE_PACKS)
+    @Entry(category = META)
     public static String packsAboveServer = "";
 
-    // ── Network ───────────────────────────────────────────────────────────────
-
-    @Entry(category = NETWORK)
-    public static boolean preventNetworkProtocolDisconnect = true;
-
-    @Entry(category = NETWORK)
-    public static boolean logSuppressedPacketErrors = true;
-
-    // ── Performance ───────────────────────────────────────────────────────────
+    // ── Performance & Network ─────────────────────────────────────────────────
 
     @Entry(category = PERFORMANCE)
     public static boolean cacheComponentStrings = true;
@@ -91,10 +79,22 @@ public class PackCoreConfig extends MidnightConfig {
     @Entry(category = PERFORMANCE)
     public static boolean cacheUserProperties = true;
 
-    // ── Advanced ──────────────────────────────────────────────────────────────
+    @Entry(category = PERFORMANCE)
+    public static boolean preventNetworkProtocolDisconnect = true;
 
-    @Entry(category = ADVANCED)
+    @Entry(category = PERFORMANCE)
+    public static boolean logSuppressedPacketErrors = true;
+
+    @Entry(category = PERFORMANCE)
     public static boolean enableDebugCommands = false;
+
+    // ── Telemetry & Privacy ───────────────────────────────────────────────────
+
+    @Entry(category = TELEMETRY)
+    public static boolean telemetryEnabled = true;
+
+    @Entry(category = TELEMETRY)
+    public static boolean activeUserCountEnabled = true;
 
     // ── Meta (hidden) ─────────────────────────────────────────────────────────
 

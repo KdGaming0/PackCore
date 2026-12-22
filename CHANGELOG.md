@@ -1,4 +1,4 @@
-## v6.0.0 (WIP)
+## v6.0.0
 
 ### Improvements
 - Redesigned the Modpack Configuration menu (`ConfigScreen`) into a centered window with a unified top navigation bar, Left → Right preset browsing, async config export with duplicate-name warnings, and clearer apply/restore confirmation dialogs.
@@ -9,8 +9,9 @@
 - Added an automatic safety backup before restoring a backup so you can always undo a restore.
 - Reduced mod jar size by ~35% (23 MB → 15 MB) by optimizing panoramas and background textures while keeping preview images crisp.
 - Improved startup speed and lowered CPU, memory, and menu rendering overhead across the mod.
-- Added built-in protection against "Network Protocol Error" disconnects (configurable under **Network** in PackCore's settings; inspired by Network-Protocol-Disconnect by Mobilelize).
+- Added built-in protection against "Network Protocol Error" disconnects (configurable under **Performance & Network** in PackCore's settings; inspired by Network-Protocol-Disconnect by Mobilelize).
 - Added a **Replay Viewer** button to the custom main menu when Replay Mod is installed.
+- Added a **Telemetry & Privacy** step to the Welcome Wizard with separate opt-out toggles for usage & setup telemetry and active user counting, plus transparency cards for installed third-party mods.
 
 ### Changes
 - Removed wizard pages and integrations for mods no longer in SkyBlock Enhanced 6.0 (ScamScreener, Ping Offset Miner, Caxton, MoreCulling, and Enhanced Chat), while keeping Bobby compatibility fixes.

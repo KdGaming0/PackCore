@@ -32,8 +32,9 @@ It helps you get the right settings quickly, keeps your configs organized, and m
 - **Redesigned Config Management screen** (`Presets`, `Backups`, `Export`, `Import`) in a centered window with async export, duplicate-name warnings, and clearer apply/restore confirmations
 - **Redesigned Welcome Wizard** with aligned step progress, side-by-side Performance profile previews, interactive Resource Pack texture previews, **Iconographic** tooltip toggle, and **ScaleMe 4.0** Sword Block support
 - **Faster, safer config backups** with optimized compression, automatic pre-restore safety backups, and fixed scheduled auto-backups
-- **Built-in Network Protocol Disconnect protection** (configurable under **Network** in PackCore's settings)
+- **Built-in Network Protocol Disconnect protection** (configurable under **Performance & Network** in PackCore's settings)
 - **Custom Main Menu improvements** including auto-accepting server resource packs on **Join Hypixel** and a **Replay Viewer** button when Replay Mod is installed
+- **Opt-out Telemetry & Privacy controls** in the Welcome Wizard and PackCore settings, with transparency disclosures for installed third-party mods
 - **Performance & size optimizations** reducing startup overhead, runtime allocations, and jar size by ~35%
 
 ---
@@ -53,6 +54,17 @@ It helps you get the right settings quickly, keeps your configs organized, and m
 ![Import Screen](https://cdn.modrinth.com/data/cached_images/40ca70bdd1837feee1f475485779a0d5c448161c.png)
 
 </details>
+---
+
+## Telemetry & Privacy
+
+PackCore includes **opt-out** telemetry (enabled by default, sent to `https://telemetry.kdhub.dev`) that can be turned off in the Welcome Wizard or in PackCore's settings under **Telemetry & Privacy**. Nothing is sent until you finish the Welcome Wizard.
+
+- **Usage & Setup Telemetry** (opt-out): sends your Minecraft, modpack, and PackCore versions, your Welcome Wizard choices (including selected resource packs), and added/removed mod, resource pack, and shader pack changes compared against the base modpack.
+- **Active User Count** (separate opt-out): sends a salted one-way SHA-256 hash of your Minecraft account UUID on game startup and exit to count unique/active players accurately across reinstalls. Only sent when Usage & Setup Telemetry is also enabled.
+
+PackCore never reads or sends your Minecraft username, login/session token, raw UUID, custom server addresses, or IP address.
+
 ---
 
 ## Quick Commands (Optional)
