@@ -27,9 +27,47 @@ public record TelemetryPayload(
         List<String> addedResourcePacks,
         List<String> disabledBaseShaders,
         List<String> addedShaders,
-        long timestampEpochMs
+        long timestampEpochMs,
+        @Nullable String previousMinecraftVersion,
+        @Nullable String previousModpackVersion,
+        @Nullable String previousPackcoreVersion
 ) {
+    public TelemetryPayload(
+            String event,
+            String minecraftVersion,
+            String modpackVersion,
+            String packcoreVersion,
+            @Nullable String userId,
+            Map<String, Object> wizardChoices,
+            List<String> disabledBaseMods,
+            List<String> addedMods,
+            List<String> disabledBaseResourcePacks,
+            List<String> addedResourcePacks,
+            List<String> disabledBaseShaders,
+            List<String> addedShaders,
+            long timestampEpochMs
+    ) {
+        this(
+                event,
+                minecraftVersion,
+                modpackVersion,
+                packcoreVersion,
+                userId,
+                wizardChoices,
+                disabledBaseMods,
+                addedMods,
+                disabledBaseResourcePacks,
+                addedResourcePacks,
+                disabledBaseShaders,
+                addedShaders,
+                timestampEpochMs,
+                null,
+                null,
+                null
+        );
+    }
     public static final String EVENT_WIZARD = "wizard";
+    public static final String EVENT_CONTENT_UPDATE = "content_update";
     public static final String EVENT_SESSION_START = "session_start";
     public static final String EVENT_SESSION_END = "session_end";
 
@@ -57,6 +95,9 @@ public record TelemetryPayload(
         if (userId != null && !userId.isBlank()) {
             root.addProperty("user_id", userId);
         }
+        putIfPresent(root, "previous_minecraft_version", previousMinecraftVersion);
+        putIfPresent(root, "previous_modpack_version", previousModpackVersion);
+        putIfPresent(root, "previous_packcore_version", previousPackcoreVersion);
 
         JsonObject choicesObj = new JsonObject();
         for (Map.Entry<String, Object> entry : wizardChoices.entrySet()) {
@@ -86,6 +127,12 @@ public record TelemetryPayload(
         root.add("added_shaders", toJsonArray(addedShaders));
 
         return GSON.toJson(root);
+    }
+
+    private static void putIfPresent(JsonObject root, String key, @Nullable String value) {
+        if (value != null && !value.isBlank()) {
+            root.addProperty(key, value);
+        }
     }
 
     private static JsonArray toJsonArray(List<String> values) {

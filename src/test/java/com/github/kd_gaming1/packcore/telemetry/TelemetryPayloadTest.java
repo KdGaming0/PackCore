@@ -65,4 +65,57 @@ class TelemetryPayloadTest {
         assertEquals("session_start", obj.get("event").getAsString());
         assertEquals("abc123", obj.get("user_id").getAsString());
     }
+
+    @Test
+    void serializesContentUpdateEvent() {
+        TelemetryPayload payload = new TelemetryPayload(
+                TelemetryPayload.EVENT_CONTENT_UPDATE,
+                "26.3",
+                "6.0.1",
+                "6.0.1",
+                null,
+                Map.of(),
+                List.of(),
+                List.of("sodium"),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of("BSL.zip"),
+                1700000000000L
+        );
+        JsonObject obj = JsonParser.parseString(payload.toJson()).getAsJsonObject();
+        assertEquals("content_update", obj.get("event").getAsString());
+        assertFalse(obj.has("user_id"));
+        assertFalse(obj.has("previous_minecraft_version"));
+        assertFalse(obj.has("previous_modpack_version"));
+        assertFalse(obj.has("previous_packcore_version"));
+        assertEquals("sodium", obj.getAsJsonArray("added_mods").get(0).getAsString());
+        assertEquals("BSL.zip", obj.getAsJsonArray("added_shaders").get(0).getAsString());
+    }
+
+    @Test
+    void serializesPreviousVersionsWhenProvided() {
+        TelemetryPayload payload = new TelemetryPayload(
+                TelemetryPayload.EVENT_CONTENT_UPDATE,
+                "26.3",
+                "6.0.1",
+                "6.0.1",
+                null,
+                Map.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                1700000000000L,
+                "26.2",
+                "6.0.0",
+                "6.0.0"
+        );
+        JsonObject obj = JsonParser.parseString(payload.toJson()).getAsJsonObject();
+        assertEquals("26.2", obj.get("previous_minecraft_version").getAsString());
+        assertEquals("6.0.0", obj.get("previous_modpack_version").getAsString());
+        assertEquals("6.0.0", obj.get("previous_packcore_version").getAsString());
+    }
 }

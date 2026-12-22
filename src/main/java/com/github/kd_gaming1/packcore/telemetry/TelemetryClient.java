@@ -46,6 +46,7 @@ public final class TelemetryClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(2);
     private static final String BUNDLED_CATALOG = "assets/packcore/telemetry_mods.json";
+    private static final Path STATE_FILE = PackCore.PACKCORE_DIR.resolve("telemetry_state.json");
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(TIMEOUT)
             .build();
@@ -80,18 +81,52 @@ public final class TelemetryClient {
 
     /** Sends the wizard summary payload asynchronously if telemetry is enabled and configured. */
     public static void sendWizardSummaryAsync(@Nullable WizardState state) {
-        sendEventAsync(TelemetryPayload.EVENT_WIZARD, extractWizardChoices(state), true);
+        if (!PackCoreConfig.telemetryEnabled) {
+            return;
+        }
+        String userId = PackCoreConfig.activeUserCountEnabled ? deriveActiveUserId() : null;
+        Map<String, Object> choices = extractWizardChoices(state);
+
+        Thread.startVirtualThread(() -> {
+            TelemetryPayload payload = buildPayload(TelemetryPayload.EVENT_WIZARD, userId, choices, true, null);
+            if (postPayload(TELEMETRY_ENDPOINT, payload, TIMEOUT)) {
+                TelemetrySnapshotStore.save(STATE_FILE, TelemetrySnapshotStore.SnapshotState.fromPayload(payload));
+            }
+        });
     }
 
     /**
-     * Sends a startup payload asynchronously (versions, optional active-user ID, and mod diff)
-     * once the user has completed the wizard at least once.
+     * Sends a lightweight startup event (for active-user tracking) and only sends a
+     * {@code content_update} event when versions or mod/resource-pack/shader diffs have changed
+     * since the last successfully sent snapshot.
      */
     public static void sendSessionStartAsync() {
-        if (!WizardVersionStore.fileExists()) {
+        if (!WizardVersionStore.fileExists() || !PackCoreConfig.telemetryEnabled) {
             return;
         }
-        sendEventAsync(TelemetryPayload.EVENT_SESSION_START, Map.of(), true);
+        String userId = PackCoreConfig.activeUserCountEnabled ? deriveActiveUserId() : null;
+
+        Thread.startVirtualThread(() -> {
+            TelemetryPayload sessionStart = buildPayload(TelemetryPayload.EVENT_SESSION_START, userId, Map.of(), false, null);
+            postPayload(TELEMETRY_ENDPOINT, sessionStart, TIMEOUT);
+
+            TelemetrySnapshotStore.SnapshotState previous = TelemetrySnapshotStore.load(STATE_FILE);
+            TelemetryPayload contentUpdate = buildPayload(TelemetryPayload.EVENT_CONTENT_UPDATE, userId, Map.of(), true, previous);
+            String currentHash = TelemetrySnapshotStore.computeHash(contentUpdate);
+            String previousHash = previous != null ? previous.snapshotHash() : null;
+            if (TelemetrySnapshotStore.hasChanged(previousHash, currentHash)
+                    && postPayload(TELEMETRY_ENDPOINT, contentUpdate, TIMEOUT)) {
+                TelemetrySnapshotStore.save(
+                        STATE_FILE,
+                        new TelemetrySnapshotStore.SnapshotState(
+                                currentHash,
+                                contentUpdate.minecraftVersion(),
+                                contentUpdate.modpackVersion(),
+                                contentUpdate.packcoreVersion()
+                        )
+                );
+            }
+        });
     }
 
     /**
@@ -106,21 +141,7 @@ public final class TelemetryClient {
         if (userId == null) {
             return;
         }
-        postPayload(TELEMETRY_ENDPOINT, buildPayload(TelemetryPayload.EVENT_SESSION_END, userId, Map.of(), false), SHUTDOWN_TIMEOUT);
-    }
-
-    private static void sendEventAsync(String event, Map<String, Object> choices, boolean includeModDiff) {
-        if (!PackCoreConfig.telemetryEnabled) {
-            return;
-        }
-
-        // Capture identity strictly when activeUserCountEnabled is true; never read UUID when false.
-        String userId = PackCoreConfig.activeUserCountEnabled ? deriveActiveUserId() : null;
-
-        Thread.startVirtualThread(() -> {
-            TelemetryPayload payload = buildPayload(event, userId, choices, includeModDiff);
-            postPayload(TELEMETRY_ENDPOINT, payload, TIMEOUT);
-        });
+        postPayload(TELEMETRY_ENDPOINT, buildPayload(TelemetryPayload.EVENT_SESSION_END, userId, Map.of(), false, null), SHUTDOWN_TIMEOUT);
     }
 
     private static @Nullable String deriveActiveUserId() {
@@ -138,7 +159,8 @@ public final class TelemetryClient {
             String event,
             @Nullable String userId,
             Map<String, Object> choices,
-            boolean includeModDiff
+            boolean includeModDiff,
+            TelemetrySnapshotStore.@Nullable SnapshotState previous
     ) {
         List<String> disabledBaseMods = List.of();
         List<String> addedMods = List.of();
@@ -193,11 +215,14 @@ public final class TelemetryClient {
                 addedResourcePacks,
                 disabledBaseShaders,
                 addedShaders,
-                System.currentTimeMillis()
+                System.currentTimeMillis(),
+                previous != null ? previous.minecraftVersion() : null,
+                previous != null ? previous.modpackVersion() : null,
+                previous != null ? previous.packcoreVersion() : null
         );
     }
 
-    private static void postPayload(URI endpointUri, TelemetryPayload payload, Duration timeout) {
+    private static boolean postPayload(URI endpointUri, TelemetryPayload payload, Duration timeout) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(endpointUri)
@@ -207,9 +232,12 @@ public final class TelemetryClient {
                     .build();
 
             HttpResponse<Void> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.discarding());
-            LOGGER.debug("Telemetry sent (event={}, status={})", payload.event(), response.statusCode());
+            int status = response.statusCode();
+            LOGGER.debug("Telemetry sent (event={}, status={})", payload.event(), status);
+            return status >= 200 && status < 300;
         } catch (Exception e) {
             LOGGER.warn("Failed to send telemetry payload (event={}): {}", payload.event(), e.getMessage());
+            return false;
         }
     }
 

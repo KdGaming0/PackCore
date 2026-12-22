@@ -1,3 +1,8 @@
+## v6.0.1
+
+### Fixes
+- Fixed telemetry data not sending correctly.
+
 ## v6.0.0
 
 ### Improvements
