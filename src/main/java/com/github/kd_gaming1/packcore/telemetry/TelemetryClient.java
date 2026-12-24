@@ -2,16 +2,8 @@ package com.github.kd_gaming1.packcore.telemetry;
 
 import com.github.kd_gaming1.packcore.PackCore;
 import com.github.kd_gaming1.packcore.config.PackCoreConfig;
-import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardVersionStore;
-import com.github.kd_gaming1.packcore.gui.wizard.page.DungeonRoutesPage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.IconographicPage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.ItemBackgroundPage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.MainMenuDesignPage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.PerformancePage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.StorageDesignPage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.SwordBlockPage;
-import com.github.kd_gaming1.packcore.gui.wizard.page.TabDesignPage;
+import com.github.kd_gaming1.packcore.integration.CurrentSettings;
 import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -24,32 +16,51 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.LinkedHashMap;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 /**
- * Thin Minecraft-facing wrapper that builds and posts telemetry payloads to PackCore's own server.
+ * Thin Minecraft-facing wrapper that builds and posts telemetry reports to PackCore's own server.
  *
- * <p>Uses Java's built-in {@link HttpClient} with no external dependencies. Sends zero requests
- * when {@link PackCoreConfig#telemetryEnabled} is {@code false}.
+ * <p>Uses Java's built-in {@link HttpClient} with no external dependencies. The two toggles are
+ * independent: {@link PackCoreConfig#telemetryEnabled} covers the setup report, and
+ * {@link PackCoreConfig#activeUserCountEnabled} covers the presence and session signals.
  */
 public final class TelemetryClient {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("PackCore/Telemetry");
-    private static final URI TELEMETRY_ENDPOINT = URI.create("https://telemetry.kdhub.dev");
+    private static final URI ENDPOINT = URI.create("https://telemetry.kdhub.dev/v2/event");
+    /** The server counts a session as live for 20 minutes after each signal. */
+    private static final int SIGNAL_MINUTES = 15;
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(2);
     private static final String BUNDLED_CATALOG = "assets/packcore/telemetry_mods.json";
-    private static final Path STATE_FILE = PackCore.PACKCORE_DIR.resolve("telemetry_state.json");
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(TIMEOUT)
             .build();
+
+    private static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor(
+            Thread.ofPlatform().name("PackCore telemetry").daemon(true).factory());
+    /** Random and new for every game start. */
+    private static final String SESSION_ID = UUID.randomUUID().toString();
+
+    private static final AtomicBoolean signalsStarted = new AtomicBoolean();
+    private static volatile boolean sessionOpened;
+    /** Only touched by the worker thread. */
+    private static @Nullable LocalDate presenceSentFor;
 
     private TelemetryClient() {}
 
@@ -79,69 +90,195 @@ public final class TelemetryClient {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    /** Sends the wizard summary payload asynchronously if telemetry is enabled and configured. */
-    public static void sendWizardSummaryAsync(@Nullable WizardState state) {
-        if (!PackCoreConfig.telemetryEnabled) {
+    /** Starts the play signals and sends the setup report if needed. Call on the client thread. */
+    public static void onClientStarted() {
+        start();
+    }
+
+    /** New players have sent nothing until now, and any player may just have changed settings. */
+    public static void onWizardApplied() {
+        start();
+    }
+
+    private static void start() {
+        if (!mayConnect()) {
             return;
         }
-        String userId = PackCoreConfig.activeUserCountEnabled ? deriveActiveUserId() : null;
-        Map<String, Object> choices = extractWizardChoices(state);
-
-        Thread.startVirtualThread(() -> {
-            TelemetryPayload payload = buildPayload(TelemetryPayload.EVENT_WIZARD, userId, choices, true, null);
-            if (postPayload(TELEMETRY_ENDPOINT, payload, TIMEOUT)) {
-                TelemetrySnapshotStore.save(STATE_FILE, TelemetrySnapshotStore.SnapshotState.fromPayload(payload));
-            }
-        });
+        if (maySendSetup()) {
+            sendProfileAsync();
+        }
+        // Runs even while counting is off: each signal checks the toggle, so turning it on needs no restart.
+        if (signalsStarted.compareAndSet(false, true)) {
+            WORKER.scheduleWithFixedDelay(TelemetryClient::signalPlaying, 0, SIGNAL_MINUTES, TimeUnit.MINUTES);
+        } else {
+            WORKER.execute(TelemetryClient::signalPlaying);
+        }
     }
 
     /**
-     * Sends a lightweight startup event (for active-user tracking) and only sends a
-     * {@code content_update} event when versions or mod/resource-pack/shader diffs have changed
-     * since the last successfully sent snapshot.
+     * Tells the server the game has closed. Runs on its own thread so closing the game never waits
+     * for the network; the thread is not a daemon, so the process stays until it is sent or times out.
      */
-    public static void sendSessionStartAsync() {
-        if (!WizardVersionStore.fileExists() || !PackCoreConfig.telemetryEnabled) {
+    public static void onClientStopping() {
+        WORKER.shutdownNow();
+        if (!sessionOpened || !mayCount()) {
             return;
         }
-        String userId = PackCoreConfig.activeUserCountEnabled ? deriveActiveUserId() : null;
-
-        Thread.startVirtualThread(() -> {
-            TelemetryPayload sessionStart = buildPayload(TelemetryPayload.EVENT_SESSION_START, userId, Map.of(), false, null);
-            postPayload(TELEMETRY_ENDPOINT, sessionStart, TIMEOUT);
-
-            TelemetrySnapshotStore.SnapshotState previous = TelemetrySnapshotStore.load(STATE_FILE);
-            TelemetryPayload contentUpdate = buildPayload(TelemetryPayload.EVENT_CONTENT_UPDATE, userId, Map.of(), true, previous);
-            String currentHash = TelemetrySnapshotStore.computeHash(contentUpdate);
-            String previousHash = previous != null ? previous.snapshotHash() : null;
-            if (TelemetrySnapshotStore.hasChanged(previousHash, currentHash)
-                    && postPayload(TELEMETRY_ENDPOINT, contentUpdate, TIMEOUT)) {
-                TelemetrySnapshotStore.save(
-                        STATE_FILE,
-                        new TelemetrySnapshotStore.SnapshotState(
-                                currentHash,
-                                contentUpdate.minecraftVersion(),
-                                contentUpdate.modpackVersion(),
-                                contentUpdate.packcoreVersion()
-                        )
-                );
-            }
-        });
+        Thread.ofPlatform().name("PackCore telemetry exit").daemon(false)
+                .start(() -> post("session end", sessionReport(true), SHUTDOWN_TIMEOUT));
     }
 
     /**
-     * Sends a lightweight shutdown payload so the server can immediately mark the active user
-     * offline. Uses a short synchronous timeout because the client is exiting.
+     * Nothing is sent before the wizard has been finished once, or from a development client, whose
+     * made-up accounts would stay in the all-time player count.
      */
-    public static void sendSessionEnd() {
-        if (!WizardVersionStore.fileExists() || !PackCoreConfig.telemetryEnabled || !PackCoreConfig.activeUserCountEnabled) {
-            return;
+    private static boolean mayConnect() {
+        return WizardVersionStore.fileExists() && !FabricLoader.getInstance().isDevelopmentEnvironment();
+    }
+
+    private static boolean maySendSetup() {
+        return PackCoreConfig.telemetryEnabled && mayConnect();
+    }
+
+    private static boolean mayCount() {
+        return PackCoreConfig.activeUserCountEnabled && mayConnect();
+    }
+
+    /** Runs at start and every 15 minutes. The toggles are read each time, so turning one off stops this at once. */
+    private static void signalPlaying() {
+        try {
+            if (!mayCount()) {
+                return;
+            }
+            LocalDate today = LocalDate.now(ZoneOffset.UTC);
+            if (!today.equals(presenceSentFor)) {
+                String accountId = deriveActiveUserId();
+                if (accountId != null && post("presence", PlayReports.presence(accountId), TIMEOUT)) {
+                    presenceSentFor = today;
+                }
+            }
+            if (post("session", sessionReport(false), TIMEOUT)) {
+                sessionOpened = true;
+            }
+        } catch (RuntimeException e) {
+            // An escaped exception would silently cancel every later signal.
+            LOGGER.warn("Telemetry signal failed", e);
         }
-        String userId = deriveActiveUserId();
-        if (userId == null) {
-            return;
+    }
+
+    private static String sessionReport(boolean ended) {
+        return PlayReports.session(TelemetryFailures.STORE.installId(), SESSION_ID, ended,
+                orUnknown(ModpackMetadata.getInstance().getModpackVersion()), versionOf(PackCore.MOD_ID));
+    }
+
+    /** Sends the setup report if {@link TelemetryInstallStore#shouldSend} says the server needs it. */
+    private static void sendProfileAsync() {
+        collectProfile().thenAcceptAsync(report -> {
+            TelemetryInstallStore store = TelemetryFailures.STORE;
+            String hash = report.hash();
+            boolean identified = PackCoreConfig.activeUserCountEnabled;
+            if (!maySendSetup() || !store.shouldSend(hash, System.currentTimeMillis(), identified)) {
+                return;
+            }
+            List<String> failures = store.pendingFailures();
+            String installId = identified ? store.installId() : null;
+            if (post("profile", report.toJson(installId, failures), TIMEOUT)) {
+                store.markSent(hash, System.currentTimeMillis(), failures, identified);
+            }
+        }, WORKER).exceptionally(e -> {
+            LOGGER.warn("Could not build the telemetry setup report", e);
+            return null;
+        });
+    }
+
+    /** The exact report that would be sent now, for the debug command. Sends and stores nothing. */
+    public static CompletableFuture<String> previewProfile() {
+        return collectProfile().thenApply(report -> {
+            TelemetryInstallStore store = TelemetryFailures.STORE;
+            String installId = null;
+            if (PackCoreConfig.activeUserCountEnabled) {
+                installId = store.existingInstallId();
+                if (installId == null) installId = "(random, created when first sent)";
+            }
+            return ProfileReport.pretty(report.toJson(installId, store.pendingFailures()));
+        });
+    }
+
+    /** Reads settings on the calling (client) thread, then does the file work in the background. */
+    private static CompletableFuture<ProfileReport> collectProfile() {
+        Map<String, String> settings = CurrentSettings.read();
+        List<String> enabledPacks = CurrentSettings.enabledResourcePacks();
+        Path gameDir = currentGameDir();
+        String presetFile = PackCoreConfig.lastAppliedPackFile;
+
+        return CompletableFuture.supplyAsync(() -> {
+            ContentDiff diff = ContentDiff.compute(gameDir);
+            ModpackMetadata pack = ModpackMetadata.getInstance();
+            return new ProfileReport(
+                    versionOf("minecraft"),
+                    orUnknown(pack.getModpackName()),
+                    orUnknown(pack.getModpackVersion()),
+                    versionOf(PackCore.MOD_ID),
+                    diff.baseListFound(),
+                    LiveSettings.configPreset(presetFile, presetSource(presetFile)),
+                    Map.of(
+                            ProfileReport.DISABLED_MODS, diff.mods().disabledBaseMods(),
+                            ProfileReport.ADDED_MODS, diff.mods().addedMods(),
+                            ProfileReport.DISABLED_RESOURCE_PACKS, diff.resourcePacks().disabledBaseMods(),
+                            ProfileReport.ADDED_RESOURCE_PACKS, diff.resourcePacks().addedMods(),
+                            ProfileReport.DISABLED_SHADERS, diff.shaders().disabledBaseMods(),
+                            ProfileReport.ADDED_SHADERS, diff.shaders().addedMods(),
+                            ProfileReport.ENABLED_RESOURCE_PACKS, enabledPacks),
+                    settings);
+        }, Thread::startVirtualThread);
+    }
+
+    /** Looks in the same folders, in the same order, as the pre-launch step that applies presets. */
+    private static LiveSettings.PresetSource presetSource(String file) {
+        if (Files.isRegularFile(PackCore.PACKCORE_DIR.resolve("configs").resolve(file))) {
+            return LiveSettings.PresetSource.SHIPPED;
         }
-        postPayload(TELEMETRY_ENDPOINT, buildPayload(TelemetryPayload.EVENT_SESSION_END, userId, Map.of(), false, null), SHUTDOWN_TIMEOUT);
+        boolean own = Files.isRegularFile(PackCore.PACKCORE_DIR.resolve("imports").resolve(file))
+                || Files.isRegularFile(PackCore.PACKCORE_DIR.resolve("user_configs").resolve(file));
+        return own ? LiveSettings.PresetSource.OWN : LiveSettings.PresetSource.GONE;
+    }
+
+    private static String versionOf(String modId) {
+        return FabricLoader.getInstance().getModContainer(modId)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+    }
+
+    private static String orUnknown(@Nullable String value) {
+        return value == null || value.isBlank() ? "unknown" : value;
+    }
+
+    private static @Nullable Path currentGameDir() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc != null && mc.gameDirectory != null ? mc.gameDirectory.toPath() : null;
+    }
+
+    /** Changes compared with the lists in {@code packcore/base_mods.json}. */
+    private record ContentDiff(
+            boolean baseListFound,
+            ModDiffCalculator.ModDiff mods,
+            ModDiffCalculator.ModDiff resourcePacks,
+            ModDiffCalculator.ModDiff shaders
+    ) {
+        static ContentDiff compute(@Nullable Path gameDir) {
+            ModDiffCalculator.BaseContent base = ModDiffCalculator.loadBaseContent(
+                    PackCore.PACKCORE_DIR.resolve("base_mods.json"));
+            return new ContentDiff(
+                    !base.baseMods().isEmpty(),
+                    ModDiffCalculator.compute(base.baseMods(), loadedTopLevelModIds()),
+                    packDiff(base.baseResourcePacks(), gameDir, "resourcepacks"),
+                    packDiff(base.baseShaders(), gameDir, "shaderpacks"));
+        }
+
+        private static ModDiffCalculator.ModDiff packDiff(List<String> base, @Nullable Path gameDir, String folder) {
+            return gameDir == null ? ModDiffCalculator.ModDiff.empty()
+                    : ModDiffCalculator.computePackDiff(base, ModDiffCalculator.listInstalledPacks(gameDir.resolve(folder)));
+        }
     }
 
     private static @Nullable String deriveActiveUserId() {
@@ -155,116 +292,31 @@ public final class TelemetryClient {
         }
     }
 
-    private static TelemetryPayload buildPayload(
-            String event,
-            @Nullable String userId,
-            Map<String, Object> choices,
-            boolean includeModDiff,
-            TelemetrySnapshotStore.@Nullable SnapshotState previous
-    ) {
-        List<String> disabledBaseMods = List.of();
-        List<String> addedMods = List.of();
-        List<String> disabledBaseResourcePacks = List.of();
-        List<String> addedResourcePacks = List.of();
-        List<String> disabledBaseShaders = List.of();
-        List<String> addedShaders = List.of();
-        if (includeModDiff) {
-            ModDiffCalculator.BaseContent base = ModDiffCalculator.loadBaseContent(
-                    PackCore.PACKCORE_DIR.resolve("base_mods.json"));
-            ModDiffCalculator.ModDiff modDiff = ModDiffCalculator.compute(base.baseMods(), loadedTopLevelModIds());
-            disabledBaseMods = modDiff.disabledBaseMods();
-            addedMods = modDiff.addedMods();
-
-            Minecraft mc = Minecraft.getInstance();
-            Path gameDir = mc != null && mc.gameDirectory != null ? mc.gameDirectory.toPath() : null;
-            if (gameDir != null) {
-                ModDiffCalculator.ModDiff rpDiff = ModDiffCalculator.computePackDiff(
-                        base.baseResourcePacks(),
-                        ModDiffCalculator.listInstalledPacks(gameDir.resolve("resourcepacks"))
-                );
-                disabledBaseResourcePacks = rpDiff.disabledBaseMods();
-                addedResourcePacks = rpDiff.addedMods();
-
-                ModDiffCalculator.ModDiff shaderDiff = ModDiffCalculator.computePackDiff(
-                        base.baseShaders(),
-                        ModDiffCalculator.listInstalledPacks(gameDir.resolve("shaderpacks"))
-                );
-                disabledBaseShaders = shaderDiff.disabledBaseMods();
-                addedShaders = shaderDiff.addedMods();
-            }
-        }
-
-        String mcVersion = FabricLoader.getInstance().getModContainer("minecraft")
-                .map(c -> c.getMetadata().getVersion().getFriendlyString())
-                .orElse("unknown");
-        String packCoreVersion = FabricLoader.getInstance().getModContainer(PackCore.MOD_ID)
-                .map(c -> c.getMetadata().getVersion().getFriendlyString())
-                .orElse("unknown");
-        String modpackVersion = ModpackMetadata.getInstance().getModpackVersion();
-
-        return new TelemetryPayload(
-                event,
-                mcVersion,
-                modpackVersion == null ? "unknown" : modpackVersion,
-                packCoreVersion,
-                userId,
-                choices,
-                disabledBaseMods,
-                addedMods,
-                disabledBaseResourcePacks,
-                addedResourcePacks,
-                disabledBaseShaders,
-                addedShaders,
-                System.currentTimeMillis(),
-                previous != null ? previous.minecraftVersion() : null,
-                previous != null ? previous.modpackVersion() : null,
-                previous != null ? previous.packcoreVersion() : null
-        );
-    }
-
-    private static boolean postPayload(URI endpointUri, TelemetryPayload payload, Duration timeout) {
+    private static boolean post(String name, String json, Duration timeout) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(endpointUri)
+                    .uri(ENDPOINT)
                     .timeout(timeout)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(payload.toJson()))
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
 
             HttpResponse<Void> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.discarding());
             int status = response.statusCode();
-            LOGGER.debug("Telemetry sent (event={}, status={})", payload.event(), status);
-            return status >= 200 && status < 300;
-        } catch (Exception e) {
-            LOGGER.warn("Failed to send telemetry payload (event={}): {}", payload.event(), e.getMessage());
+            if (status < 200 || status >= 300) {
+                LOGGER.warn("Telemetry report ({}) was refused by the server: HTTP {}", name, status);
+                return false;
+            }
+            LOGGER.debug("Telemetry sent ({}, status={})", name, status);
+            return true;
+        } catch (InterruptedException e) {
+            // The game is closing. Keeping the flag set makes any further send on this thread stop too.
+            Thread.currentThread().interrupt();
+            LOGGER.debug("Telemetry report ({}) cancelled", name);
             return false;
-        }
-    }
-
-    private static Map<String, Object> extractWizardChoices(@Nullable WizardState state) {
-        if (state == null) {
-            return Map.of();
-        }
-        Map<String, Object> choices = new LinkedHashMap<>();
-        putIfPresent(choices, "main_menu_design", state.getSelection(MainMenuDesignPage.STATE_KEY));
-        putIfPresent(choices, "performance_profile", state.getSelection(PerformancePage.STATE_KEY));
-        putIfPresent(choices, "tab_design", state.getSelection(TabDesignPage.STATE_KEY));
-        putIfPresent(choices, "item_background", state.getSelection(ItemBackgroundPage.STATE_KEY));
-        putIfPresent(choices, "iconographic", state.getSelection(IconographicPage.STATE_KEY));
-        putIfPresent(choices, "storage_design", state.getSelection(StorageDesignPage.STATE_KEY));
-        putIfPresent(choices, "dungeon_routes", state.getSelection(DungeonRoutesPage.STATE_KEY));
-        putIfPresent(choices, "sword_block", state.getSelection(SwordBlockPage.STATE_KEY));
-
-        List<String> packs = state.getResourcePackOrder();
-        if (!packs.isEmpty()) {
-            choices.put("resource_packs", packs);
-        }
-        return choices;
-    }
-
-    private static void putIfPresent(Map<String, Object> target, String key, @Nullable String value) {
-        if (value != null && !value.isBlank()) {
-            target.put(key, value);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to send telemetry report ({}): {}", name, e.toString());
+            return false;
         }
     }
 }

@@ -64,7 +64,8 @@ public class TabDesignManager {
                     vanillaField.setAccessible(true);
                     vanillaField.setBoolean(tabHud, !enabled);
                 } catch (Exception e) {
-                    PackCore.LOGGER.warn("Skyblocker: failed to update TabHud config", e);
+                    // Skyblocker saves only after this returns, so throwing also keeps a half-made change off disk.
+                    throw new IllegalStateException("Could not update Skyblocker's TabHud config", e);
                 }
             });
             PackCore.LOGGER.info("Skyblocker: tabHudEnabled=true showVanillaTabByDefault={}", !enabled);

@@ -1,3 +1,13 @@
+## v6.0.2
+
+### Improvements
+- **Usage & Setup Telemetry** and **Active User Count** can now be turned on or off separately. If you had turned off Usage & Setup Telemetry, both stay off after updating.
+- Made the telemetry descriptions in the Welcome Wizard and settings shorter and clearer.
+
+### Fixes
+- Fixed the Welcome Wizard showing some Skyblocker settings as applied when they could not be changed.
+- Fixed the one-time change that turns on SkyHanni's glowing dropped items not saving properly with newer SkyHanni versions.
+
 ## v6.0.1
 
 ### Fixes

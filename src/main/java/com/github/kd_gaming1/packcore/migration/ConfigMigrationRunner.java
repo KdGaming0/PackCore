@@ -3,6 +3,7 @@ package com.github.kd_gaming1.packcore.migration;
 import com.github.kd_gaming1.packcore.PackCore;
 import com.github.kd_gaming1.packcore.PackCorePreLaunch;
 import com.github.kd_gaming1.packcore.config.PackCoreConfig;
+import com.github.kd_gaming1.packcore.telemetry.TelemetryFailures;
 import eu.midnightdust.lib.config.MidnightConfig;
 
 import java.util.Arrays;
@@ -55,6 +56,7 @@ public final class ConfigMigrationRunner {
                 try {
                     migration.action().run();
                 } catch (Exception e) {
+                    TelemetryFailures.record("migration_" + migration.id());
                     PackCore.LOGGER.warn("[Migration] '{}' failed; marking applied so it is not retried",
                             migration.id(), e);
                 }

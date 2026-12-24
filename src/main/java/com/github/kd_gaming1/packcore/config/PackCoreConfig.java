@@ -131,6 +131,22 @@ public class PackCoreConfig extends MidnightConfig {
     @Entry(category = META)
     public static String appliedConfigMigrations = "";
 
+    /** Whether {@link #separateTelemetryToggles()} has run. */
+    @Hidden
+    @Entry(category = META)
+    public static boolean telemetryTogglesSeparated = false;
+
+    /**
+     * Up to 6.0.1, turning off Usage &amp; Setup Telemetry also stopped the active user count while its
+     * own toggle stayed on. Carries that choice over once, so nobody who opted out starts being counted.
+     */
+    public static void separateTelemetryToggles() {
+        if (telemetryTogglesSeparated) return;
+        if (!telemetryEnabled) activeUserCountEnabled = false;
+        telemetryTogglesSeparated = true;
+        MidnightConfig.write("packcore");
+    }
+
     @Hidden
     @Entry(category = META)
     public static long lastBackupEpochMs = 0L;

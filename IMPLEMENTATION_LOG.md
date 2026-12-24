@@ -2,6 +2,19 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Telemetry v2 & review fixes (v6.0.2, 2026-12-24)
+Replaced the v1 events with three v2 reports: `presence` (hashed account ID only), `session` (random install ID, every 15 min) and `profile` (setup read from live settings, sent on change, on a failed action, or after 90 days). Account and install IDs never share a report. Details: `docs/telemetry.md`.
+
+- **Independent toggles**: `telemetryEnabled` gates `profile`, `activeUserCountEnabled` gates `presence`/`session`. `PackCoreConfig.separateTelemetryToggles()` runs once at pre-launch and turns the count off for anyone who had opted out through the old main switch.
+- **Failures surface**: Skyblocker edits and migrations no longer swallow exceptions, so the wizard shows them and `TelemetryFailures` records them. Throwing inside `SkyblockerConfigManager.update` also skips its save, so a partial edit is not written.
+- **SkyHanni**: `GlowingDroppedItemsMigration` uses the 3-argument `saveConfig` (9.4+) with the old one as fallback. Players whose earlier attempt failed are not retried, because a new migration ID could override their own later choice.
+- **Unknown is not off**: `LiveSettings.Reading` separates not installed from unreadable; unreadable settings are left out. Preset files that are gone report `removed`, not `own`.
+- **Logging**: refused reports log the HTTP status at `WARN`; sends cancelled on exit log at `DEBUG`.
+
+Build (49/49 JUnit tests) and in-game checks passed.
+
+---
+
 ## Replay Mod main menu support (v6.0, 2026-12-19)
 Added optional Replay Mod (`replaymod` `26.3-2.6.28`, `modCompileOnly`) support to `SBETitleScreen` (`Modern` and `Modern Minimal` menu styles). Created isolated `ReplayModIntegration` (checks `FabricLoader.isModLoaded("replaymod")`, delegates `new GuiReplayViewer(ReplayModReplay.instance).display()` through a nested `Bridge` class with `Throwable` guard so Replay Mod classes never load when absent). Inserted a full-width **Replay Viewer** button (`gui.packcore.button.replay_viewer`) directly below **Mod Menu** in the center stack with dynamic row layout and changelog-overlay visibility toggling; bumped `mod.version` to `6.0.0-alpha.24`. Build (17/17 JUnit tests), bytecode isolation check, and in-game test with Replay Mod passed.
 
@@ -454,20 +467,7 @@ Also explains the generic "W" Wayland app icon and broken see-through farming.
 ---
 
 ## Wizard page availability guards (v5.0.0)
-
-**Goal:** ensure wizard pages only appear when the mod they configure is actually loaded.
-
-### Changes
-- `ItemBackgroundStep` — now gated on `skyblocker` (it only edits Skyblocker's item-rarity config).
-- `StorageDesignStep` — now gated on `enhanced_storage` (it only edits Enhanced Storage's storage-overlay config).
-- `TabDesignStep` — now gated on `skyblocker || skyhanni`; `COMPACT` needs SkyHanni, `FANCY` needs Skyblocker.
-- `PerformanceProfileService.applyAll` — added an explicit `isModLoaded("moreculling")` guard around the
-  `MoreCullingConfigurator` call, matching the existing Sodium/Iris guards. The `PerformanceStep` page
-  itself remains always-available because it always applies vanilla settings.
-
-### Verification
-- `./gradlew 26.1:compileJava` passes.
-- `./gradlew 26.1:build` passes.
+Wizard pages only appear when the mod they configure is loaded: `ItemBackgroundStep` needs `skyblocker`, `StorageDesignStep` needs `enhanced_storage`, and `TabDesignStep` needs `skyblocker || skyhanni` (`COMPACT` needs SkyHanni, `FANCY` needs Skyblocker). `PerformanceProfileService.applyAll` guards `MoreCullingConfigurator` with `isModLoaded("moreculling")`; `PerformanceStep` stays always available because it applies vanilla settings. `./gradlew 26.1:build` passed.
 
 ---
 

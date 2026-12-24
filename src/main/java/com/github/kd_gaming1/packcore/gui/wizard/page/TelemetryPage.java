@@ -4,7 +4,6 @@ import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
-import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import com.github.kd_gaming1.packcore.config.PackCoreConfig;
 import com.github.kd_gaming1.packcore.gui.util.GuiColors;
@@ -98,18 +97,13 @@ public class TelemetryPage extends BaseWizardPage {
         ));
         cursorY += font.lineHeight + 6;
 
-        ToggleCard[] activeUserCardRef = new ToggleCard[1];
         ToggleCard usageCard = new ToggleCard(
                 0, cursorY, contentWidth,
                 Component.translatable("gui.packcore.wizard.telemetry.usage.title"),
                 Component.translatable("gui.packcore.wizard.telemetry.usage.desc"),
                 telemetryEnabled,
-                true,
                 newValue -> {
                     telemetryEnabled = newValue;
-                    if (activeUserCardRef[0] != null) {
-                        activeUserCardRef[0].setInteractive(newValue);
-                    }
                     syncState();
                 }
         );
@@ -121,13 +115,11 @@ public class TelemetryPage extends BaseWizardPage {
                 Component.translatable("gui.packcore.wizard.telemetry.active_user.title"),
                 Component.translatable("gui.packcore.wizard.telemetry.active_user.desc"),
                 activeUserCountEnabled,
-                telemetryEnabled,
                 newValue -> {
                     activeUserCountEnabled = newValue;
                     syncState();
                 }
         );
-        activeUserCardRef[0] = activeUserCard;
         container.addComponent(activeUserCard);
         cursorY += activeUserCard.getHeight() + SECTION_GAP;
 
@@ -215,14 +207,11 @@ public class TelemetryPage extends BaseWizardPage {
     private static final class ToggleCard extends AbstractComponent {
 
         private boolean enabled;
-        private boolean interactive;
-        private final ButtonWidget toggleButton;
 
         ToggleCard(int x, int y, int width, Component title, Component desc,
-                   boolean initialValue, boolean interactive, java.util.function.Consumer<Boolean> onToggle) {
+                   boolean initialValue, java.util.function.Consumer<Boolean> onToggle) {
             super(x, y, width, 0);
             this.enabled = initialValue;
-            this.interactive = interactive;
             var font = Minecraft.getInstance().font;
 
             int textW = Math.max(80, width - CARD_PAD * 2 - TOGGLE_BTN_W - 12);
@@ -243,29 +232,16 @@ public class TelemetryPage extends BaseWizardPage {
 
             int btnX = width - CARD_PAD - TOGGLE_BTN_W;
             int btnY = (h - TOGGLE_BTN_H) / 2;
-            toggleButton = new CustomButtonWidget(
+            addWidget(new CustomButtonWidget(
                     btnX, btnY, TOGGLE_BTN_W, TOGGLE_BTN_H,
-                    labelFor(effectiveEnabled()),
+                    labelFor(enabled),
                     GuiHelper.BLANK_BUTTON_SPRITES,
                     btn -> {
-                        if (!this.interactive) return;
                         enabled = !enabled;
-                        btn.setMessage(labelFor(effectiveEnabled()));
+                        btn.setMessage(labelFor(enabled));
                         onToggle.accept(enabled);
                     }
-            );
-            toggleButton.active = interactive;
-            addWidget(toggleButton);
-        }
-
-        void setInteractive(boolean interactive) {
-            this.interactive = interactive;
-            toggleButton.active = interactive;
-            toggleButton.setMessage(labelFor(effectiveEnabled()));
-        }
-
-        private boolean effectiveEnabled() {
-            return interactive && enabled;
+            ));
         }
 
         private static Component labelFor(boolean value) {
@@ -277,12 +253,11 @@ public class TelemetryPage extends BaseWizardPage {
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float pt, int pw, int ph) {
-            boolean active = effectiveEnabled();
             GuiHelper.drawCard(
                     graphics,
                     getTotalX(), getTotalY(), getWidth(), getHeight(),
-                    active ? GuiColors.ROW_SELECTED : GuiColors.SURFACE_CARD,
-                    active ? GuiColors.ACCENT_BORDER : GuiColors.BORDER_IDLE
+                    enabled ? GuiColors.ROW_SELECTED : GuiColors.SURFACE_CARD,
+                    enabled ? GuiColors.ACCENT_BORDER : GuiColors.BORDER_IDLE
             );
         }
     }

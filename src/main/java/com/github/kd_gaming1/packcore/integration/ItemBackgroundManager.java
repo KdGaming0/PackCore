@@ -61,14 +61,9 @@ public class ItemBackgroundManager {
                 itemInfoDisplay.getClass().getField("itemBackgroundStyle").set(itemInfoDisplay, enumValue);
                 itemInfoDisplay.getClass().getField("itemBackgroundOpacity").setFloat(itemInfoDisplay, DEFAULT_OPACITY);
             }
-        } catch (NoSuchFieldException e) {
-            PackCore.LOGGER.error("ItemBackground: config field not found, Skyblocker structure may have changed: {}", e.getMessage());
-        } catch (ClassNotFoundException e) {
-            PackCore.LOGGER.error("ItemBackground: style enum not found");
-        } catch (IllegalAccessException e) {
-            PackCore.LOGGER.error("ItemBackground: cannot access config fields");
         } catch (Exception e) {
-            PackCore.LOGGER.error("ItemBackground: unexpected error updating config", e);
+            // Skyblocker saves only after this returns, so throwing also keeps a half-made change off disk.
+            throw new IllegalStateException("Could not update Skyblocker's item background config", e);
         }
     }
 }

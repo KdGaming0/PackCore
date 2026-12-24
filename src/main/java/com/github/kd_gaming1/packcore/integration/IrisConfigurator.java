@@ -29,6 +29,10 @@ public class IrisConfigurator {
         return applyAndReload(null, false);
     }
 
+    public static boolean shadersEnabled() {
+        return Iris.getIrisConfig().areShadersEnabled();
+    }
+
     private static boolean applyAndReload(String packName, boolean enabled) {
         try {
             IrisConfig config = Iris.getIrisConfig();

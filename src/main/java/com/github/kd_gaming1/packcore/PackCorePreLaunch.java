@@ -9,6 +9,7 @@ import com.github.kd_gaming1.packcore.metadata.ModpackMetadata;
 import com.github.kd_gaming1.packcore.migration.SoundControllerImport;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
 import com.github.kd_gaming1.packcore.util.ScreenResolution;
+import com.github.kd_gaming1.packcore.telemetry.TelemetryFailures;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -57,6 +58,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
         Path configsDir = packcoreDir.resolve("configs");
 
         MidnightConfig.init("packcore", PackCoreConfig.class);
+        PackCoreConfig.separateTelemetryToggles();
 
         runConfigPackFlow(gameDir, packcoreDir, configsDir);
 
@@ -92,6 +94,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
         try {
             scannedPacks = new ConfigPackScanner().scanFolder(configsDir);
         } catch (IOException e) {
+            TelemetryFailures.record("config_preset_scan");
             LOGGER.error("Failed to scan configs directory: {}", e.getMessage());
             return;
         }
@@ -133,6 +136,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
                 .orElse(null);
 
         if (zipPath == null) {
+            TelemetryFailures.record("config_preset_missing");
             LOGGER.error("Pending config zip '{}' not found in any known directory", pendingFileName);
             clearPending();
             return;
@@ -140,6 +144,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
 
         Optional<JsonObject> configOptional = readPackConfig(zipPath);
         if (configOptional.isEmpty()) {
+            TelemetryFailures.record("config_preset_invalid");
             LOGGER.error("Pending config zip is missing a valid {}: {}", PACK_META_FILE, zipPath);
             clearPending();
             return;
@@ -161,6 +166,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
                 LOGGER.info("Applied {} selective file(s) from '{}'", paths.size(), pendingFileName);
             }
         } catch (IOException e) {
+            TelemetryFailures.record("config_preset_extract");
             LOGGER.error("Failed to extract pending config pack '{}': {}", pendingFileName, e.getMessage());
             clearPending();
             return;
@@ -200,6 +206,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
         LOGGER.info("Pending backup restore requested: {}", backupFile);
 
         if (!backupPath.startsWith(backupsDir) || !Files.isRegularFile(backupPath)) {
+            TelemetryFailures.record("restore_missing");
             LOGGER.error("Pending restore backup not found or invalid: {}", backupPath);
             clearPendingRestore();
             return;
@@ -224,6 +231,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
             }
             LOGGER.info("Successfully restored backup: {}", backupFile);
         } catch (IOException e) {
+            TelemetryFailures.record("restore_extract");
             LOGGER.error("Failed to restore backup '{}': {}", backupFile, e.getMessage());
         }
 
@@ -290,6 +298,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
                 return;
             }
         } catch (IOException e) {
+            TelemetryFailures.record("config_preset_extract");
             LOGGER.error("Failed to extract config pack: {}", e.getMessage());
             return;
         }
@@ -319,6 +328,7 @@ public class PackCorePreLaunch implements PreLaunchEntrypoint {
                     ConfigPackExtractor.OverwriteMode.SKIP_EXISTING
             );
         } catch (IOException e) {
+            TelemetryFailures.record("config_preset_v3_upgrade");
             LOGGER.error("Failed to migrate v3 install using '{}': {}", selectedPackFile, e.getMessage());
             return;
         }

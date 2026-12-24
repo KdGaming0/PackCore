@@ -94,7 +94,7 @@ public class PackCore implements ClientModInitializer {
 
             // All mods' configs are initialized by now — safe to force one-shot cross-mod config changes.
             ConfigMigrationRunner.run();
-            TelemetryClient.sendSessionStartAsync();
+            TelemetryClient.onClientStarted();
 
             if (isVanillaTitleScreen(client.gui.screen())
                     && PackCoreConfig.menuStyle != PackCoreConfig.MenuStyle.MINIMAL) {
@@ -104,7 +104,7 @@ public class PackCore implements ClientModInitializer {
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             PlaytimeTracker.onSessionEnd();
-            TelemetryClient.sendSessionEnd();
+            TelemetryClient.onClientStopping();
         });
     }
 

@@ -61,7 +61,7 @@ It helps you get the right settings quickly, keeps your configs organized, and m
 PackCore includes **opt-out** telemetry (enabled by default, sent to `https://telemetry.kdhub.dev`) that can be turned off in the Welcome Wizard or in PackCore's settings under **Telemetry & Privacy**. Nothing is sent until you finish the Welcome Wizard.
 
 - **Usage & Setup Telemetry** (opt-out): sends your Minecraft, modpack, and PackCore versions, your Welcome Wizard choices (including selected resource packs), and added/removed mod, resource pack, and shader pack changes compared against the base modpack.
-- **Active User Count** (separate opt-out): sends a salted one-way SHA-256 hash of your Minecraft account UUID on game startup and exit to count unique/active players accurately across reinstalls. Only sent when Usage & Setup Telemetry is also enabled.
+- **Active User Count** (opt-out): sends a salted one-way SHA-256 hash of your Minecraft account UUID on game startup and exit to count unique/active players accurately across reinstalls. Works separately from Usage & Setup Telemetry.
 
 PackCore never reads or sends your Minecraft username, login/session token, raw UUID, custom server addresses, or IP address.
 

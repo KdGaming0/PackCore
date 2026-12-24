@@ -12,6 +12,7 @@ import com.github.kd_gaming1.packcore.integration.ItemBackgroundManager;
 import com.github.kd_gaming1.packcore.integration.PerformanceProfileService;
 import com.github.kd_gaming1.packcore.integration.StorageDesignManager;
 import com.github.kd_gaming1.packcore.integration.TabDesignManager;
+import com.github.kd_gaming1.packcore.telemetry.TelemetryClient;
 import com.github.kd_gaming1.packcore.update.UpdateCache;
 import com.github.kd_gaming1.packcore.update.UpdateChecker;
 import com.mojang.brigadier.CommandDispatcher;
@@ -142,6 +143,12 @@ public class PackCoreCommands {
                     sendDiagnostics(ctx.getSource());
                     return 1;
                 }))
+                .then(literal("telemetry")
+                        .requires(src -> PackCoreConfig.enableDebugCommands)
+                        .executes(ctx -> {
+                            previewTelemetry(ctx.getSource());
+                            return 1;
+                        }))
                 .then(literal("crashtest")
                         .requires(src -> PackCoreConfig.enableDebugCommands)
                         .executes(ctx -> {
@@ -173,6 +180,25 @@ public class PackCoreCommands {
                                                         .withUnderlined(true)
                                                         .withClickEvent(
                                                                 new ClickEvent.CopyToClipboard(report)))));
+    }
+
+    /** Shows the exact telemetry setup report for this install. Nothing is sent. */
+    private static void previewTelemetry(FabricClientCommandSource source) {
+        TelemetryClient.previewProfile().whenComplete((json, error) -> Minecraft.getInstance().execute(() -> {
+            if (error != null) {
+                PackCore.LOGGER.error("Telemetry preview failed", error);
+                sendError(source, "Could not build the telemetry report. See the log.");
+                return;
+            }
+            for (String line : json.split("\n")) {
+                source.sendFeedback(Component.literal(line).withStyle(ChatFormatting.GRAY));
+            }
+            source.sendFeedback(Component.literal("[PackCore] Preview only, nothing was sent. ")
+                    .append(Component.literal("[ Click to copy ]").withStyle(Style.EMPTY
+                            .withColor(ChatFormatting.AQUA)
+                            .withUnderlined(true)
+                            .withClickEvent(new ClickEvent.CopyToClipboard(json)))));
+        }));
     }
 
     private static void triggerTestCrash() {

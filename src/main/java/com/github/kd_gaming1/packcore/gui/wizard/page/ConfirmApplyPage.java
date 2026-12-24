@@ -12,6 +12,7 @@ import com.github.kd_gaming1.packcore.gui.wizard.WizardState;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardStep;
 import com.github.kd_gaming1.packcore.gui.wizard.WizardVersionStore;
 import com.github.kd_gaming1.packcore.telemetry.TelemetryClient;
+import com.github.kd_gaming1.packcore.telemetry.TelemetryFailures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -175,7 +176,7 @@ public class ConfirmApplyPage extends BaseWizardPage {
         applyCompleted = !anyError;
         if (!anyError) {
             applyButton.active = false;
-            TelemetryClient.sendWizardSummaryAsync(state);
+            TelemetryClient.onWizardApplied();
             if (onApplySucceeded != null) onApplySucceeded.run();
         } else {
             globalErrorMessage = Component.translatable("gui.packcore.wizard.confirm.partial_fail_hint");
@@ -192,6 +193,7 @@ public class ConfirmApplyPage extends BaseWizardPage {
         } catch (Exception e) {
             rowStatuses.put(step.id(), RowStatus.ERROR);
             rowErrors.put(step.id(), e.getMessage());
+            TelemetryFailures.record("wizard_" + step.id());
             LOGGER.error("Failed to apply \"{}\": {}", step.id(), e.getMessage(), e);
             return true;
         }

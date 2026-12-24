@@ -56,9 +56,9 @@
   "packcore.midnightconfig.enableDebugCommands.tooltip": "Allows using developer testing commands such as /packcore wizard all and /packcore crashtest.",
 
   "packcore.midnightconfig.telemetryEnabled": "Usage & Setup Telemetry",
-  "packcore.midnightconfig.telemetryEnabled.tooltip": "Shares your Minecraft, modpack, and PackCore versions, your wizard choices (including selected resource packs), and mod, resource pack, and shader pack changes from the default pack setup when you finish the wizard and on game startup.",
+  "packcore.midnightconfig.telemetryEnabled.tooltip": "Sends how your pack is set up: versions, mods, resource packs and shaders you added or removed, enabled resource packs, the settings from the Welcome Wizard, and PackCore actions that failed. Not linked to your Minecraft account.",
   "packcore.midnightconfig.activeUserCountEnabled": "Active User Count",
-  "packcore.midnightconfig.activeUserCountEnabled.tooltip": "Includes a salted one-way SHA-256 hash of your account UUID on startup and exit to count active players accurately across reinstalls. Only sent when Usage & Setup Telemetry is enabled.",
+  "packcore.midnightconfig.activeUserCountEnabled.tooltip": "Counts players and play time using a one-way scrambled version of your Minecraft UUID.",
 
   "gui.packcore.button.join_hypixel": "Join Hypixel",
   "gui.packcore.button.modmenu": "Mod Menu",
@@ -369,12 +369,12 @@
   "gui.packcore.toast.ram.title": "Low Memory Warning",
   "gui.packcore.toast.ram.message": "Allocate 3GB+ RAM for best performance.",
   "gui.packcore.wizard.page.telemetry.title": "Telemetry & Privacy",
-  "gui.packcore.wizard.telemetry.intro": "Anonymous stats help us see what settings players prefer, fix issues, and improve future updates. Nothing is sent until you finish this wizard, and you can change these anytime in PackCore's config.",
+  "gui.packcore.wizard.telemetry.intro": "Help improve SkyBlock Enhanced by sharing optional usage and diagnostic data. This helps shape better defaults, prioritize updates, and fix issues faster. You can change your choices anytime in PackCore Settings.",
   "gui.packcore.wizard.telemetry.packcore_heading": "PackCore Telemetry (Opt-out)",
   "gui.packcore.wizard.telemetry.usage.title": "Usage & Setup Telemetry",
-  "gui.packcore.wizard.telemetry.usage.desc": "Shares your Minecraft, modpack, and PackCore versions, your wizard choices (including selected resource packs), and changes from the default pack setup (removed defaults or added extra mods, resource packs, and shaders) when you finish the wizard. Helps us pick better defaults and see what features matter most.",
+  "gui.packcore.wizard.telemetry.usage.desc": "Shares anonymous version info, setup choices, and basic error codes so we can see what features are popular and fix issues quickly.",
   "gui.packcore.wizard.telemetry.active_user.title": "Active User Count",
-  "gui.packcore.wizard.telemetry.active_user.desc": "Sends an anonymous UUID on startup and exit to help us estimate our user base size. Requires Usage & Setup Telemetry to be enabled. Never sends your username, login token, or server addresses.",
+  "gui.packcore.wizard.telemetry.active_user.desc": "Helps measure active player counts and session length using an anonymous, one-way hashed ID so we know how the pack is used.",
   "gui.packcore.wizard.telemetry.other_optional_heading": "Other Installed Mods (Opt-in / Opt-out)",
   "gui.packcore.wizard.telemetry.always_active_heading": "Other Installed Mods (Always Active)",
   "gui.packcore.wizard.telemetry.badge.opt_in": "Opt-in",
@@ -382,5 +382,5 @@
   "gui.packcore.wizard.telemetry.badge.always_active": "Always active",
   "gui.packcore.wizard.telemetry.status.on": "Enabled",
   "gui.packcore.wizard.telemetry.status.off": "Disabled",
-  "gui.packcore.wizard.telemetry.footnote": "Technical note: the active-user identifier is a salted one-way SHA-256 hash of your account UUID, so your raw UUID is never transmitted. PackCore never reads or sends your username, login token, or custom server addresses, and does not log IP addresses. Third-party mod disclosures are based on Modrinth and bundled mod configs."
+  "gui.packcore.wizard.telemetry.footnote": "PackCore never collects your username, raw UUID, chat messages, or server addresses, and does not log your IP address. Nothing is sent until you finish this wizard. Third-party mod details are sourced from Modrinth."
 }

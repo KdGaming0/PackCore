@@ -26,54 +26,59 @@ final class PriceTooltipMigration {
 
     private PriceTooltipMigration() {}
 
-    static void apply() {
-        enableSkyblockerPrices();
-        disableSkyblockEnhancementsPrices();
+    /** Tries both mods even if the first one fails, then throws if either did. */
+    static void apply() throws Exception {
+        Exception failure = null;
+        try {
+            enableSkyblockerPrices();
+        } catch (Exception e) {
+            failure = e;
+        }
+        try {
+            disableSkyblockEnhancementsPrices();
+        } catch (Exception e) {
+            if (failure == null) failure = e;
+            else failure.addSuppressed(e);
+        }
+        if (failure != null) throw failure;
     }
 
     /** Sets {@code general.itemTooltip.{enableNPCPrice,enableAvgBIN,enableLowestBIN,enableBazaarPrice}} true. */
-    private static void enableSkyblockerPrices() {
+    private static void enableSkyblockerPrices() throws Exception {
         if (!FabricLoader.getInstance().isModLoaded(SKYBLOCKER_MOD_ID)) {
             PackCore.LOGGER.info("[Migration] Skyblocker not loaded, skipping price-tooltip enable");
             return;
         }
-        try {
-            Class<?> configManager = Class.forName("de.hysky.skyblocker.config.SkyblockerConfigManager");
-            Method update = configManager.getDeclaredMethod("update", Consumer.class);
-            update.setAccessible(true);
-            update.invoke(null, (Consumer<Object>) config -> {
-                try {
-                    Object itemTooltip = getField(getField(config, "general"), "itemTooltip");
-                    setBoolean(itemTooltip, "enableNPCPrice", true);
-                    setBoolean(itemTooltip, "enableAvgBIN", true);
-                    setBoolean(itemTooltip, "enableLowestBIN", true);
-                    setBoolean(itemTooltip, "enableBazaarPrice", true);
-                } catch (Exception e) {
-                    PackCore.LOGGER.warn("[Migration] Skyblocker: failed to enable price tooltips", e);
-                }
-            });
-            PackCore.LOGGER.info("[Migration] Skyblocker: NPC/AvgBIN/LowestBIN/Bazaar price tooltips enabled");
-        } catch (Exception e) {
-            PackCore.LOGGER.warn("[Migration] Skyblocker: price-tooltip update failed", e);
-        }
+        Class<?> configManager = Class.forName("de.hysky.skyblocker.config.SkyblockerConfigManager");
+        Method update = configManager.getDeclaredMethod("update", Consumer.class);
+        update.setAccessible(true);
+        update.invoke(null, (Consumer<Object>) config -> {
+            try {
+                Object itemTooltip = getField(getField(config, "general"), "itemTooltip");
+                setBoolean(itemTooltip, "enableNPCPrice", true);
+                setBoolean(itemTooltip, "enableAvgBIN", true);
+                setBoolean(itemTooltip, "enableLowestBIN", true);
+                setBoolean(itemTooltip, "enableBazaarPrice", true);
+            } catch (Exception e) {
+                // Skyblocker saves only after this returns, so throwing also keeps a half-made change off disk.
+                throw new IllegalStateException("Could not enable Skyblocker's price tooltips", e);
+            }
+        });
+        PackCore.LOGGER.info("[Migration] Skyblocker: NPC/AvgBIN/LowestBIN/Bazaar price tooltips enabled");
     }
 
     /** Sets the static {@code enablePriceTooltips} field false and persists via MidnightConfig. */
-    private static void disableSkyblockEnhancementsPrices() {
+    private static void disableSkyblockEnhancementsPrices() throws Exception {
         if (!FabricLoader.getInstance().isModLoaded(SBE_MOD_ID)) {
             PackCore.LOGGER.info("[Migration] Skyblock Enhancements not loaded, skipping price-tooltip disable");
             return;
         }
-        try {
-            Class<?> configClass = Class.forName(SBE_CONFIG_CLASS);
-            Field field = configClass.getDeclaredField("enablePriceTooltips");
-            field.setAccessible(true);
-            field.setBoolean(null, false);
-            MidnightConfig.write(SBE_MOD_ID);
-            PackCore.LOGGER.info("[Migration] Skyblock Enhancements: enablePriceTooltips disabled");
-        } catch (Exception e) {
-            PackCore.LOGGER.warn("[Migration] Skyblock Enhancements: failed to disable price tooltips", e);
-        }
+        Class<?> configClass = Class.forName(SBE_CONFIG_CLASS);
+        Field field = configClass.getDeclaredField("enablePriceTooltips");
+        field.setAccessible(true);
+        field.setBoolean(null, false);
+        MidnightConfig.write(SBE_MOD_ID);
+        PackCore.LOGGER.info("[Migration] Skyblock Enhancements: enablePriceTooltips disabled");
     }
 
     private static Object getField(Object instance, String name) throws Exception {
