@@ -2,6 +2,14 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Skyblocker boxes with Iris shaders on Vulkan (v6.0.2, 2026-12-24)
+Backported Skyblocker PR #2871. Shader packs replace the vertex shaders that Skyblocker's instanced boxes need, so `PrimitiveCollectorImplMixin` makes the four `isVulkan` reads in `dispatchSubmits` false while a pack is active, and Skyblocker's non-instanced renderers draw instead. If the Iris check fails, it warns once and also falls back.
+
+- **Gating**: requires Iris and exactly Skyblocker `6.12.0-beta.3+26.3`. For each new Skyblocker release, check whether it includes the PR: if not, verify it and add it to `AFFECTED_SKYBLOCKER_VERSIONS`; once merged and shipped, remove the mixin.
+- **Verified**: build (49/49 JUnit tests), mixin applied to the real beta.3 class, and in-game test passed.
+
+---
+
 ## Telemetry v2 & review fixes (v6.0.2, 2026-12-24)
 Replaced the v1 events with three v2 reports: `presence` (hashed account ID only), `session` (random install ID, every 15 min) and `profile` (setup read from live settings, sent on change, on a failed action, or after 90 days). Account and install IDs never share a report. Details: `docs/telemetry.md`.
 

@@ -15,10 +15,8 @@ import java.util.Set;
  *
  * <p>Gates each compat mixin on the presence of its required mods:
  * <ul>
- *   <li>Mixins under the {@code .skyblocker.*} subpackage require both
- *       {@code skyblocker} and {@code caxton}.</li>
- *   <li>Mixins under the {@code .caxton.*} subpackage require only
- *       {@code caxton}.</li>
+ *   <li>Mixins under the {@code .skyblocker.*} subpackage require {@code iris}
+ *       and an affected Skyblocker release ({@code 6.12.0-beta.3+26.3}).</li>
  *   <li>Mixins under the {@code .bobby.*} subpackage require an affected
  *       Bobby release ({@code 5.2.13+mc26.1}, {@code 5.2.15+mc26.2}, or
  *       {@code 5.2.16+mc26.3}).</li>
@@ -40,24 +38,39 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
             "5.2.15+mc26.2",
             "5.2.16+mc26.3"
     );
+    private static final String SKYBLOCKER_PREFIX = BASE_PACKAGE + "skyblocker.";
+    private static final Set<String> AFFECTED_SKYBLOCKER_VERSIONS = Set.of(
+            "6.12.0-beta.3+26.3"
+    );
 
     private boolean bobbyCompatRequired;
+    private boolean skyblockerCompatRequired;
 
     @Override
     public void onLoad(String mixinPackage) {
         FabricLoader loader = FabricLoader.getInstance();
-        bobbyCompatRequired = loader.getModContainer("bobby")
-                .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                .filter(AFFECTED_BOBBY_VERSIONS::contains)
-                .isPresent();
+        bobbyCompatRequired = isAffected(loader, "bobby", AFFECTED_BOBBY_VERSIONS);
+        skyblockerCompatRequired = loader.isModLoaded("iris")
+                && isAffected(loader, "skyblocker", AFFECTED_SKYBLOCKER_VERSIONS);
 
-        LOGGER.info("Compat mixin gating: bobbyFixes={}", bobbyCompatRequired);
+        LOGGER.info("Compat mixin gating: bobbyFixes={}, skyblockerFixes={}",
+                bobbyCompatRequired, skyblockerCompatRequired);
+    }
+
+    private static boolean isAffected(FabricLoader loader, String modId, Set<String> affectedVersions) {
+        return loader.getModContainer(modId)
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .filter(affectedVersions::contains)
+                .isPresent();
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.startsWith(BOBBY_PREFIX)) {
             return bobbyCompatRequired;
+        }
+        if (mixinClassName.startsWith(SKYBLOCKER_PREFIX)) {
+            return skyblockerCompatRequired;
         }
         return true;
     }

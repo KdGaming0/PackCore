@@ -7,6 +7,7 @@
 ### Fixes
 - Fixed the Welcome Wizard showing some Skyblocker settings as applied when they could not be changed.
 - Fixed the one-time change that turns on SkyHanni's glowing dropped items not saving properly with newer SkyHanni versions.
+- Fixed Skyblocker's waypoints and highlight boxes showing as a giant white cube when using shaders with Vulkan.
 
 ## v6.0.1
 
