@@ -47,7 +47,7 @@ public class IconographicPage extends BaseCardGridPage<IconographicPage.Iconogra
                     id,
                     Component.translatable("gui.packcore.wizard.iconographic." + id + ".name"),
                     Component.translatable("gui.packcore.wizard.iconographic." + id + ".desc"),
-                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/sprites/wizard/iconographic_preview/" + id + ".png"),
+                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/wizard/iconographic_preview/" + id + ".png"),
                     320, 180
             );
         }

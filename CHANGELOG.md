@@ -1,5 +1,10 @@
 ## v6.0.3
 
+### Improvements
+- Lowered graphics memory use and made startup and resource pack reloads lighter by loading the Welcome Wizard preview images only when they are shown.
+- Joining a server is faster: a developer-only check of every mod command is now skipped. You can turn this off with **Skip Command Check on Join** in the settings.
+- Existing players now get the modpack's newer ImmediatelyFast font setting, meant to shorten startup. It is changed once and takes effect the second time you start the game after updating.
+
 ### Fixes
 - Fixed SkyHanni's lines and boxes, such as the navigation line and the correct Livid line, not showing when using shaders.
 

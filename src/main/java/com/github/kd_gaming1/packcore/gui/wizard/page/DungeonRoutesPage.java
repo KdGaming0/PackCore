@@ -55,7 +55,7 @@ public class DungeonRoutesPage extends BaseCardGridPage<DungeonRoutesPage.Dungeo
                     id,
                     Component.translatable("gui.packcore.wizard.dungeon_routes." + id + ".name"),
                     Component.translatable("gui.packcore.wizard.dungeon_routes." + id + ".desc"),
-                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/sprites/wizard/dungeon_routes_preview/" + id + ".png"),
+                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/wizard/dungeon_routes_preview/" + id + ".png"),
                     PREVIEW_WIDTH, PREVIEW_HEIGHT,
                     recommended
             );

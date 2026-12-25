@@ -2,6 +2,34 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## ImmediatelyFast font atlas resizing off for updating players (v6.0.3, 2026-12-25)
+Config pack updates use `SKIP_EXISTING`, so existing players never got the `font_atlas_resizing: false` now in the Default Configs. The one-shot migration `immediatelyfast-font-atlas-resizing-off` (`FontAtlasResizingMigration`) sets it for them, active from the next launch.
+
+- **File edit after startup, on purpose**: an exception to the pre-launch rule. ImmediatelyFast 1.17.2 has no save method and calls `loadConfig` (its only read and write) once, in `earlyInit`, so nothing can overwrite the edit. Recheck this if it ever gains a config screen.
+- **Safe edit**: replaces only the value's text, compares the re-parsed JSON with the expected result, then moves a temp file into place atomically. Anything unexpected throws and leaves the file alone.
+- **Release dependency**: new installs are baselined without running, so the shipped config zips must contain `immediatelyfast.json`. The 6.0.0 zips checked did not.
+- **Left out**: forcing Mod Menu's update checker off (removes update notices, gain unmeasured) and new RAM/ZGC warning limits (need in-game profiling).
+- **Verified**: build (56/56 JUnit tests) and in-game test passed.
+
+---
+
+## Command ambiguity scan skipped on join (v6.0.3, 2026-12-25)
+Fabric API runs Brigadier's `findAmbiguities` over all client commands on the render thread at every join, only to log developer warnings. `ClientCommandInternalsMixin` (`mixin/compat/fabricapi`) wraps the call in `finalizeInit` and skips it when `skipCommandAmbiguityScan` is on (default). The scan still runs in a development environment.
+
+- **Fabric updates**: `require = 0`, so if the call moves (it sits inside a lambda in command-api 4.0.5) the scan silently runs again. Recheck the target when updating Fabric API.
+- **Verified**: build (51/51 JUnit tests), exported class shows the hook in place, and in-game test passed.
+
+---
+
+## Wizard previews out of the GUI atlas (v6.0.3, 2026-12-25)
+Moved the 16 wizard previews from `textures/gui/sprites/wizard/` to `textures/gui/wizard/`. They are drawn by file path with `graphics.blit`, but everything under `sprites/` is also stitched into the shared GUI atlas on every launch and reload. Also deleted 6 unreferenced sprites (`menu/frame`, `info_box`, `notif_box`, `divider`, `guide_icon`, `title/title`). PackCore's atlas share drops from about 27 to 1 Mpx (103 to 4 MiB RGBA, calculated from image sizes).
+
+- **Rule**: only images drawn as sprites belong in `sprites/`. `WizardPreviewTexturesTest` fails if a preview is missing or ends up back there.
+- **Left out, to keep OneConfig unaffected**: moving `MidnightConfig.init` out of pre-launch (OneConfig injects at its tail) and deferring OneConfig's `ModMenuCompat` warmup.
+- **Verified**: build (51/51 JUnit tests) and in-game test passed.
+
+---
+
 ## SkyHanni lines and boxes with Iris shaders (v6.0.3, 2026-12-25)
 Backported SkyHanni PR #6742. SkyHanni's 26.3 builds shipped with their Iris registration disabled, and Iris skips draws from pipelines it has no shader mapping for, so navigation lines, the Livid line and boxes vanished with a shader pack on. `SkyHanniModMixin` registers every `SkyHanniRenderPipeline` at the end of `SkyHanniMod.init()`, the same point as upstream, using the Iris program SkyHanni already stores for it.
 

@@ -51,6 +51,8 @@
   "packcore.midnightconfig.cacheComponentStrings.tooltip": "Caches Component.getString() results for immutable literal text trees to reduce memory allocations and GC pressure when many SkyBlock mods read the same holograms, lore, scoreboard, and chat lines.",
   "packcore.midnightconfig.cacheUserProperties": "Per-Tick User Properties Cache",
   "packcore.midnightconfig.cacheUserProperties.tooltip": "Caches Minecraft.userProperties() once per client tick to eliminate repeated allocations from mods that modify user properties (such as NoChatRestrictions) while still picking up any config changes immediately.",
+  "packcore.midnightconfig.skipCommandAmbiguityScan": "Skip Command Check on Join",
+  "packcore.midnightconfig.skipCommandAmbiguityScan.tooltip": "Skips a developer check that compares every mod command each time you join a server and only writes warnings to the log. Commands work the same.",
 
   "packcore.midnightconfig.enableDebugCommands": "Enable Debug Commands",
   "packcore.midnightconfig.enableDebugCommands.tooltip": "Allows using developer testing commands such as /packcore wizard all and /packcore crashtest.",

@@ -50,7 +50,7 @@ public class MainMenuDesignPage extends BaseCardGridPage<MainMenuDesignPage.Menu
                     id,
                     Component.translatable("gui.packcore.wizard.menu_design." + id + ".name"),
                     Component.translatable("gui.packcore.wizard.menu_design." + id + ".desc"),
-                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/sprites/wizard/menu_preview/" + id + ".png"),
+                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/wizard/menu_preview/" + id + ".png"),
                     PREVIEW_WIDTH, PREVIEW_HEIGHT
             );
         }

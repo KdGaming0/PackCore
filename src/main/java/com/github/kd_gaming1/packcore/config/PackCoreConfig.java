@@ -80,6 +80,9 @@ public class PackCoreConfig extends MidnightConfig {
     public static boolean cacheUserProperties = true;
 
     @Entry(category = PERFORMANCE)
+    public static boolean skipCommandAmbiguityScan = true;
+
+    @Entry(category = PERFORMANCE)
     public static boolean preventNetworkProtocolDisconnect = true;
 
     @Entry(category = PERFORMANCE)

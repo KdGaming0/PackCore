@@ -24,8 +24,8 @@ import java.util.Set;
  *       {@code 5.2.16+mc26.3}).</li>
  * </ul>
  *
- * <p>Any other mixin in the config is applied unconditionally — though at
- * the time of writing none exist.
+ * <p>Any other mixin in the config is applied unconditionally: only
+ * {@code .fabricapi.*}, since Fabric API is always present.
  */
 public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
 

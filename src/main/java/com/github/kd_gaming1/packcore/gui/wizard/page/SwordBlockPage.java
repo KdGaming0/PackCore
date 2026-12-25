@@ -47,7 +47,7 @@ public class SwordBlockPage extends BaseCardGridPage<SwordBlockPage.SwordBlockOp
                     id,
                     Component.translatable("gui.packcore.wizard.sword_block." + id + ".name"),
                     Component.translatable("gui.packcore.wizard.sword_block." + id + ".desc"),
-                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/sprites/wizard/sword_block_preview/" + id + ".png"),
+                    Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/wizard/sword_block_preview/" + id + ".png"),
                     320, 180
             );
         }

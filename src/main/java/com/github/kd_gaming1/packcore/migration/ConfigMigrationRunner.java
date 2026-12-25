@@ -32,7 +32,8 @@ public final class ConfigMigrationRunner {
 
     private static final List<ConfigMigration> MIGRATIONS = List.of(
             new ConfigMigration("prices-skyblocker-over-sbe", PriceTooltipMigration::apply),
-            new ConfigMigration("skyhanni-glowing-dropped-items-on", GlowingDroppedItemsMigration::apply)
+            new ConfigMigration("skyhanni-glowing-dropped-items-on", GlowingDroppedItemsMigration::apply),
+            new ConfigMigration("immediatelyfast-font-atlas-resizing-off", FontAtlasResizingMigration::apply)
     );
 
     private ConfigMigrationRunner() {}

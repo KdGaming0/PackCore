@@ -8,6 +8,7 @@
     "bobby.BobbyMixin",
     "bobby.RegionMixin",
     "bobby.WorldsMixin",
+    "fabricapi.ClientCommandInternalsMixin",
     "skyblocker.PrimitiveCollectorImplMixin",
     "skyhanni.SkyHanniModMixin"
   ],
