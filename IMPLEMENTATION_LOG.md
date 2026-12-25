@@ -2,6 +2,16 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## SkyHanni lines and boxes with Iris shaders (v6.0.3, 2026-12-25)
+Backported SkyHanni PR #6742. SkyHanni's 26.3 builds shipped with their Iris registration disabled, and Iris skips draws from pipelines it has no shader mapping for, so navigation lines, the Livid line and boxes vanished with a shader pack on. `SkyHanniModMixin` registers every `SkyHanniRenderPipeline` at the end of `SkyHanniMod.init()`, the same point as upstream, using the Iris program SkyHanni already stores for it.
+
+- **Errors**: handled per pipeline, because Iris throws when one has no match or is already registered; the rest still register.
+- **Gating**: requires Iris and SkyHanni `9.7.0`, `9.8.0`, `9.9.0` or `9.10.0`. The PR was merged after 9.10.0, so check that the next release includes it before leaving it out of `AFFECTED_SKYHANNI_VERSIONS`; remove the mixin and the dependency once the pack ships a fixed release.
+- **Dependency**: SkyHanni is `modCompileOnly`, pinned by Modrinth version ID.
+- **Verified**: build (49/49 JUnit tests), handler run against all four real jars (every pipeline registered), and in-game test passed.
+
+---
+
 ## Skyblocker boxes with Iris shaders on Vulkan (v6.0.2, 2026-12-24)
 Backported Skyblocker PR #2871. Shader packs replace the vertex shaders that Skyblocker's instanced boxes need, so `PrimitiveCollectorImplMixin` makes the four `isVulkan` reads in `dispatchSubmits` false while a pack is active, and Skyblocker's non-instanced renderers draw instead. If the Iris check fails, it warns once and also falls back.
 
@@ -413,64 +423,17 @@ Also explains the generic "W" Wayland app icon and broken see-through farming.
 ---
 
 ## Welcome Wizard — support welcome page + config pack split (v5.0.0)
-
-**Goal:** split the first wizard page into a dedicated support/welcome page and a separate config-pack selection page.
-
-### Changes
-- Added `SupportWelcomeStep` + `SupportWelcomePage`:
-  - Two-column layout: scrollable `packcore/markdown/welcome.md` on the left, support buttons on the right.
-  - Buttons: Donate on Ko-fi, Hytale Store (code KD1), Bisect Hosting (code SBE), Proton VPN, Get Help.
-  - Uses the same red button sprites as the main menu (`menu/buttons/blank_red_button`).
-  - Each button has a tooltip explaining what it does.
-  - Hytale/Bisect buttons open their URLs and copy the referral code to the clipboard, then show a toast.
-- Refactored the old `WelcomePage` into `ConfigPackStep` + `ConfigPackPage`:
-  - Title changed from "Welcome" to "Config Packs".
-  - Now reads `packcore/markdown/config_packs.md` instead of `welcome.md`.
-  - Preserves all existing config-pack selection and migration behavior.
-- Registered both steps at the top of `WizardSteps.ALL`: `support_welcome`, then `config_packs`.
-- Updated `WelcomeWizardScreen` to remove the hardcoded welcome page; all pages now come from `WizardSteps.available()`.
-- Added new translation keys for titles, button labels, button tooltips, and the "Code copied" toast.
-- Updated runtime markdown files:
-  - `run/packcore/markdown/welcome.md` — thank-you / support message.
-  - `run/packcore/markdown/config_packs.md` — config pack / resolution explanation.
-
-### Verification
-- `./gradlew build` passes.
-- `./gradlew 26.1:compileJava` passes.
+Split the first wizard page into `SupportWelcomeStep`/`SupportWelcomePage` (`packcore/markdown/welcome.md` plus support buttons; Hytale and Bisect also copy their referral code) and `ConfigPackStep`/`ConfigPackPage` (the old `WelcomePage`, now reading `config_packs.md`, behavior unchanged). Both are registered first in `WizardSteps.ALL`, and `WelcomeWizardScreen` takes every page from `WizardSteps.available()`. Build passed.
 
 ---
 
 ## Remove Dungeon Routes wizard page (v5.0.0)
-
-**Goal:** remove the dungeon-routes setup page and command because it is no longer needed.
-
-### Changes
-- Deleted `DungeonRoutesPage.java`, `DungeonRoutesStep.java`, and `DungeonRoutesManager.java`.
-- Removed `DungeonRoutesStep` from `WizardSteps.ALL`.
-- Removed `/packcore dungeonroutes` command and its handler from `PackCoreCommands`.
-
-### Notes
-- Removed dungeon-routes translation keys from `en_us.json`.
-- No `dungeon_routes_preview` texture files were present in the repo.
-- `WizardVersionStore` will simply ignore the old `dungeon_routes` entry on existing installs.
+Removed the page, step, manager, translation keys and `/packcore dungeonroutes` because they were no longer needed. `WizardVersionStore` ignores the old `dungeon_routes` entry on existing installs.
 
 ---
 
 ## Storage design integration — Firmament → Enhanced Storage (v5.0.0)
-
-**Goal:** update the storage-design wizard step and command to configure Enhanced Storage instead of Firmament.
-
-### Changes
-- `StorageDesignManager` — rewritten to set `EnhancedStorageConfig.enableStorageOverlay` via reflection
-  and save with `MidnightConfig.write("enhanced_storage")`.
-- `StorageDesignStep.isAvailable()` — guard changed from `firmament` to `enhanced_storage`.
-- `PackCoreCommands` — `/packcore storagedesign` failure message now says "Enhanced Storage" instead of
-  "Firmament".
-
-### Notes
-- The page preview image is left to the user to update.
-- Existing `BackupManager` / `ExportPage` references to `config/firmament/profiles` were not changed
-  because the new Enhanced Storage config path is not confirmed yet.
+`StorageDesignManager` now sets `EnhancedStorageConfig.enableStorageOverlay` by reflection and saves with `MidnightConfig.write("enhanced_storage")`; the wizard step and command follow. `BackupManager`/`ExportPage` references to `config/firmament/profiles` were left as is, because the new config path was not confirmed.
 
 ---
 

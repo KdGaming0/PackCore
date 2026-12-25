@@ -8,7 +8,8 @@
     "bobby.BobbyMixin",
     "bobby.RegionMixin",
     "bobby.WorldsMixin",
-    "skyblocker.PrimitiveCollectorImplMixin"
+    "skyblocker.PrimitiveCollectorImplMixin",
+    "skyhanni.SkyHanniModMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,3 +1,8 @@
+## v6.0.3
+
+### Fixes
+- Fixed SkyHanni's lines and boxes, such as the navigation line and the correct Livid line, not showing when using shaders.
+
 ## v6.0.2
 
 ### Improvements
