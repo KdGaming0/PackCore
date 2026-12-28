@@ -19,5 +19,3 @@ deps.sodium_version = "mc26.3-0.9.4-fabric"
 deps.iris_version = "1.12.3+26.3-fabric"
 deps.bobby_version = "5.2.16+mc26.3"
 deps.replaymod_version = "26.3-2.6.28"
-# Modrinth version ID of SkyHanni 9.10.0
-deps.skyhanni_version = "gb2q388T"

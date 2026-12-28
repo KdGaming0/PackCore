@@ -11,8 +11,7 @@
     "fabricapi.ClientCommandInternalsMixin",
     "obe.BaseSpawnerAccessor",
     "obe.SpecialBlockEntityRenderingManagerMixin",
-    "skyblocker.PrimitiveCollectorImplMixin",
-    "skyhanni.SkyHanniModMixin"
+    "skyblocker.PrimitiveCollectorImplMixin"
   ],
   "injectors": {
     "defaultRequire": 1

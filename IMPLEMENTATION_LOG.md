@@ -2,6 +2,14 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## SkyHanni Iris backport removed (v6.0.4, 2026-12-28)
+SkyHanni 9.11.0 ships PR #6742 and registers its own render pipelines with Iris, so `SkyHanniModMixin`, its gating in `PackCoreCompatMixinPlugin` and the `modCompileOnly` SkyHanni dependency are gone. The tab design and telemetry code uses reflection and is unchanged.
+
+- **Pack requirement**: ship SkyHanni 9.11.0 or later with this version. On 9.7.0 to 9.10.0, lines and boxes disappear again with a shader pack on.
+- **Verified**: build (56/56 JUnit tests), the registration and its wiring found in the real 9.11.0 jar and missing in 9.10.0, and in-game test passed.
+
+---
+
 ## Crash with Optimized Block Entities and EntityCulling (v6.0.4, 2026-12-28)
 Players crashed with "Accessing LegacyRandomSource from multiple threads". Since OBE 2.0.0, its EntityCulling hook calls `shouldSkipRendering` on EntityCulling's thread, which for spawners runs `BaseSpawner.getOrCreateNextSpawnData` with the level's random source and changes the spawner. `SpecialBlockEntityRenderingManagerMixin` (`mixin/compat/obe`) wraps that call: off the render thread it only reads the existing data.
 
@@ -42,6 +50,8 @@ Moved the 16 wizard previews from `textures/gui/sprites/wizard/` to `textures/gu
 ---
 
 ## SkyHanni lines and boxes with Iris shaders (v6.0.3, 2026-12-25)
+*Removed in v6.0.4, see above.*
+
 Backported SkyHanni PR #6742. SkyHanni's 26.3 builds shipped with their Iris registration disabled, and Iris skips draws from pipelines it has no shader mapping for, so navigation lines, the Livid line and boxes vanished with a shader pack on. `SkyHanniModMixin` registers every `SkyHanniRenderPipeline` at the end of `SkyHanniMod.init()`, the same point as upstream, using the Iris program SkyHanni already stores for it.
 
 - **Errors**: handled per pipeline, because Iris throws when one has no match or is already registered; the rest still register.

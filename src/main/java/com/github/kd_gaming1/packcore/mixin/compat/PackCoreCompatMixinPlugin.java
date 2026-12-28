@@ -19,8 +19,6 @@ import java.util.Set;
  * <ul>
  *   <li>Mixins under the {@code .skyblocker.*} subpackage require {@code iris}
  *       and an affected Skyblocker release ({@code 6.12.0-beta.3+26.3}).</li>
- *   <li>Mixins under the {@code .skyhanni.*} subpackage require {@code iris}
- *       and an affected SkyHanni release ({@code 9.7.0} to {@code 9.10.0}).</li>
  *   <li>Mixins under the {@code .bobby.*} subpackage require an affected
  *       Bobby release ({@code 5.2.13+mc26.1}, {@code 5.2.15+mc26.2}, or
  *       {@code 5.2.16+mc26.3}).</li>
@@ -49,35 +47,24 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
     private static final Set<String> AFFECTED_SKYBLOCKER_VERSIONS = Set.of(
             "6.12.0-beta.3+26.3"
     );
-    private static final String SKYHANNI_PREFIX = BASE_PACKAGE + "skyhanni.";
-    private static final Set<String> AFFECTED_SKYHANNI_VERSIONS = Set.of(
-            "9.7.0",
-            "9.8.0",
-            "9.9.0",
-            "9.10.0"
-    );
     private static final String OBE_PREFIX = BASE_PACKAGE + "obe.";
     private static final String FIRST_AFFECTED_OBE_VERSION = "2.0.0-beta.5";
 
     private boolean bobbyCompatRequired;
     private boolean skyblockerCompatRequired;
-    private boolean skyhanniCompatRequired;
     private boolean obeCompatRequired;
 
     @Override
     public void onLoad(String mixinPackage) {
         FabricLoader loader = FabricLoader.getInstance();
         bobbyCompatRequired = isAffected(loader, "bobby", AFFECTED_BOBBY_VERSIONS);
-        boolean irisLoaded = loader.isModLoaded("iris");
-        skyblockerCompatRequired = irisLoaded
+        skyblockerCompatRequired = loader.isModLoaded("iris")
                 && isAffected(loader, "skyblocker", AFFECTED_SKYBLOCKER_VERSIONS);
-        skyhanniCompatRequired = irisLoaded
-                && isAffected(loader, "skyhanni", AFFECTED_SKYHANNI_VERSIONS);
         obeCompatRequired = loader.isModLoaded("entityculling")
                 && isAtLeast(loader, "obe", FIRST_AFFECTED_OBE_VERSION);
 
-        LOGGER.info("Compat mixin gating: bobbyFixes={}, skyblockerFixes={}, skyhanniFixes={}, obeFixes={}",
-                bobbyCompatRequired, skyblockerCompatRequired, skyhanniCompatRequired, obeCompatRequired);
+        LOGGER.info("Compat mixin gating: bobbyFixes={}, skyblockerFixes={}, obeFixes={}",
+                bobbyCompatRequired, skyblockerCompatRequired, obeCompatRequired);
     }
 
     private static boolean isAffected(FabricLoader loader, String modId, Set<String> affectedVersions) {
@@ -107,9 +94,6 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
         }
         if (mixinClassName.startsWith(SKYBLOCKER_PREFIX)) {
             return skyblockerCompatRequired;
-        }
-        if (mixinClassName.startsWith(SKYHANNI_PREFIX)) {
-            return skyhanniCompatRequired;
         }
         if (mixinClassName.startsWith(OBE_PREFIX)) {
             return obeCompatRequired;
