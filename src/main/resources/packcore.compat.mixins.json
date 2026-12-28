@@ -9,6 +9,8 @@
     "bobby.RegionMixin",
     "bobby.WorldsMixin",
     "fabricapi.ClientCommandInternalsMixin",
+    "obe.BaseSpawnerAccessor",
+    "obe.SpecialBlockEntityRenderingManagerMixin",
     "skyblocker.PrimitiveCollectorImplMixin",
     "skyhanni.SkyHanniModMixin"
   ],

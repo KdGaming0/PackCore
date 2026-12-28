@@ -1,3 +1,8 @@
+## v6.0.4
+
+### Fixes
+- Fixed a random crash near mob spawners caused by Optimized Block Entities and EntityCulling running together.
+
 ## v6.0.3
 
 ### Improvements

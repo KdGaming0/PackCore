@@ -2,6 +2,17 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Crash with Optimized Block Entities and EntityCulling (v6.0.4, 2026-12-28)
+Players crashed with "Accessing LegacyRandomSource from multiple threads". Since OBE 2.0.0, its EntityCulling hook calls `shouldSkipRendering` on EntityCulling's thread, which for spawners runs `BaseSpawner.getOrCreateNextSpawnData` with the level's random source and changes the spawner. `SpecialBlockEntityRenderingManagerMixin` (`mixin/compat/obe`) wraps that call: off the render thread it only reads the existing data.
+
+- **No data yet**: returns an empty `SpawnData`, which keeps the spawner from being culled, so the render thread creates the real data.
+- **Gating**: requires EntityCulling and OBE `2.0.0-beta.5` or later, with no upper limit, because the wrapper changes nothing once OBE has its own fix. `require = 0`, so it is skipped if OBE rewrites this code; check then that the bug is gone. OBE 1.3.3 has the same method but its hook never calls it.
+- **Removal**: delete the `obe` package, its two entries in `packcore.compat.mixins.json`, and everything named `obe` in `PackCoreCompatMixinPlugin`.
+- **Evidence**: the crash report only dumped the render thread, so the cause comes from `CullThread` errors one second earlier plus the bytecode of both mods.
+- **Verified**: build (56/56 JUnit tests), handler run against all three real jars on and off the render thread, and in-game test passed. The open-ended gate was added after that test and checked against simulated later releases, including rewritten or removed code.
+
+---
+
 ## ImmediatelyFast font atlas resizing off for updating players (v6.0.3, 2026-12-25)
 Config pack updates use `SKIP_EXISTING`, so existing players never got the `font_atlas_resizing: false` now in the Default Configs. The one-shot migration `immediatelyfast-font-atlas-resizing-off` (`FontAtlasResizingMigration`) sets it for them, active from the next launch.
 
