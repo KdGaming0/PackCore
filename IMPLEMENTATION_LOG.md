@@ -50,14 +50,7 @@ Moved the 16 wizard previews from `textures/gui/sprites/wizard/` to `textures/gu
 ---
 
 ## SkyHanni lines and boxes with Iris shaders (v6.0.3, 2026-12-25)
-*Removed in v6.0.4, see above.*
-
-Backported SkyHanni PR #6742. SkyHanni's 26.3 builds shipped with their Iris registration disabled, and Iris skips draws from pipelines it has no shader mapping for, so navigation lines, the Livid line and boxes vanished with a shader pack on. `SkyHanniModMixin` registers every `SkyHanniRenderPipeline` at the end of `SkyHanniMod.init()`, the same point as upstream, using the Iris program SkyHanni already stores for it.
-
-- **Errors**: handled per pipeline, because Iris throws when one has no match or is already registered; the rest still register.
-- **Gating**: requires Iris and SkyHanni `9.7.0`, `9.8.0`, `9.9.0` or `9.10.0`. The PR was merged after 9.10.0, so check that the next release includes it before leaving it out of `AFFECTED_SKYHANNI_VERSIONS`; remove the mixin and the dependency once the pack ships a fixed release.
-- **Dependency**: SkyHanni is `modCompileOnly`, pinned by Modrinth version ID.
-- **Verified**: build (49/49 JUnit tests), handler run against all four real jars (every pipeline registered), and in-game test passed.
+Backported SkyHanni PR #6742 for 9.7.0 to 9.10.0: their 26.3 builds never registered their render pipelines with Iris, which skips draws it has no shader mapping for, so lines and boxes vanished with a shader pack on. Verified against all four real jars and in game. Removed in v6.0.4, see above.
 
 ---
 
@@ -434,40 +427,7 @@ Also explains the generic "W" Wayland app icon and broken see-through farming.
 ---
 
 ## Config pack reapply prompt + overwrite-mode hints (v5.0.0)
-
-**Goal:** add the pre-5.0 upgrade reapply prompt and clarify overwrite-mode hints in the config-pack status card.
-
-### Changes
-- `PackCoreConfig`:
-  - Added hidden `lastAppliedOverwriteMode` field (`"full"` / `"preserved"`).
-- `PackCorePreLaunch`:
-  - Captured `previousModpackVersion` before overwriting `lastSeenModpackVersion`.
-  - Set `lastAppliedOverwriteMode` in every extraction path (`extractIfNeeded` fresh/same-pack, `migrateFromV3`, `applyPendingConfig`).
-- `gui/component/ConfigStatusCard`:
-  - Replaced the v3-migration boolean with a `preserved` boolean.
-  - Shows `"All preset files were applied."` or `"Existing settings were preserved during the update."` based on the mode.
-  - Hoisted `setHeight(...)` out of the `if/else` branches.
-- `gui/wizard/page/ConfigPackPage`:
-  - Reads `lastAppliedOverwriteMode` and passes `preserved` into `ConfigStatusCard`.
-- `gui/wizard/page/ConfigPackReapplyPage` (new):
-  - Class-level Javadoc explaining the page's purpose.
-  - Added an SLF4J `Logger` and logged a warning when `queueReapplyAndRestart` cannot proceed because `lastAppliedPackFile` is missing.
-- `gui/wizard/page/ConfigPackStep`:
-  - `createPage(...)` now returns `ConfigPackReapplyPage` for pre-5.0 upgrades and `ConfigPackPage` otherwise.
-- `WizardState`, `PackCore`, `WelcomeWizardScreen`:
-  - Removed the obsolete `migratedFromV3` flag and its wiring.
-- `src/main/resources/assets/packcore/lang/en_us.json`:
-  - Added reapply page title, body, buttons, footer, and full/preserved hint keys.
-- `IMPLEMENTATION_LOG.md`:
-  - Added this entry.
-
-### Notes
-- Translation keys for the preserved/full hints and the error hint already exist in `en_us.json`.
-- `ConfigPackReapplyPage.onEnter()` now calls `this.clear()` instead of `this.clearComponents()` so window resize or page re-entry does not leak stale button widgets.
-- The active Stonecutter target is now `26.1` only; `1.21.11` has been retired from the build.
-
-### Verification
-- `./gradlew build` passes for the `26.1` target.
+Upgrades from before 5.0 now get `ConfigPackReapplyPage` from `ConfigPackStep` instead of `ConfigPackPage`; it logs a warning if `lastAppliedPackFile` is missing. `PackCorePreLaunch` stores the hidden `lastAppliedOverwriteMode` (`full`/`preserved`) in every extraction path, and `ConfigStatusCard` uses it to say whether all preset files were applied or existing settings were kept. This replaced the `migratedFromV3` flag. Build passed.
 
 ---
 
