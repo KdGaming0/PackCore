@@ -2,6 +2,19 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## Item prices moved from Skyblocker to SBE (v6.0.5, 2026-12-29)
+SBE 2.1.0 has item prices again, on by default. The one-shot migration `prices-sbe-over-skyblocker` replaces `prices-skyblocker-over-sbe`: it turns off Skyblocker's six price settings and turns SBE's on, or off if all six were already off. It also turns off SkyHanni's Motes price when SBE's prices end up on.
+
+- **Changes nothing** if SBE is missing, has no `enablePriceTooltips`, or has `modEnabled` off, since turning Skyblocker's off would leave no prices.
+- **Updates from before 5.0.6** (old id not in `appliedConfigMigrations`): SBE showed the prices then, so if all six are off its setting is kept.
+- **Skyblocker fails**: SBE's prices go off and the migration throws, so there is one set instead of two. All six fields are found before any is changed.
+- **Shared code**: `SkyHanniConfig` holds the SkyHanni reflection, also used by `GlowingDroppedItemsMigration`.
+- **Pack requirement**: ship with SBE 2.1.0 or later, because the migration is used up after one attempt, and with default configs v6.0.3, because new installs skip it.
+- **Known leftover**: Skyblocker's shard price in the Hunting Box has no setting of its own and stays next to SBE's.
+- **Verified**: build (66/66 JUnit tests), lookups checked against the real jars of all three mods, and in-game test passed.
+
+---
+
 ## SkyHanni Iris backport removed (v6.0.4, 2026-12-28)
 SkyHanni 9.11.0 ships PR #6742 and registers its own render pipelines with Iris, so `SkyHanniModMixin`, its gating in `PackCoreCompatMixinPlugin` and the `modCompileOnly` SkyHanni dependency are gone. The tab design and telemetry code uses reflection and is unchanged.
 

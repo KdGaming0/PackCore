@@ -1,3 +1,8 @@
+## v6.0.5
+
+### Improvements
+- Item prices in tooltips now come from SkyBlock Enhancements instead of Skyblocker. When you update, this is switched over once so you don't see every price twice. If you had turned off all of Skyblocker's item prices, they stay off.
+
 ## v6.0.4
 
 ### Fixes

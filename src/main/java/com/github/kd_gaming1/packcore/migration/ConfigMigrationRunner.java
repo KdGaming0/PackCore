@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 public final class ConfigMigrationRunner {
 
     private static final List<ConfigMigration> MIGRATIONS = List.of(
-            new ConfigMigration("prices-skyblocker-over-sbe", PriceTooltipMigration::apply),
+            new ConfigMigration("prices-sbe-over-skyblocker", PriceTooltipMigration::apply),
             new ConfigMigration("skyhanni-glowing-dropped-items-on", GlowingDroppedItemsMigration::apply),
             new ConfigMigration("immediatelyfast-font-atlas-resizing-off", FontAtlasResizingMigration::apply)
     );
@@ -72,7 +72,7 @@ public final class ConfigMigrationRunner {
         }
     }
 
-    private static Set<String> parse(String raw) {
+    static Set<String> parse(String raw) {
         if (raw == null || raw.isBlank()) return new LinkedHashSet<>();
         return Arrays.stream(raw.split(","))
                 .map(String::trim)
