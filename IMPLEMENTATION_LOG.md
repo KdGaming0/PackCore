@@ -2,6 +2,15 @@
 
 Newest entries first. Keep under 500 lines; compact older entries when near the limit.
 
+## OBE spawner crash workaround removed (v6.0.5, 2026-12-29)
+OBE 2.0.0-beta.8 fixed the crash itself: its culling check now only reads the spawner's existing data and handles it being missing. The `mixin/compat/obe` package, its entries in `packcore.compat.mixins.json` and its gating in `PackCoreCompatMixinPlugin` (including `isAtLeast`, which nothing else used) are gone.
+
+- **Pack requirement**: ship OBE 2.0.0-beta.8 or later with this version. With EntityCulling, beta.5 to beta.7 can crash near spawners again.
+- **Evidence**: OBE's changelog doesn't name the fix; it was found by comparing the bytecode of beta.7, beta.8 and beta.9.
+- **Verified**: build (66/66 JUnit tests), no OBE code left in the jar, and in-game test passed.
+
+---
+
 ## Item prices moved from Skyblocker to SBE (v6.0.5, 2026-12-29)
 SBE 2.1.0 has item prices again, on by default. The one-shot migration `prices-sbe-over-skyblocker` replaces `prices-skyblocker-over-sbe`: it turns off Skyblocker's six price settings and turns SBE's on, or off if all six were already off. It also turns off SkyHanni's Motes price when SBE's prices end up on.
 
@@ -24,6 +33,8 @@ SkyHanni 9.11.0 ships PR #6742 and registers its own render pipelines with Iris,
 ---
 
 ## Crash with Optimized Block Entities and EntityCulling (v6.0.4, 2026-12-28)
+*Removed in v6.0.5, see above.*
+
 Players crashed with "Accessing LegacyRandomSource from multiple threads". Since OBE 2.0.0, its EntityCulling hook calls `shouldSkipRendering` on EntityCulling's thread, which for spawners runs `BaseSpawner.getOrCreateNextSpawnData` with the level's random source and changes the spawner. `SpecialBlockEntityRenderingManagerMixin` (`mixin/compat/obe`) wraps that call: off the render thread it only reads the existing data.
 
 - **No data yet**: returns an empty `SpawnData`, which keeps the spawner from being culled, so the render thread creates the real data.
