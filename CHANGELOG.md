@@ -1,3 +1,11 @@
+## v6.0.6
+
+### Improvements
+- Turned off Skyblocker's obtained date tooltip line once when you update if SkyBlock Enhancements item prices are enabled, so the obtained date isn't shown twice.
+
+### Fixes
+- Extended the fix for Skyblocker's waypoints and highlight boxes showing as a giant white cube when using shaders with Vulkan to Skyblocker 6.12.0.
+
 ## v6.0.5
 
 ### Improvements

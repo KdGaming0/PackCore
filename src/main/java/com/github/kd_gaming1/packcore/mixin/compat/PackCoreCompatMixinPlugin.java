@@ -16,7 +16,8 @@ import java.util.Set;
  * <p>Gates each compat mixin on the presence of its required mods:
  * <ul>
  *   <li>Mixins under the {@code .skyblocker.*} subpackage require {@code iris}
- *       and an affected Skyblocker release ({@code 6.12.0-beta.3+26.3}).</li>
+ *       and an affected Skyblocker release ({@code 6.12.0-beta.3+26.3} or
+ *       {@code 6.12.0+26.3}).</li>
  *   <li>Mixins under the {@code .bobby.*} subpackage require an affected
  *       Bobby release ({@code 5.2.13+mc26.1}, {@code 5.2.15+mc26.2}, or
  *       {@code 5.2.16+mc26.3}).</li>
@@ -40,7 +41,8 @@ public class PackCoreCompatMixinPlugin implements IMixinConfigPlugin {
     );
     private static final String SKYBLOCKER_PREFIX = BASE_PACKAGE + "skyblocker.";
     private static final Set<String> AFFECTED_SKYBLOCKER_VERSIONS = Set.of(
-            "6.12.0-beta.3+26.3"
+            "6.12.0-beta.3+26.3",
+            "6.12.0+26.3"
     );
 
     private boolean bobbyCompatRequired;
